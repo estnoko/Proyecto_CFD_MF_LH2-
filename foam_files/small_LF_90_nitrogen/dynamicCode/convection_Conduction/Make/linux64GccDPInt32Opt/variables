@@ -1,0 +1,1 @@
+LIB = $(PWD)/../platforms/$(WM_OPTIONS)/lib/libconvection_Conduction_158628fe8b6689c80454efe6cd6dc9dde6bade8d

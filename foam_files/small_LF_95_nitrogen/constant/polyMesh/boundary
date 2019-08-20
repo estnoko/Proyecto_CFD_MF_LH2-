@@ -1,0 +1,86 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1806                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      binary;
+    class       polyBoundaryMesh;
+    arch        "LSB;label=32;scalar=64";
+    location    "constant/polyMesh";
+    object      boundary;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+9
+(
+    bottom_1
+    {
+        type            patch;
+        physicalType    patch;
+        nFaces          39;
+        startFace       4051;
+    }
+    outlet
+    {
+        type            patch;
+        physicalType    patch;
+        nFaces          39;
+        startFace       4090;
+    }
+    wedge_0
+    {
+        type            wedge;
+        physicalType    wedge;
+        nFaces          741;
+        startFace       4129;
+    }
+    wedge_1
+    {
+        type            wedge;
+        physicalType    wedge;
+        nFaces          1349;
+        startFace       4870;
+    }
+    wedge_2
+    {
+        type            wedge;
+        physicalType    wedge;
+        nFaces          741;
+        startFace       6219;
+    }
+    bottom_2
+    {
+        type            patch;
+        physicalType    patch;
+        nFaces          71;
+        startFace       6960;
+    }
+    tank_wall
+    {
+        type            wall;
+        physicalType    wall;
+        nFaces          19;
+        startFace       7031;
+    }
+    roof
+    {
+        type            wall;
+        physicalType    wall;
+        nFaces          71;
+        startFace       7050;
+    }
+    wedge_3
+    {
+        type            wedge;
+        physicalType    wedge;
+        nFaces          1349;
+        startFace       7121;
+    }
+)
+
+// ************************************************************************* //

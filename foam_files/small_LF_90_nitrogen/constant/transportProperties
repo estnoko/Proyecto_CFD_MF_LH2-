@@ -1,0 +1,42 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1806                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      transportProperties;
+}
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+transportModel Newtonian;
+// Vapour phase Transport Properties
+
+// Laminar viscosity
+nu             1.245e-6;
+
+// Thermal expansion coefficient
+beta            0.0147;
+
+// Reference temperature
+TRef            77.7316; // Using antoine coefficients
+
+// Laminar Prandtl number
+Pr              0.795;
+
+// Turbulent Prandtl number
+Prt             0.85;
+
+// Specific heat
+cp              64.614; // J/mol
+
+// Molar weight
+MW              28.0134; // Nitrogen
+
+// ************************************************************************* //
