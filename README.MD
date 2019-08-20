@@ -10,4 +10,4 @@ Use example:
 
 python3 main.py
 
-3. A new file will be created in (foam_files/)[/foam_files] depending on the cryogen, tank size and liquid filling chose
+3. A new file will be created in [foam_files/](/foam_files) depending on the cryogen, tank size and liquid filling chose
