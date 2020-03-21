@@ -24,13 +24,13 @@ boundaryField
     bottom_1
     {
        type                fixedValue;
-		  value 			   uniform (0 3.4052e-05 0);
+		  value 			   uniform (0 3.4392e-05 0);
     }
 
     bottom_2
     {
       type                fixedValue;
-		  value 			   uniform (0 3.4052e-05 0);
+		  value 			   uniform (0 3.4392e-05 0);
     }
 
     // Roof, closed

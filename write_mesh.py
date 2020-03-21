@@ -25,7 +25,7 @@ def write_mesh(tank, filename, dr=0.01, dz=0.01, r_bump = 0.2, z_bump = 0.1, val
         # Modify tank height
         try:
             i_dl = w[i].index('height =')
-            w[i] = "height = " + '%.4f' % str(tank.l) + ";\n"      
+            w[i] = "height = " + '%.4f' % tank.l + ";\n"      
             print("Height updated")
         except:
             pass

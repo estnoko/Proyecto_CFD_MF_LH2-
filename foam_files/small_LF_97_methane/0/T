@@ -16,7 +16,7 @@ FoamFile
 
 dimensions      [0 0 0 1 0 0 0];
 
-internalField   uniform 113.2534;
+internalField   uniform 111.5076;
 
 // Boundary conditions for the simulation of the vapour phase
 // At steady state conditions on isobaric weathering
@@ -26,13 +26,13 @@ boundaryField
     bottom_1
     {
         type            fixedValue;
-        value           uniform 113.2534;
+        value           uniform 111.5076;
     }
 
     bottom_2
     {
         type            fixedValue;
-        value           uniform 113.2534;
+        value           uniform 111.5076;
     }
 
     roof

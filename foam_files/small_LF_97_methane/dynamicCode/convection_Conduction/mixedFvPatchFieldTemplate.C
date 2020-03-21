@@ -51,11 +51,11 @@ namespace Foam
 extern "C"
 {
     // dynamicCode:
-    // SHA1 = e35ba1cc776381fc646b61ce77bf5b358bb2f8a6
+    // SHA1 = ab122a073839aee272ec9601801f412f59f78b18
     //
     // unique function name that can be checked if the correct library version
     // has been loaded
-    void convection_Conduction_e35ba1cc776381fc646b61ce77bf5b358bb2f8a6(bool load)
+    void convection_Conduction_ab122a073839aee272ec9601801f412f59f78b18(bool load)
     {
         if (load)
         {
@@ -78,7 +78,7 @@ makeRemovablePatchTypeField
 
 
 const char* const convection_ConductionMixedValueFvPatchScalarField::SHA1sum =
-    "e35ba1cc776381fc646b61ce77bf5b358bb2f8a6";
+    "ab122a073839aee272ec9601801f412f59f78b18";
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
@@ -94,7 +94,7 @@ convection_ConductionMixedValueFvPatchScalarField
 {
     if (false)
     {
-        Info<<"construct convection_Conduction sha1: e35ba1cc776381fc646b61ce77bf5b358bb2f8a6"
+        Info<<"construct convection_Conduction sha1: ab122a073839aee272ec9601801f412f59f78b18"
             " from patch/DimensionedField\n";
     }
 }
@@ -113,7 +113,7 @@ convection_ConductionMixedValueFvPatchScalarField
 {
     if (false)
     {
-        Info<<"construct convection_Conduction sha1: e35ba1cc776381fc646b61ce77bf5b358bb2f8a6"
+        Info<<"construct convection_Conduction sha1: ab122a073839aee272ec9601801f412f59f78b18"
             " from patch/DimensionedField/mapper\n";
     }
 }
@@ -131,7 +131,7 @@ convection_ConductionMixedValueFvPatchScalarField
 {
     if (false)
     {
-        Info<<"construct convection_Conduction sha1: e35ba1cc776381fc646b61ce77bf5b358bb2f8a6"
+        Info<<"construct convection_Conduction sha1: ab122a073839aee272ec9601801f412f59f78b18"
             " from patch/dictionary\n";
     }
 }
@@ -147,7 +147,7 @@ convection_ConductionMixedValueFvPatchScalarField
 {
     if (false)
     {
-        Info<<"construct convection_Conduction sha1: e35ba1cc776381fc646b61ce77bf5b358bb2f8a6"
+        Info<<"construct convection_Conduction sha1: ab122a073839aee272ec9601801f412f59f78b18"
             " as copy\n";
     }
 }
@@ -164,7 +164,7 @@ convection_ConductionMixedValueFvPatchScalarField
 {
     if (false)
     {
-        Info<<"construct convection_Conduction sha1: e35ba1cc776381fc646b61ce77bf5b358bb2f8a6 "
+        Info<<"construct convection_Conduction sha1: ab122a073839aee272ec9601801f412f59f78b18 "
             "as copy/DimensionedField\n";
     }
 }
@@ -177,7 +177,7 @@ convection_ConductionMixedValueFvPatchScalarField::
 {
     if (false)
     {
-        Info<<"destroy convection_Conduction sha1: e35ba1cc776381fc646b61ce77bf5b358bb2f8a6\n";
+        Info<<"destroy convection_Conduction sha1: ab122a073839aee272ec9601801f412f59f78b18\n";
     }
 }
 
@@ -193,17 +193,17 @@ void convection_ConductionMixedValueFvPatchScalarField::updateCoeffs()
 
     if (false)
     {
-        Info<<"updateCoeffs convection_Conduction sha1: e35ba1cc776381fc646b61ce77bf5b358bb2f8a6\n";
+        Info<<"updateCoeffs convection_Conduction sha1: ab122a073839aee272ec9601801f412f59f78b18\n";
     }
 
 //{{{ begin code
-    #line 0 "/home/felipe/Dropbox/weathering/CryoFoam/foam_files/small_LF_97_methane/0/T.boundaryField.tank_wall"
+    #line 0 "/home/felipe/Dropbox/weathering/CryoFoam/foam_files/base_CH4/0/T.boundaryField.tank_wall"
 const fvPatch& boundaryPatch = patch();     // Access to the patch
             const scalarField& deltaCoeffs = boundaryPatch.deltaCoeffs();
         //    const dimensionedScalar &U_dry = readScalar(transportProperties.lookup("U_dry"));
-            const scalar U = 1.9000e-02;
+            const scalar U = 0.019;  // Tank overall heat transfer coefficient
             const scalar k = 0.0117; // Thermal conductivity
-            this->refValue() = 288.1500;
+            this->refValue() = 288.15; // Air temperature
             this->refGrad() = 0;       // 0 for convection-conduction bc
             this->valueFraction() = 1.0/(1.0 + k/(U*(1/deltaCoeffs)) ); // Robin BC
 //}}} end code

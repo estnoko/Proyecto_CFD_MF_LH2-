@@ -3,8 +3,8 @@ from cryogen import Cryogen
 
 def methane_init():
     """Load methane thermopysical properites at 
-    its saturation point at P = 116325 Pa"""
-    methane = Cryogen("methane", 100000, 111.5076, 2.6205e4, 128.1975, \
+    its saturation point at P = 100000PA Pa"""
+    methane = Cryogen("methane", 100000, 111.508, 2.6205e4, 128.1975, \
                  98.9155, 8.2684e3, 0.0117, 35.7950)
     return methane
 

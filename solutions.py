@@ -27,7 +27,7 @@ def V_L(t, C, D, V_L0):
 
 # We can also define the BOG rate
 def BOG(t, cryogen, C, D, V_L0):
-    """BOG"""
+    """BOG in mol/s"""
     return (cryogen.rho_V - cryogen.rho_L) * ( C*V_L(t, C,D,V_L0) + D)
 
 def tau_evap(C,D,V_L0):
