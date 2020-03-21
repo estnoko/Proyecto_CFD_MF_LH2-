@@ -1,6 +1,0 @@
-/* dynamicCode:
- * SHA1 = e35ba1cc776381fc646b61ce77bf5b358bb2f8a6
- */
-mixedFvPatchFieldTemplate.C
-
-LIB = $(PWD)/../platforms/$(WM_OPTIONS)/lib/libconvection_Conduction_e35ba1cc776381fc646b61ce77bf5b358bb2f8a6
