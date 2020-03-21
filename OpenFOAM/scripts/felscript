@@ -1,0 +1,6 @@
+#!/bin/bash
+# Example script
+if [-d /home/felipe]
+then
+	echo "OpenFOAM exists"
+fi

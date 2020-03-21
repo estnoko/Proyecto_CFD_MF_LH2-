@@ -1,0 +1,28 @@
+#PBS -l walltime=24:00:00
+#PBS -l select=1:ncpus=32:mem=3gb
+module load openfoam/6.0
+module load mpi
+# Change to current dir
+cd $PBS_O_WORKDIR
+
+# Remove dynamicCode as recompilation is necessary every time
+# the program is run in a parallel machine
+DIR_dyn=dynamicCode
+if [ -e "$DIR_dyn" ]; then
+	rm -r dynamicCode
+fi
+
+# Decompose the domain just if it hasn't been decomposed yet
+cp system/decomposeParDict_32 system/decomposeParDict
+DIR_proc=processor0
+if [ ! -e "$DIR_proc" ]; then
+	decomposePar
+fi
+
+mpiexec buoyantBoussinesqPimpleFoam -parallel > buoy.log
+# Compress the results to send to the local PC
+dir_out=${PWD##*/}
+# Exclude buoy.log because is too heavy
+tar -cf $dir_out.tar.gz --exclude buoy.log *
+# scp directly to local, because the public/private keys are shared
+scp $dir_out.tar.gz felipe@155.198.96.61:~/HPC_Results
