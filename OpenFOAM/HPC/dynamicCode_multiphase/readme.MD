@@ -5,7 +5,7 @@ Runtime OpenFOAM dynamic boundary condition compatible with Imperial College CX1
 containing two customized boundary conditions for the multiphase cryogen evaporation model.
 
 * liquidMultiphaseConvectionConduction: Tempeature boundary condition to account wall heating in the liquid phase
-* vapourMultiphaseConvectionConduction: Velocity of the moving mesh which is extending downwards along the evaporation
+* vapourMultiphaseConvectionConduction: Tempeature boundary condition to account wall heating in the vapour phase
 
 The evaporation rate is calculated through the native alphat.(gas|liquid) boundary conditions using alphatPhaseChangeWallBoiling functions, following the reactingTwoPhaseEulerFoam tutorials.
 
