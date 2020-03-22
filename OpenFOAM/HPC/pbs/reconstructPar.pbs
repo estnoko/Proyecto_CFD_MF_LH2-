@@ -1,0 +1,15 @@
+#PBS -l walltime=03:00:00
+#PBS -l select=1:ncpus=1:mem=3gb
+module load openfoam/1906
+module load mpi
+# Change to current dir
+cd $PBS_O_WORKDIR
+
+# ReconstructPar
+reconstructPar -time '160, 180, 200'
+# Compress the results to send to the local PC
+dir_out=${PWD##*/}
+# Exclude buoy.log because is too heavy
+tar -cf $dir_out.tar.gz [0-9]**** constant system
+# scp directly to local, because the public/private keys are shared
+scp $dir_out.tar.gz felipe@155.198.96.61:~/HPC_Results

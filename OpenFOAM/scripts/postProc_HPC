@@ -1,0 +1,26 @@
+#!/bin/sh
+# Felipe Huerta - December 2019
+# create outlet velocity using OpenFOAM postProcessing utility
+
+rm -r postProcessing
+postProcess -func "flowRatePatch(name=outlet)"
+# Get the directory name of the latest time
+ls postProcessing/flowRatePatch\(name\=outlet\)/ > latestTime.txt
+echo "Success OpenFOAM Postprocessing"
+echo "Running voutPyScript"
+python3 ~/CryoFoam/voutPyScript.py
+
+echo "copying to Dropbox"
+caseDir="$(basename $(pwd))"
+
+# Check if the directory exists
+
+postProcPath='felipe@155.198.96.61:/home/felipe/Dropbox/weathering/results/multiphase/'
+
+if [ ! -d "$caseDir" ]; then
+        echo "$caseDir doesn't exist"
+        echo "Making dir"
+        mkdir $caseDir
+fi
+
+cp v_out.csv $caseDir
