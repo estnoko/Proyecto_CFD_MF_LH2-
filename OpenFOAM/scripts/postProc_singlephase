@@ -1,0 +1,30 @@
+#!/bin/sh
+# Felipe Huerta - December 2019
+# Updated: March 2020
+
+# create outlet velocity using OpenFOAM postProcessing utility
+# Requires OpenFOAM-vXXXX/etc/bashrc to be sourced in the shell
+
+# Remove postProcessing folder if exists
+rm -r postProcessing
+# Replace name=outlet for the name of the outlet boundary if necessary
+# flowRatePatch is tested with both multiphase and vapour simulations
+# using reactingTwoPhaseEulerFoam
+postProcess -func "flowRatePatch(name=outlet)" > outletFlowRate.log
+# Get the directory name of the latest time
+ls postProcessing/flowRatePatch\(name\=outlet\)/ > latestTime.txt
+echo "Success OpenFOAM Postprocessing"
+echo "Running voutPyScript"
+python3 ~/Dropbox/weathering/CryoFoam/OpenFOAM/voutPyScript_singlephase.py
+
+echo "copying to Dropbox"
+caseDir="$(basename $(pwd))"
+
+# Check if the directory exists
+postProcPath='/home/felipe/Dropbox/weathering/results/vapour/CFD/'
+if [ ! -d "$postProcPath$caseDir" ]; then
+        echo "$caseDir doesn't exist"
+        echo "Making dir"
+        mkdir $postProcPath$caseDir
+fi
+cp v_out.csv $postProcPath$caseDir

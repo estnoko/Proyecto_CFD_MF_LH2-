@@ -1,0 +1,12 @@
+/* dynamicCode:
+ * SHA1 = 259c2eab97dd8747304e356b346a50c1b6cffcd8
+ */
+EXE_INC = -g \
+-I$(LIB_SRC)/finiteVolume/lnInclude \
+-I$(LIB_SRC)/finiteVolume/lnInclude \
+            -I$(LIB_SRC)/meshTools/lnInclude
+
+LIB_LIBS = \
+    -lOpenFOAM \
+    -lfiniteVolume \
+

@@ -49,3 +49,84 @@ def read_FlowRate(case_path,postproc_path):
     # Write to file
     df.to_csv(case_path + 'v_out.csv',index=False)
     file.close()
+
+def read_log_flowrate(case_path, filename):
+    """Reads volumetric flowrate postProcess output from OpenFOAM
+    ,creates an outlet velocity DataFrame and writes the DataFrame
+    into a v_out.csv file in the case folder
+    
+    This implementation reads directly the text output created after
+    using postProcess flowRatePatch ... > filename.log    """
+    
+    file = open(case_path+filename,"r")
+    a = file.readlines()
+
+    t = []
+    V_dot = [0] # We assume that the outlet velocity at t=0 is not processed
+
+    for i in a:
+        line = i.split()
+        # Extract area
+
+        try:
+            if 'area' in line:
+                A = float(line[3])
+            # Extract Time
+            if line[0] == 'Time':
+                t.append(float(line[2]))
+            if line[0] == 'sum(outlet)':
+                V_dot.append(float(line[4]))
+        except:
+            pass # Empty line exception
+            
+
+    # Create numpy arrays
+    v_out = np.array(V_dot)/A
+    t = np.array(t)
+    df = pd.DataFrame({'Time':t,'v_out':v_out})
+    # Write to file
+    df.to_csv(case_path + 'v_out.csv',index=False)
+    file.close()
+
+def read_volFlowRate(case_path, filename):
+    """Reads volumetric flowrate postProcess output from OpenFOAM
+    ,creates an outlet velocity DataFrame and writes the DataFrame
+    into a v_out.csv file in the case folder
+    
+    This implementation reads directly the text output created after
+    using postProcess flowRatePatch ... > filename.log    """
+    
+    file = open(case_path+filename,"r")
+    a = file.readlines()
+
+    t = []
+    V_dot = [] # We assume that the outlet velocity at t=0 is not processed
+
+    for i in a:
+        line = i.split()
+        # Extract area
+
+        try:
+            if 'area' in line:
+                A = float(line[3])
+            # Extract Time
+            if line[0] == 'Time':
+                t.append(float(line[2]))
+            if line[0] == 'areaNormalIntegrate(outlet)':
+                V_dot.append(float(line[4].replace("(","")))
+        except:
+            pass # Empty line exception
+            
+
+    # Create numpy arrays
+    v_out = np.array(V_dot)/A
+    t = np.array(t)
+    df = pd.DataFrame({'Time':t,'v_out':v_out})
+    # Write to file
+    df.to_csv(case_path + 'v_out.csv',index=False)
+    file.close()
+
+
+
+
+

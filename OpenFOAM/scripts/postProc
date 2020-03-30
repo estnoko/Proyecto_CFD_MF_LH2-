@@ -10,7 +10,7 @@ rm -r postProcessing
 # Replace name=outlet for the name of the outlet boundary if necessary
 # flowRatePatch has only be tested with multiphase simulations
 # using reactingTwoPhaseEulerFoam
-postProcess -func "flowRatePatch(name=outlet)"
+postProcess -func "flowRatePatch(name=outlet)" > outletFlowRate.log
 # Get the directory name of the latest time
 ls postProcessing/flowRatePatch\(name\=outlet\)/ > latestTime.txt
 echo "Success OpenFOAM Postprocessing"
