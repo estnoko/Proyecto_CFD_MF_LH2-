@@ -1,0 +1,67 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  plus                                  |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      p;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [1 -1 -2 0 0 0 0];
+
+internalField   uniform 1e5;
+
+boundaryField
+{
+    #includeEtc "caseDicts/setConstraintTypes"
+
+    roof
+    {
+        type            fixedFluxPressure;
+        value           uniform 1e5;
+    }
+
+    outlet
+    {
+       //  type            totalPressure;
+       //  p0           uniform 1e5;
+       // type            fixedFluxPressure;
+       //  value           uniform 1e5;
+       //  type            advective;
+       //  fieldInf        1e5;
+         type               fixedValue;
+         value              uniform 1e5;
+       // type                 zeroGradient;
+    }
+
+    "(bottom.*)"
+    {
+        type            fixedFluxPressure;
+        value           uniform 1e5;
+    }
+
+    tank_wall
+    {
+        type            fixedFluxPressure;
+        value           uniform 1e5;
+    }
+
+    valve_wall
+    {
+        type            fixedFluxPressure;
+        value           uniform 1e5;
+    }
+
+    "(wedge.*)"
+    {
+        type            wedge;
+    }
+}
+// ************************************************************************* //
