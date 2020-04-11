@@ -1,0 +1,10 @@
+name: cryoenv
+dependencies:
+  - python >=3.7
+  - flake8
+  - pylint
+  - black
+  - pip
+  - pandas
+  - matplotlib
+  - jupyter
