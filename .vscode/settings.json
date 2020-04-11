@@ -1,0 +1,11 @@
+{
+    "spellright.language": [
+        "English (British)"
+    ],
+    "spellright.documentTypes": [
+        "markdown",
+        "latex",
+        "plaintext"
+    ],
+    "python.pythonPath": "C:\\Users\\Felipe\\AppData\\Local\\Programs\\Python\\Python37\\python.exe"
+}
