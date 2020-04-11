@@ -5,7 +5,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 
-def compareCryo(case_name = "LF30_base_uni_MaxCo025/", Tvz_name = "Tvz_600.", plot_title = "8m$^3 $, LF=0.30"):
+def compare_cryo(case_name = "LF30_base_uni_MaxCo025/", Tvz_name = "Tvz_600.", plot_title = "8m$^3 $, LF=0.30"):
     results_path = "D:/Dropbox/weathering/results/vapour/"
     case_path = "CFD/"
     CFD_path = results_path+case_path+case_name
