@@ -1,0 +1,16 @@
+#!/bin/sh
+# Bash script to test for continuity errors
+# This is intended to run on a small mesh (<4000 elements)
+# for short time (<300s) so the trend and convergence of the
+# continuity errors can be addressed
+#
+# At the moment, only creates the input for
+# postProcessing.plot_errors. However, in a future version
+# this will be extended
+
+# Test for continuity errors
+echo "running overBuoyantPimpleDyMFoam test"
+overBuoyantPimpleDyMFoam > rhoBuoyant.log
+# Get outlet velocity & copy errors
+echo "Postprocessing outlet velocity and errors"
+postProc_singlephase
