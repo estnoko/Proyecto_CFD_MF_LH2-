@@ -28,11 +28,12 @@ boundaryField
     }
 
     outlet
-    {
-          type advective;
+    {          
+        type 		pressureInletOutletVelocity;
+        value		$internalField;
     }
 
-    "(bottom.*)"
+  "(bottom.*)"
     {
         name     surfaceEvaporationVelocity;
         type     codedFixedValue;
@@ -49,8 +50,9 @@ boundaryField
             const scalar valve_radius = readScalar(thermoPhys.subDict("tank").lookup("valve_radius"));//0.02; // Can be read from the mesh in the future
             const scalar U_L = readScalar(thermoPhys.subDict("tank").lookup("U")); // 1.1000e-02;
             const scalar R_T = readScalar(thermoPhys.subDict("tank").lookup("R_T")); // Tank radius [m]
-            const scalar T_air = readScalar(thermoPhys.subDict("tank").lookup("T_air")); //288.1500; // Air temperature [K]
-            // Thermophysical
+             const scalar T_air = readScalar(thermoPhys.subDict("tank").lookup("T_air")); //288.1500; // Air temperature [K]
+             const scalar T_sat = readScalar(thermoPhys.subDict("mixture").subDict("thermodynamics").lookup("T_sat"));
+          // Thermophysical
 
             const scalar Cp = readScalar(thermoPhys.subDict("mixture").subDict("thermodynamics").lookup("Cp"));
             const scalar Pr = readScalar(thermoPhys.subDict("mixture").subDict("transport").lookup("Pr"));
@@ -110,7 +112,7 @@ boundaryField
             // Total interface area
             // Info << "A_int = " << totalInterfaceArea << " m^2 " << endl;
 
-            const scalar T_interface = T_int_1[0];
+            const scalar T_interface = T_sat;
             // Info << "T_interface = " << T_interface << " K " << endl;
 
             // Calculate wall heat ingress

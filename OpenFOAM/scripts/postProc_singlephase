@@ -18,8 +18,9 @@ echo "Running voutPyScript"
 # cryo-foam must be in the path of the shell. Export path in ./bashrc
 python3 ~/cryo-foam/OpenFOAM/voutPyScript_singlephase.py
 
-echo "copying to Dropbox"
-caseDir="$(basename $(pwd))"
+# Continuity errors
+echo "Calculating continuity errors"
+foamLog rhoBuoyant.log # Create the logs folder
 
 # Create a new directory if it doesn't exist
 if [ ! -d "$caseDir" ]; then
@@ -28,7 +29,14 @@ if [ ! -d "$caseDir" ]; then
 	mkdir $caseDir
 fi
 
-postProcPath='/home/felipe/Dropbox/weathering/results/vapour/CFD/'
-# Copy calculated velocity to the postProcessing path
+# Copy calculated velocity
 cp v_out.csv $caseDir
-scp -r $caseDir $postProcPath$caseDir
+# Copy continuity errors to caseDir
+cp logs/cont*3 $caseDir
+# Define postProcessing path to perform scp
+postProcPath='/Dropbox/weathering/results/vapour/CFD/'
+
+scp -r $caseDir Felipe:~$postProcPath$caseDir
+cho "Dropbox directory"
+echo $postProcPath$caseDir
+
