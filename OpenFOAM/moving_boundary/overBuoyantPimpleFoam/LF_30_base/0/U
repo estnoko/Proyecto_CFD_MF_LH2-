@@ -29,7 +29,8 @@ boundaryField
 
     outlet
     {
-          type advective;
+        type 		pressureInletOutletVelocity;
+        value		$internalField;
     }
 
     "(bottom.*)"

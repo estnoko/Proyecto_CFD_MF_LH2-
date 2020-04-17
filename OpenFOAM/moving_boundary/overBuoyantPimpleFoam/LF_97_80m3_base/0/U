@@ -28,11 +28,12 @@ boundaryField
     }
 
     outlet
-    {
-          type advective;
+    {          
+        type 		pressureInletOutletVelocity;
+        value		$internalField;
     }
 
-    "(bottom.*)"
+  "(bottom.*)"
     {
         name     surfaceEvaporationVelocity;
         type     codedFixedValue;
@@ -144,7 +145,7 @@ boundaryField
 
              
 
-             bool debug = true;
+             bool debug = false;
              if(debug)
              {
                  Info << "Printing velocity" << endl;
