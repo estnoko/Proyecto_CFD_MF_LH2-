@@ -17,8 +17,8 @@ which is unrealistic. Two solutions are tested:
 
 **Testing procedure**
  
- OpenFOAM provides functionality to extract log data to useful csv files that
- can be examined for debugging. First, the solver is executed from the case
+ OpenFOAM provides functionality to convert the default simulation log 
+ to useful csv files that can be examined for debugging. First, the solver is executed from the case
  folder and its output must be stored in a logfile. For example:
 
 ```
@@ -40,5 +40,9 @@ time step continuity error must be small and bounded. Unbounded continuity
 errors are evidence of poor mesh quality, too high time-step, inadequate
 boundary conditions or, less frequently, programming errors in the solver routine.
 
+For this purpose, a function which extracts the continuity errors from the
+file *fname* and tests it's boundnedness is created:
+
+test_cont_err()
 
 ###
