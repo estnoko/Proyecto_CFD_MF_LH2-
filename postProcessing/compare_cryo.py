@@ -31,6 +31,7 @@ def compare_cryo(case_name = "LF30_base_uni_MaxCo025/", Tvz_name = "Tvz_600.", p
 
     one_D_path = CFD_path.replace("CFD","one_D")
     df = pd.read_csv(one_D_path+"results.csv")
+    print(df)
 
     # Extract vapour length
     l_V = df.columns.values.astype(float)[2:]
