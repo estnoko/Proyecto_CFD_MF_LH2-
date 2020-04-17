@@ -1,6 +1,0 @@
-/* dynamicCode:
- * SHA1 = 8771dadf7b2048a99c1006e76cbd77c539beb184
- */
-mixedFvPatchFieldTemplate.C
-
-LIB = $(PWD)/../platforms/$(WM_OPTIONS)/lib/libvapourMultiphaseConvectionConduction_8771dadf7b2048a99c1006e76cbd77c539beb184
