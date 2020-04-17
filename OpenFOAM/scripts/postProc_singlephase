@@ -17,14 +17,24 @@ echo "Success OpenFOAM Postprocessing"
 echo "Running voutPyScript"
 python3 ~/Dropbox/weathering/CryoFoam/OpenFOAM/voutPyScript_singlephase.py
 
-echo "copying to Dropbox"
-caseDir="$(basename $(pwd))"
+# Continuity errors
+echo "Calculating continuity errors"
+foamLog rhoBuoyant.log # Create the logs folder
 
 # Check if the directory exists
 postProcPath='/home/felipe/Dropbox/weathering/results/vapour/CFD/'
+caseDir="$(basename $(pwd))"
+
 if [ ! -d "$postProcPath$caseDir" ]; then
         echo "$caseDir doesn't exist"
         echo "Making dir"
         mkdir $postProcPath$caseDir
 fi
+
+
+echo "copying to Dropbox"
 cp v_out.csv $postProcPath$caseDir
+echo "Dropbox directory"
+echo $postProcPath$caseDir
+
+cp logs/cont*3 $postProcPath$caseDir
