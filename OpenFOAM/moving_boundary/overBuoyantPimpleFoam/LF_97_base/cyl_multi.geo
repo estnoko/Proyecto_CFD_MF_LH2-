@@ -13,8 +13,8 @@ LF = 0.97;
 
 // Tank properties
 // Tank properties
-radius = 0.802;// 2.85/2;
-height = 3.95919;// 12.603;
+radius = 0.802;
+height = 3.95919;
 valve_r = radius*0.03;
 
 // Mesh creation parameters
