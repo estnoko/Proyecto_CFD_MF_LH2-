@@ -1,0 +1,20 @@
+#PBS -lselect=1:ncpus=1:mem=4gb
+#PBS -lwalltime=00:30:00
+
+module load openfoam/1906  # Required to process dynamicCode
+module load anaconda3/personal # Run python scripts & postproc
+cd $PBS_O_WORKDIR
+# Reconstruct solution from separated processors directories 
+reconstructPar -time '300:'
+source ~/.bashrc
+# Calculate mass flux at the outlet
+postProc_singlephase
+
+echo "copying to Dropbox"
+
+caseDir="$(basename $(pwd))"
+# Hardcode post-processing path
+postProcPath='felipe@155.198.96.61:/home/felipe/Dropbox/weathering/results/vapour/CFD'
+# Copy directory
+scp -r $caseDir $postProcPath
+# Tested 30-03-2020                              

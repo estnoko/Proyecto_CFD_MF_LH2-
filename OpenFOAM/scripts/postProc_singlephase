@@ -15,16 +15,20 @@ postProcess -func "flowRatePatch(name=outlet)" > outletFlowRate.log
 ls postProcessing/flowRatePatch\(name\=outlet\)/ > latestTime.txt
 echo "Success OpenFOAM Postprocessing"
 echo "Running voutPyScript"
-python3 ~/Dropbox/weathering/CryoFoam/OpenFOAM/voutPyScript_singlephase.py
+# cryo-foam must be in the path of the shell. Export path in ./bashrc
+python3 ~/cryo-foam/OpenFOAM/voutPyScript_singlephase.py
 
 echo "copying to Dropbox"
 caseDir="$(basename $(pwd))"
 
-# Check if the directory exists
-postProcPath='/home/felipe/Dropbox/weathering/results/vapour/CFD/'
-if [ ! -d "$postProcPath$caseDir" ]; then
-        echo "$caseDir doesn't exist"
-        echo "Making dir"
-        mkdir $postProcPath$caseDir
+# Create a new directory if it doesn't exist
+if [ ! -d "$caseDir" ]; then
+	echo "$caseDir doesn't exist"
+	echo "Making dir"
+	mkdir $caseDir
 fi
-cp v_out.csv $postProcPath$caseDir
+
+postProcPath='/home/felipe/Dropbox/weathering/results/vapour/CFD/'
+# Copy calculated velocity to the postProcessing path
+cp v_out.csv $caseDir
+scp -r $caseDir $postProcPath$caseDir
