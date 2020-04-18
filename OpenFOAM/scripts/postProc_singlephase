@@ -1,10 +1,8 @@
 #!/bin/sh
-# Felipe Huerta - December 2019
-# Updated: March 2020
+# Felipe Huerta - April 2020
 
-# create outlet velocity using OpenFOAM postProcessing utility
+# Create outlet mass flow rate using OpenFOAM postProcessing utility
 # Requires OpenFOAM-vXXXX/etc/bashrc to be sourced in the shell
-
 # Remove postProcessing folder if exists
 rm -r postProcessing
 # Replace name=outlet for the name of the outlet boundary if necessary
@@ -15,18 +13,24 @@ postProcess -func "flowRatePatch(name=outlet)" > outletFlowRate.log
 ls postProcessing/flowRatePatch\(name\=outlet\)/ > latestTime.txt
 echo "Success OpenFOAM Postprocessing"
 echo "Running voutPyScript"
-python3 ~/Dropbox/weathering/CryoFoam/OpenFOAM/voutPyScript_singlephase.py
-# Check if the directory exists
-postProcPath='/home/felipe/Dropbox/weathering/results/vapour/CFD/'
-caseDir="$(basename $(pwd))"
+# cryo-foam must be in the path of the shell. Export path in ./bashrc
+python3 ~/cryo-foam/OpenFOAM/voutPyScript_singlephase.py
 
-if [ ! -d "$postProcPath$caseDir" ]; then
-        echo "$caseDir doesn't exist"
-        echo "Making dir"
-        mkdir $postProcPath$caseDir
+caseDir="$(basename $(pwd))"
+# Create a new directory if it doesn't exist
+if [ ! -d "$caseDir" ]; then
+	echo "$caseDir doesn't exist"
+	echo "Making dir"
+	mkdir $caseDir
 fi
-# Copy to post processing path
-echo "copying to Dropbox"
-cp v_out.csv $postProcPath$caseDir
+
+# Copy calculated velocity
+cp v_out.csv $caseDir
+# Copy continuity errors to caseDir
+# cp logs/cont*3 $caseDir
+
+# Define postProcessing path to perform scp
+postProcPath='/Dropbox/weathering/results/vapour/CFD/'
+scp -r $caseDir Felipe:~$postProcPath$caseDir
 echo "Dropbox directory"
 echo $postProcPath$caseDir
