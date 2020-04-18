@@ -16,11 +16,6 @@ ls postProcessing/flowRatePatch\(name\=outlet\)/ > latestTime.txt
 echo "Success OpenFOAM Postprocessing"
 echo "Running voutPyScript"
 python3 ~/Dropbox/weathering/CryoFoam/OpenFOAM/voutPyScript_singlephase.py
-
-# Continuity errors
-echo "Calculating continuity errors"
-foamLog rhoBuoyant.log # Create the logs folder
-
 # Check if the directory exists
 postProcPath='/home/felipe/Dropbox/weathering/results/vapour/CFD/'
 caseDir="$(basename $(pwd))"
@@ -30,11 +25,8 @@ if [ ! -d "$postProcPath$caseDir" ]; then
         echo "Making dir"
         mkdir $postProcPath$caseDir
 fi
-
-
+# Copy to post processing path
 echo "copying to Dropbox"
 cp v_out.csv $postProcPath$caseDir
 echo "Dropbox directory"
 echo $postProcPath$caseDir
-
-cp logs/cont*3 $postProcPath$caseDir

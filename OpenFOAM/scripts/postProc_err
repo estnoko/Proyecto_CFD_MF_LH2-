@@ -1,0 +1,24 @@
+#!/bin/sh
+# Felipe Huerta - December 2019
+# Updated: April 2020
+
+# runs foamLog and extract timestep continuity errors
+
+# Continuity errors
+echo "Calculating continuity errors"
+foamLog rhoBuoyant.log # Create the logs folder
+
+# Check if the directory exists
+postProcPath='/home/felipe/Dropbox/weathering/results/vapour/CFD/'
+caseDir="$(basename $(pwd))"
+
+if [ ! -d "$postProcPath$caseDir" ]; then
+        echo "$caseDir doesn't exist"
+        echo "Making dir"
+        mkdir $postProcPath$caseDir
+fi
+
+echo "Dropbox directory"
+echo $postProcPath$caseDir
+echo "copying to Dropbox"
+cp logs/cont*3 $postProcPath$caseDir
