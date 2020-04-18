@@ -1,10 +1,8 @@
 #!/bin/sh
-# Felipe Huerta - December 2019
-# Updated: March 2020
+# Felipe Huerta - April 2020
 
-# create outlet velocity using OpenFOAM postProcessing utility
+# Create outlet mass flow rate using OpenFOAM postProcessing utility
 # Requires OpenFOAM-vXXXX/etc/bashrc to be sourced in the shell
-
 # Remove postProcessing folder if exists
 rm -r postProcessing
 # Replace name=outlet for the name of the outlet boundary if necessary
@@ -18,10 +16,7 @@ echo "Running voutPyScript"
 # cryo-foam must be in the path of the shell. Export path in ./bashrc
 python3 ~/cryo-foam/OpenFOAM/voutPyScript_singlephase.py
 
-# Continuity errors
-echo "Calculating continuity errors"
-foamLog rhoBuoyant.log # Create the logs folder
-
+caseDir="$(basename $(pwd))"
 # Create a new directory if it doesn't exist
 if [ ! -d "$caseDir" ]; then
 	echo "$caseDir doesn't exist"
@@ -32,11 +27,10 @@ fi
 # Copy calculated velocity
 cp v_out.csv $caseDir
 # Copy continuity errors to caseDir
-cp logs/cont*3 $caseDir
+# cp logs/cont*3 $caseDir
+
 # Define postProcessing path to perform scp
 postProcPath='/Dropbox/weathering/results/vapour/CFD/'
-
 scp -r $caseDir Felipe:~$postProcPath$caseDir
-cho "Dropbox directory"
+echo "Dropbox directory"
 echo $postProcPath$caseDir
-
