@@ -19,11 +19,9 @@ def merge_single_graph(filename="line_T.xy"):
         pass
 
     for i in line_dirnames:
-        print(i)
         src = postproc_path + i + "/" + filename
         dest = "T" + i + ".csv"
         shutil.copy(src, root_dir + "/" + dest)
-    print("success")
 
 
 merge_single_graph()
