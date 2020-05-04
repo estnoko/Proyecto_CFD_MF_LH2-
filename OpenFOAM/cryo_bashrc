@@ -1,13 +1,13 @@
 #!/bin/bash
 
-CRYODIR="/mnt/d/Dropbox/weathering/CryoFoam/"
+CRYODIR="$HOME/cryo-foam/"
 TFUN="OpenFOAM/merge_single_graph.py"
 merge_Txy () {
      python3 $CRYODIR$TFUN;
 }
 # alias merge_Txy="python3 /mnt/d/Dropbox/weathering/CryoFoam/OpenFOAM/merge_single_graph.py"
 
-export PATH=$PATH:/mnt/d/Dropbox/weathering/CryoFoam/OpenFOAM/scripts
+export PATH=$PATH:$HOME/OpenFOAM/scripts
 
 ## Alias definitions
 # Video processing aliases
