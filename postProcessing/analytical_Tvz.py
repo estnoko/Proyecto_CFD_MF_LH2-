@@ -1,6 +1,7 @@
 """ Creates analytical solutions """
 # Append analytical_solutions path
 import sys
+import os
 import pandas as pd
 
 sys.path.append("D:/Dropbox/weathering/CryoFoam")
@@ -42,4 +43,8 @@ def analytical_Tvz(tank=None, cryogen=None, dest=""):
     [z_an, vap_temp] = Tv_plot(tank)
     # Creates a pandas dataframe and save to destination
     df = pd.DataFrame({"z": z_an, "Tv": vap_temp})
+    # Create destination folder if it doesn't exist
+    if not os.path.isdir(dest):
+        os.mkdir(dest)
+
     df.to_csv(dest + "Tv.csv")
