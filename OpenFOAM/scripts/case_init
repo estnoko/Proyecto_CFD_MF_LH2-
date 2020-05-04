@@ -1,0 +1,8 @@
+#!/bin/sh
+# Felipe Huerta - May 2020
+
+# Copy custom files to the case directory to facilitate
+# case creation and postprocessing. Requires the sourcing
+# of cryo_bashrc
+
+cp $CRYODIR/OpenFOAM/functionObjects/singleGraph system
