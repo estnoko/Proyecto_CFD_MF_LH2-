@@ -31,6 +31,6 @@ cp v_out.csv $caseDir
 
 # Define postProcessing path to perform scp
 postProcPath='/Dropbox/weathering/results/vapour/CFD/'
-scp -r $caseDir Felipe:~$postProcPath$caseDir
+scp -r $caseDir Felipe:~$postProcPath
 echo "Dropbox directory"
 echo $postProcPath$caseDir
