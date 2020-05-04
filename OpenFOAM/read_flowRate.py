@@ -49,7 +49,7 @@ def read_FlowRate(case_path, postproc_path):
             V_dot.append(float(line[1]))
 
     # Create numpy arrays
-    v_out = np.array(V_dot)
+    v_out = np.array(V_dot) * 360 / 5  # Convert from wedge to cylinder
     t = np.array(t)
     df = pd.DataFrame({"Time": t, "v_out": v_out})
     # Write to file
@@ -87,7 +87,7 @@ def read_log_flowrate(case_path, filename):
             pass  # Empty line exception
 
     # Create numpy arrays
-    v_out = np.array(V_dot)
+    v_out = np.array(V_dot) * 360 / 5  # Convert from wedge to cylinder
     t = np.array(t)
     df = pd.DataFrame({"Time": t, "v_out": v_out})
     # Write to file
@@ -97,7 +97,7 @@ def read_log_flowrate(case_path, filename):
 
 def read_volFlowRate(case_path, filename):
     """Reads volumetric flowrate postProcess output from OpenFOAM
-    ,creates an outlet velocity DataFrame and writes the DataFrame
+    ,creates an outlet volumetric flow rate DataFrame and writes the DataFrame
     into a v_out.csv file in the case folder
     
     This implementation reads directly the text output created after
@@ -125,7 +125,7 @@ def read_volFlowRate(case_path, filename):
             pass  # Empty line exception
 
     # Create numpy arrays
-    v_out = np.array(V_dot) / A
+    v_out = np.array(V_dot) * 360 / 5  # Convert from wedge to cylinder
     t = np.array(t)
     df = pd.DataFrame({"Time": t, "v_out": v_out})
     # Write to file
