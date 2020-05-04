@@ -1,0 +1,17 @@
+#!/bin/bash
+
+CRYODIR="/mnt/d/Dropbox/weathering/CryoFoam/"
+TFUN="OpenFOAM/merge_single_graph.py"
+merge_Txy () {
+     python3 $CRYODIR$TFUN;
+}
+# alias merge_Txy="python3 /mnt/d/Dropbox/weathering/CryoFoam/OpenFOAM/merge_single_graph.py"
+
+export PATH=$PATH:/mnt/d/Dropbox/weathering/CryoFoam/OpenFOAM/scripts
+
+## Alias definitions
+# Video processing aliases
+alias TgasMP4='ffmpeg -framerate 2 -i Tgas.%04d.png Tgas.mp4'
+alias UgasMP4='ffmpeg -framerate 2 -i Ugas.%04d.png Ugas.mp4'
+# Simulation processing aliases
+alias watchSim='tail -n 50 *.log'
