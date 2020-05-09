@@ -32,5 +32,5 @@ def nitrogen_init():
     h_L = -3.3132e3  # J/kgK
     P = 100000  # Pa
     MW = 28.0134  # g/mol
-    nitrogen = Cryogen("nitrogen", P, T_L, rho_L, rho_V, h_L, h_V, k_V, cp_V)
+    nitrogen = Cryogen("nitrogen", P, T_L, rho_L, rho_V, h_L, h_V, k_V, cp_V, MW)
     return nitrogen

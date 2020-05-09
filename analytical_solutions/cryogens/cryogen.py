@@ -2,6 +2,8 @@ class Cryogen:
     """ Class which contains a cryogen thermodynamic
     and thermophysical properties """
 
+    R = 8.314  # Ideal gas constant
+
     def __init__(
         self,
         name="EmptyCryogen",
@@ -28,3 +30,15 @@ class Cryogen:
         self.k_int = k_V  # Thermal conductivity at the vapour-liquid interface
         self.cp_V = cp_V  # Heat capacity at constant pressure / J/molK
         self.MW = MW
+
+    def rho_ig(self, T=None, P=None):
+        """Returns ideal gas density in kg/m^3"""
+        if P is None:  # Don't ask for P on isobaric conditions
+            P = self.P
+        if T is None:
+            T = self.T_sat  # If T is not provided, use saturation temperature
+        # Convert R (J mol^-1 K^-1) to R_gas (J kg^-1 K^-1)
+        r_gas_si = self.R / self.MW * 1e3
+        # Element-wise division work for numpy arrays
+        rho_ig = P / (r_gas_si * T)
+        return rho_ig
