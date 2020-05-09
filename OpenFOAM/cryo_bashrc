@@ -1,6 +1,7 @@
 #!/bin/bash
 
 CRYODIR="$HOME/cryo-foam/"
+export CRYODIR
 TFUN="postProcessing/merge_single_graph.py"
 merge_Txy () {
      python3 $CRYODIR$TFUN;
