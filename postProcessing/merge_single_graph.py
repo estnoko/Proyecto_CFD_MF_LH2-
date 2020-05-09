@@ -5,9 +5,9 @@ import sys
 import numpy as np
 import pandas as pd
 
-IDX = sys.path[0].find("CryoFoam")
-CRYO_PATH = sys.path[0][0:IDX] + "CryoFoam/"
-sys.path.append(CRYO_PATH)
+# IDX = sys.path[0].find("CryoFoam")
+# CRYO_PATH = sys.path[0][0:IDX] + "CryoFoam/"
+sys.path.append(os.environ["CRYODIR"])
 from analytical_solutions import cryogens_init
 
 
