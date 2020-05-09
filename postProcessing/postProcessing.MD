@@ -1,7 +1,7 @@
 # cryo-foam postProcessing suite
 
 The main purpose of cryo-foam is to blend the computational efficiency of
-OpenFOAM with elegand, readable python interfaces. These interfaces increase
+OpenFOAM with elegant, readable python interfaces. These interfaces increase
 the productivity of the researcher who wants to answer scientific questions
 from the OpenFOAM simulation results. Many of these post-processing routines
 are also used for testing a case / software.
