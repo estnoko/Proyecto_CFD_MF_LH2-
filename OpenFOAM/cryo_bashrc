@@ -16,7 +16,9 @@ create_BOG () {
 }
 
 
-export PATH=$PATH:$HOME/OpenFOAM/scripts
+export PATH=$PATH:$HOME/cryo-foam/OpenFOAM/scripts
+export PATH=$PATH:~/cryo-foam/OpenFOAM
+
 
 ## Alias definitions
 # Video processing aliases
