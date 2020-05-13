@@ -7,3 +7,7 @@ from .source_Tvz_CFD import source_Tvz_CFD  # noqa
 from .compare_cryo import compare_cryo  # noqa
 from .plot_errors import plot_errors
 from .analytical_Tvz import analytical_Tvz
+
+# Temperature and vapour postprocessing
+from .merge_single_graph import create_bog
+from .merge_single_graph import merge_single_graph

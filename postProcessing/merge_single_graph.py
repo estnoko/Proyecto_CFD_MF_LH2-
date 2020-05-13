@@ -126,7 +126,3 @@ def create_bog(root_dir=None, cryogen=None):
     vdot_bog.to_csv(root_dir + "/" + "BOG.csv")
 
     print(vdot_bog)
-
-
-merge_single_graph()
-create_bog()
