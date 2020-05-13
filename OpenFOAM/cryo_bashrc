@@ -4,8 +4,8 @@ CRYODIR="$HOME/cryo-foam/"
 export CRYODIR
 
 # BASH interface to python code
-TFUN="postProcessing/merge_graph.py"
-BOG_FUN="postProcessing/create_bog.py"
+TFUN="python_scripts/merge_graph.py"
+BOG_FUN="python_scripts/create_bog.py"
 
 merge_Txy () {
      python3 $CRYODIR$TFUN;
