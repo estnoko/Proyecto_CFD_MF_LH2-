@@ -8,7 +8,9 @@ merge_Txy () {
 }
 # alias merge_Txy="python3 /mnt/d/Dropbox/weathering/CryoFoam/OpenFOAM/merge_single_graph.py"
 
-export PATH=$PATH:$HOME/OpenFOAM/scripts
+export PATH=$PATH:$HOME/cryo-foam/OpenFOAM/scripts
+export PATH=$PATH:~/cryo-foam/OpenFOAM
+
 
 ## Alias definitions
 # Video processing aliases
