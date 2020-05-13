@@ -12,8 +12,8 @@
 
 singleGraph
 {
-    start   (0 -0.0594 0);
-    end     (0 0.0594 0);
+    start   (0.001 -0.0594 0);
+    end     (0.001 0.0594 0);
     fields  (T);
 
     #includeEtc "caseDicts/postProcessing/graphs/sampleDict.cfg"
