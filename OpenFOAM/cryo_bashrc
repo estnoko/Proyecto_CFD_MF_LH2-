@@ -2,11 +2,19 @@
 
 CRYODIR="$HOME/cryo-foam/"
 export CRYODIR
-TFUN="postProcessing/merge_single_graph.py"
+
+# BASH interface to python code
+TFUN="postProcessing/merge_graph.py"
+BOG_FUN="postProcessing/create_bog.py"
+
 merge_Txy () {
      python3 $CRYODIR$TFUN;
 }
-# alias merge_Txy="python3 /mnt/d/Dropbox/weathering/CryoFoam/OpenFOAM/merge_single_graph.py"
+
+create_BOG () {
+     python3 $CRYODIR$BOG_FUN;
+}
+
 
 export PATH=$PATH:$HOME/OpenFOAM/scripts
 
