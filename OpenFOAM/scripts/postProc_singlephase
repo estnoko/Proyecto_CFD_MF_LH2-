@@ -9,6 +9,9 @@ rm -r postProcessing
 # flowRatePatch is tested with both multiphase and vapour simulations
 # using reactingTwoPhaseEulerFoam
 postProcess -func "flowRatePatch(name=outlet)" > outletFlowRate.log
+# Calculate inlet flowrate
+postProcess -func "flowRatePatch(name=bottom_1)" > inletFlowRate.log
+
 # Get the directory name of the latest time
 ls postProcessing/flowRatePatch\(name\=outlet\)/ > latestTime.txt
 echo "Success OpenFOAM Postprocessing"
@@ -25,7 +28,7 @@ if [ ! -d "$caseDir" ]; then
 fi
 
 # Copy calculated velocity
-cp v_out.csv $caseDir
+cp v_out.csv v_in.csv $caseDir
 # Copy continuity errors to caseDir
 # cp logs/cont*3 $caseDir
 

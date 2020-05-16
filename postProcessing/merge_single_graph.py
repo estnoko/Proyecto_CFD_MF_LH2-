@@ -112,17 +112,29 @@ def create_bog(root_dir=None, cryogen=None):
         .reset_index(drop=True)
     )
 
-    vdot_bog = pd.read_csv(root_dir + "/v_out.csv")
-    vdot_bog = vdot_bog.merge(right=df_bog, how="left", on="Time")
+    # postProc_singlephase produces mass fluxes and mass flow rates
+    mdot_bog = pd.read_csv(root_dir + "/v_out.csv")
+    mdot_bog = mdot_bog.merge(right=df_bog, how="left", on="Time")
+    # Append density to the clean dataset
+    mdot_bog["rho"] = cryogen.rho_ig(mdot_bog["T_BOG"])
+
+    # If v_in.csv exists. try to include it into BOG.csv
+    try:
+        m_dot_in = pd.read_csv(root_dir + "/v_in.csv")
+        # Calculate volumetric flow rate
+        mdot_bog["v_in"] = -m_dot_in["v_out"] / mdot_bog["rho"]
+        # Calculate inlet velocity
+        mdot_bog["velocity_in"] = -m_dot_in["velocity"] / mdot_bog["rho"]
+    except FileNotFoundError:
+        pass
+
     # Left join can produce NaN values if the automatic T merge failed.
     # Imput NaN through backfill, taking the last value of temperature
-    vdot_bog.fillna(method="bfill", inplace=True)
-
-    # Append density to the clean dataset
-    vdot_bog["rho"] = cryogen.rho_ig(vdot_bog["T_BOG"])
+    mdot_bog.fillna(method="bfill", inplace=True)
 
     # Calculate BOG
-    vdot_bog["BOG"] = vdot_bog["rho"] * vdot_bog["v_out"]
-    vdot_bog.to_csv(root_dir + "/" + "BOG.csv")
+    mdot_bog["BOG"] = mdot_bog["rho"] * mdot_bog["v_out"]
 
-    print(vdot_bog)
+    mdot_bog.to_csv(root_dir + "/" + "BOG.csv")
+
+    print(mdot_bog)
