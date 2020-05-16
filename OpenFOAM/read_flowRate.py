@@ -49,7 +49,7 @@ def read_FlowRate(case_path, postproc_path):
             V_dot.append(float(line[1]))
 
     # Create numpy arrays
-    v_out = np.array(V_dot) * 360 / 5  # Convert from wedge to cylinder
+    v_out = np.array(V_dot) * 360 / 2.5  # Convert from wedge to cylinder
     t = np.array(t)
     df = pd.DataFrame({"Time": t, "v_out": v_out})
     # Write to file
@@ -58,12 +58,18 @@ def read_FlowRate(case_path, postproc_path):
 
 
 def read_log_flowrate(case_path, filename):
-    """Reads volumetric flowrate postProcess output from OpenFOAM
+    """Reads flowrate postProcess output from OpenFOAM
     ,creates an outlet flowrate DataFrame and writes the DataFrame
     into a v_out.csv file in the case folder
     
     This implementation reads directly the text output created after
-    using postProcess flowRatePatch ... > filename.log    """
+    using postProcess flowRatePatch ... > filename.log    
+    
+    Note: because of an obnoxious OpenFOAM choice of design, 
+    this is providing mass flow rates instead of volumetric flowrates
+    for overBuoyantPimpleDyMFoam.
+
+    """
 
     file = open(case_path + filename, "r")
     a = file.readlines()
@@ -81,17 +87,24 @@ def read_log_flowrate(case_path, filename):
             # Extract Time
             if line[0] == "Time":
                 t.append(float(line[2]))
-            if line[0] == "sum(outlet)":
+            # if line[0] == "sum(outlet)":
+            if (line[1] == "of") and (line[2] == "phi"):
                 V_dot.append(float(line[4]))
         except:
             pass  # Empty line exception
 
     # Create numpy arrays
-    v_out = np.array(V_dot) * 360 / 5  # Convert from wedge to cylinder
+    v_out = np.array(V_dot) * 360 / 2.5  # Convert from wedge to cylinder
+    velocity = np.array(V_dot) / A
     t = np.array(t)
-    df = pd.DataFrame({"Time": t, "v_out": v_out})
+    df = pd.DataFrame({"Time": t, "v_out": v_out, "velocity": velocity})
+
     # Write to file
-    df.to_csv(case_path + "v_out.csv", index=False)
+    if filename == "inletFlowRate.log":
+        df.to_csv(case_path + "v_in.csv", index=False)
+    else:
+        df.to_csv(case_path + "v_out.csv", index=False)
+
     file.close()
 
 
@@ -125,7 +138,7 @@ def read_volFlowRate(case_path, filename):
             pass  # Empty line exception
 
     # Create numpy arrays
-    v_out = np.array(V_dot) * 360 / 5  # Convert from wedge to cylinder
+    v_out = np.array(V_dot) * 360 / 2.5  # Convert from wedge to cylinder
     t = np.array(t)
     df = pd.DataFrame({"Time": t, "v_out": v_out})
     # Write to file
