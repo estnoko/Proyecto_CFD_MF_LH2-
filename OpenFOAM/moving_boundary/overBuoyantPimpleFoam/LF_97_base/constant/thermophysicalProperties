@@ -36,7 +36,7 @@ mixture
     {
         Cp          2216.5;
         Hf          0;
-        rho_Tsat    1.7298; // Ideal gas density at methane saturation temperature 
+        rho_Tsat    1.73047; // Ideal gas density at methane saturation temperature 
         T_sat       111.508;
         dH_LV       509230.589; // Latent heat of evaporation J/kg
     }
@@ -54,9 +54,10 @@ tank
 {
     U           0.019;     // W/m^2K overall heat transfer coefficient
     T_air       288.15;    // K
-    tankHeight  3.95919;   // Tank height
-    R_T         0.802;     // Tank radius     
-    valve_radius  0.03;   // Valve radius
+    tankHeight  3.95905;   // Tank height
+    R_T         0.802;     // Tank internal radius
+    radius_ext       0.815;     // Tank external radius      
+    valve_radius  0.03;   //  Valve radius
 }
 
 
