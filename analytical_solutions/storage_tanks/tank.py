@@ -42,14 +42,21 @@ class Tank:
         return self.l * (1 - self.LF)  # [m] sets vapour length
 
     @property
+    def A_L(self):
+        """Tank wall area in contact with the liquid"""
+        return np.pi * self.d_o * self.l * self.LF
+
+    @property
+    def Q_L_in(self):
+        """ Liquid heat ingress through the walls
+        in W """
+        return self.U_L * self.A_L * (self.T_air - self.cryogen.T_sat)
+
+    @property
     def v_z(self):
         """Update advective velocity with respect to tank liquid filling"""
-        # Area of the tank walls in contact with the liquid phase
-        A_L = np.pi * self.d_o * self.l * self.LF
-        # Initial wall heat ingress
-        Q_L0 = self.U_L * A_L * (self.T_air - self.cryogen.T_sat)
         # Initial evaporation rate mol/s
-        BL_0 = (Q_L0 + self.Q_b) / ((self.cryogen.h_V - self.cryogen.h_L))
+        BL_0 = (self.Q_L_in + self.Q_b) / ((self.cryogen.h_V - self.cryogen.h_L))
         v_z = 4 * BL_0 / (self.cryogen.rho_V * np.pi * self.d_i ** 2)
         return v_z
 
@@ -60,14 +67,14 @@ class Tank:
         OpenFOAM U/0 dynamic code, where the velocity is calculated using
         a more rigorous equation of state. Then, the effect of temperature
         on the gas density and in the remainder of the simulation follows the
-        ideal gas rule
+        ideal gas rule.
         """
-        return self.v_z * self.A_T * self.cryogen.rho_ig()
+        return self.v_z * self.A_T * self.cryogen.rho_V * self.cryogen.MW * 1e-3
 
     @property
     def Q_b(self):
         if self.Q_b_fixed is None:
-            "If Q_b_fixed is not setted, calculate"
+            "If Q_b_fixed is not set, calculate"
             return self.U_L * self.A_T * (self.T_air - self.cryogen.T_sat)
         else:
             return self.Q_b_fixed
