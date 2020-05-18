@@ -118,6 +118,7 @@ def create_bog(root_dir=None, cryogen=None):
     # Append density to the clean dataset
     mdot_bog["rho"] = cryogen.rho_ig(mdot_bog["T_BOG"])
 
+    # Calculate evaporation rate and inlet velocities
     # If v_in.csv exists. try to include it into BOG.csv
     try:
         m_dot_in = pd.read_csv(root_dir + "/v_in.csv")
