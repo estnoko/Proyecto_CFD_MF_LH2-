@@ -5,4 +5,6 @@
 # case creation and postprocessing. Requires the sourcing
 # of cryo_bashrc
 
-cp $CRYODIR/OpenFOAM/functionObjects/singleGraph system
+# Copy singleGraphs for both T(r=0) and grad(T) at the interface
+# singleGraph and singleGraph_2
+cp $CRYODIR/OpenFOAM/functionObjects/singleGraph* system

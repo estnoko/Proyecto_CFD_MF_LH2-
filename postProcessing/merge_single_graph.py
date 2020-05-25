@@ -9,6 +9,7 @@ import pandas as pd
 # CRYO_PATH = sys.path[0][0:IDX] + "CryoFoam/"
 sys.path.append(os.environ["CRYODIR"])
 from analytical_solutions import cryogens_init
+from .read_foamlog import read_ofdict
 
 
 def merge_single_graph(filename="line_T.xy"):
@@ -30,6 +31,72 @@ def merge_single_graph(filename="line_T.xy"):
         src = postproc_path + i + "/" + filename
         dest = "T" + i + ".csv"
         shutil.copy(src, root_dir + "/" + dest)
+
+
+def merge_grad_temp(filename="line_grad(T).xy"):
+    """ Move and rename output files from
+    postProcessing -func singleGraph """
+
+    # This function needs to be run
+    # from the case directory where the outputs of
+    # postProcessing -func singleGraph are stored
+
+    postproc_path = "postProcessing/singleGraph_2/"
+    line_dirnames = os.listdir(postproc_path)
+    root_dir = os.getcwd().split("/")[-1]
+    time = []  # Time array
+    # radius = []  # Radiuses
+    try:
+        os.mkdir(root_dir)
+    except (FileExistsError):
+        pass
+
+        # Create the base dataframe
+
+    df_temp_r = pd.read_csv(
+        postproc_path + line_dirnames[0] + "/" + filename,
+        sep="\t",
+        names=["r", "Tx", "Ty", "Tz"],
+    )
+    df_temp_r = df_temp_r.filter(["r", "Ty"])
+    df_temp_r.columns = ["r", float(line_dirnames[0])]
+    time.append(line_dirnames[0])
+
+    for i in line_dirnames[1:]:
+        time.append(float(i))
+        df_temp = pd.read_csv(
+            postproc_path + i + "/" + filename, sep="\t", names=["r", "Tx", "Ty", "Tz"],
+        )
+
+        df_temp = df_temp.filter(items=["r", "Ty"])
+        df_temp.columns = ["r", float(i)]
+        df_temp_r = df_temp_r.merge(df_temp, on="r")
+
+    print(df_temp_r)
+    df_temp_r.set_index("r", inplace=True)
+    print(df_temp_r)
+    time = [float(t) for t in time]
+    time = pd.Series(time)
+    print(time)
+    time.index = df_temp_r.columns
+    time_trans = pd.DataFrame(time).transpose()
+
+    df_temp_r = df_temp_r.append(time_trans)
+    print(df_temp_r)
+    df_temp_r = df_temp_r.sort_values(by=0, axis=1)
+    df_temp_r = df_temp_r.iloc[:-1, :]
+
+    # Read vapour thermal conductivity and calculate
+    # Q_VL
+    # Define and read properties necessary to calculate k_V
+    props = ["Cp", "mu", "Pr"]
+    dict_path = "constant/thermophysicalProperties"
+    tphys = read_ofdict("", dict_path, props)
+    k_vapour = tphys["mu"] * tphys["Cp"] / tphys["Pr"]
+    # Calculate heat flux
+    df_temp_r = df_temp_r.apply(lambda x: k_vapour * x)
+    df_temp_r.to_csv(root_dir + "/" + "Q_VL_r.csv")
+    # return df_temp_r
 
 
 def create_bog(root_dir=None, cryogen=None):
