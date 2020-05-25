@@ -1,0 +1,21 @@
+# !/bin/sh
+# create_qvl: use OpenFOAM postprocessing
+# utilities to calculate grad(T) over A,
+# and then process the results using a python script
+# to compute Q_VL over two surfaces
+# Felipe Huerta - May 2020
+
+# Create the field grad(T) in the case directories
+postProcess -func "grad(T)"
+# Calculate grad(T) average in the interface patches
+postProcess -func "patchAverage(name=bottom_1,grad(T))" > gradT_1.log
+postProcess -func "patchAverage(name=bottom_2,grad(T))" > gradT_2.log
+# Create Q_VL(r,t) matrix
+postProcess -func singleGraph_2
+# Calculate Q_VL and merge interface patches
+python $CRYODIR/python_scripts/create_qvl.py
+# Results are stored on Q_VL.csv
+case_dir="$(basename $(pwd))"
+cp Q_VL.csv $case_dir
+
+
