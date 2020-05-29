@@ -40,7 +40,7 @@ def create_80m3(LF=0.97):
     # Input tank properties
     Q_roof = 0 # W
     d_i = 2.85 # m
-    d_o = 2.90   # m
+    d_o = 3.15   # m
     V_tank = 80 #m^3
     T_air = 288.15 # K
     U_V = 0.011 # W/m^2K

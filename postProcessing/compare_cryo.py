@@ -1,4 +1,4 @@
-"""Compare cryogenic evaporatio results between
+"""Compare cryogenic evaporation results between
 CFD and MATLAB 1D model"""
 # Import packages
 import pandas as pd
