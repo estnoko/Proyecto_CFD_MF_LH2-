@@ -1,0 +1,53 @@
+// Append the following function objects to functions
+// dictionary in control dict for the usage of
+// overBuoyantPimpleDyMFoam
+
+functions
+{
+    // Average temperature
+    T_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        writeControl    writeTime;
+        writeFields     true;
+
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            T
+        );
+    }
+
+    // Vapour density time derivative
+    drho_dt
+    {
+        type            ddt;
+        field           rho;
+        writeControl    writeTime;
+    }
+
+    // Average vapour density time derivative
+    drho_dt_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        writeControl    writeTime;
+        writeFields     true;
+
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            ddt(rho)
+        );
+
+    }
+}

@@ -4,3 +4,4 @@
 .mypy*
 *.pdf
 *.code-workspace
+**/__pycache__/
