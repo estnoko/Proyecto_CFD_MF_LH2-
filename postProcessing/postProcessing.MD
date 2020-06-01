@@ -26,3 +26,40 @@ a `v_out.csv` file on the case directory, which contains the volumetric outlet f
 
 Validation:
 OpenFOAM has a density calculator integrated which will be used in a newer version to validate density calculation.
+
+## BOG Temperature and vapour average temperature
+
+The function `plot_temp_vap` from the module postProcessing enables the plotting of the BOG temperature. The
+BOG temperature data is generated automatically through the `create_BOG` step. 
+
+Plotting the average vapour temperature in the same plot is also possible, but it requires either appending to the controlDict
+the T_average function object, or the manual postprocessing of the case using paraview:
+
+### T_average function object
+The runTime_singlephase script in OpenFOAM/functionObjects contains useful function objects to create new fields
+at runTime when executing overBuoyantPimpleDyMFoam. These functions objects are different from the pure postProcessing
+function objects, such as `singleGraph` or `volFlowRateSurface`, because they can only be ran at runtime.
+
+Although the function object `ddt` is well documented that it doesn't work when postProcessing, the `volFieldValue` function
+object provides an erroneously constant value for the temperature field when run at postProcessing time using `overBuoyantPimpleDyMFoam -postProcess`.
+In contrast, when run at runTime, it does calculate the correct average and stores the results in `caseDir/postProcessing/T_average/startTime/volFieldValue.dat`
+
+
+### Manual postprocessing using Paraview
+
+1. Open the file tank.foam or equivalent in the case directory where the solution is stored.
+2. Select the filter "Plot data over time". This will create a plot with different summary statistics of the fields, among them the average vapour temperature.
+3. Deselect all the fields except T (vapour temperature)
+4. Go to File > Save > Save to file, and select *.csv format. Tick the box "save timesteps" and save the file to the case_dir results folder.
+5. Rename the file to `Tv_avg.csv`
+6. Copy the results to Dropbox using either `copy_local` or `copy_results`, depending if the case was run in a personal computer or in the Imperial College HPC.
+
+
+## Vapour density time derivative
+
+### Automatic calculation using functionObjects
+The `drho_dt` and `drho_dt_average` functionObjects must be part of the controlDict functions dictionary prior running the simulation. This will
+generate a `caseDir/postProcessing/drho_dt_average/startTime/volFieldValue.dat` at runTime. In this file, the average vapour density time derivative
+is written.
+
+### Approximate calculation using Paraview
