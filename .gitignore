@@ -3,3 +3,4 @@
 *.pyc
 .mypy*
 *.pdf
+*.code-workspace

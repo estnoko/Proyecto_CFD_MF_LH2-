@@ -1,6 +1,13 @@
 """ pack postprocessing functionality """
 from .analytical_vz import analytical_vz  # noqa
-from .plot_postProc import plot_postProc  # noqa
+from .plot import plot_postProc  # noqa
+from .plot import compare_BOG  # noqa
+from .plot import plot_qvl  # noqa
+from .plot import plot_rad_heatflux  # noqa
+from .plot import plot_qvl_time  # noqa
+from .plot import plot_temp_vap  # noqa
+from .plot import plot_drho_dt  # noqa
+from .plot import plot_temp_cfd  # noqa
 from .plot_valid_vout import plot_valid_vout  # noqa
 from .time_average import time_average  # noqa
 from .source_Tvz_CFD import source_Tvz_CFD  # noqa
