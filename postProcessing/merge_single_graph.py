@@ -196,6 +196,39 @@ def create_bog(root_dir=None, cryogen=None):
     except FileNotFoundError:
         pass
 
+    # Try to append drho_dt
+    # Requires drho_dt_average function object in controlDict
+    try:
+        drho_dt = (
+            pd.read_csv(
+                "postProcessing/drho_dt_average/0/volFieldValue.dat", header=3, sep="\t"
+            )
+            .iloc[:, 1]
+            .values
+        )
+        # Add initial conditions (drho_dt=0) for t<0 although in reality there is a discontinuity
+        drho_dt = np.insert(drho_dt, 0, 0)
+        mdot_bog["drho_v_dt"] = drho_dt
+
+    except FileNotFoundError:
+        pass
+
+    # Try to append T_V
+    try:
+        temp_avg_df = (
+            pd.read_csv(
+                "postProcessing/T_average/0/volFieldValue.dat", header=3, sep="\t"
+            )
+            .iloc[:, 1]
+            .values
+        )
+        # Add initial conditions (drho_dt=0) for t<0 although in reality there is a discontinuity
+        temp_avg = np.insert(temp_avg_df, 0, temp_bog[0])
+        mdot_bog["Tv_avg"] = temp_avg
+
+    except FileNotFoundError:
+        pass
+
     m_dot_in = pd.read_csv(root_dir + "/v_in.csv")
     # Calculate volumetric flow rate
     mdot_bog["v_out"] = mdot_bog["v_out"] / mdot_bog["rho"][1]
