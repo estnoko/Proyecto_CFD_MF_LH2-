@@ -93,10 +93,7 @@ def read_log_flowrate(case_path, filename):
         except:
             pass  # Empty line exception
 
-    print("Length of t:", len(t))
-    print("Length of V_dot:", len(V_dot))
-
-    # Create numpy arrays
+   # Create numpy arrays
     v_out = np.array(V_dot) * 360 / 2.5  # Convert from wedge to cylinder
     velocity = np.array(V_dot) / A
     t = np.array(t)
