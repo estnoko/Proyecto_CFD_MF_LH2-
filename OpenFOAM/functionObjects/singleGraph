@@ -10,6 +10,10 @@
 // to the system directory, change the start/end points and execute 
 // postProcess -func singleGraph
 
+// singleGraph creates a vertical line in the tank axis r=0. For plotting
+// a more representative temperature profile, singleGraph_half_radius is
+// recommended.
+
 singleGraph
 {
     start   (0.001 -0.0594 0);

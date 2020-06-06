@@ -24,9 +24,6 @@ a `v_out.csv` file on the case directory, which contains the volumetric outlet f
 
 `create_qvl` is a bash wrapper of `create_qvl.py` script that postProcess grad(T) at the vapour-liquid interface and writes Q_VL(t) on Q_VL.csv and Q_VL(r,t) on Q_VL_r.csv
 
-Validation:
-OpenFOAM has a density calculator integrated which will be used in a newer version to validate density calculation.
-
 ## BOG Temperature and vapour average temperature
 
 The function `plot_temp_vap` from the module postProcessing enables the plotting of the BOG temperature. The
