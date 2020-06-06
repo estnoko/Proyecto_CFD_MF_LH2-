@@ -251,6 +251,9 @@ def plot_qvl(case_dir, results_path, t_min=0, t_max=None, n_lines=5):
     """
 
     q_vl_time = pd.read_csv(results_path + "CFD/" + case_dir + "/" + "Q_VL.csv")
+    q_vl_matlab_df = pd.read_csv(
+        results_path + "one_D/" + case_dir + "/" + "results.csv"
+    )
     qvl_flux = pd.read_csv(results_path + "CFD/" + case_dir + "/" + "Q_VL_r.csv")
     plt.figure(figsize=[12, 6])
     plt.subplot(1, 2, 1)
@@ -266,11 +269,15 @@ def plot_qvl(case_dir, results_path, t_min=0, t_max=None, n_lines=5):
         raise ValueError("Time must be non-negative")
 
     q_vl = q_vl_time["Q_VL"].values
-    plt.plot(time, q_vl)
+    time_matlab = q_vl_matlab_df.iloc[:, 0]
+    q_vl_matlab = q_vl_matlab_df.iloc[:, 3]
+    plt.plot(time, q_vl, "b--")
+    plt.plot(time_matlab, q_vl_matlab, "b-")
     plt.xlabel("Time / s")
     plt.ylabel("$\dot{Q}_{VL}$ / W")
     plt.xlim([t_min, t_max])
     plt.title("Vapour to liquid heat transfer rate")
+    plt.legend(["CFD", "1D MATLAB"])
     # Q_VL as a function of radius and time
     plt.subplot(1, 2, 2)
     radius = qvl_flux.iloc[:, 0]
@@ -287,6 +294,10 @@ def plot_qvl(case_dir, results_path, t_min=0, t_max=None, n_lines=5):
     plt.xlabel("radius / m")
     plt.ylabel("$q_{VL}$ / W m$^{-2}$")
     plt.title("Vapour to liquid heat flux")
+
+    plt.savefig(
+        results_path + "CFD/" + case_dir + "/" + "/Q_VL_t.pdf", bbox_inches="tight"
+    )
 
 
 def plot_rad_heatflux(case_dir, results_path, t_min=0, t_max=None, n_lines=5):
@@ -321,6 +332,8 @@ def plot_rad_heatflux(case_dir, results_path, t_min=0, t_max=None, n_lines=5):
     plt.legend(colnames, fontsize=10, ncol=2)
     plt.xlabel("radius / m", size=13)
     plt.ylabel("$q_{VL}$ / W m$^{-2}$", size=13)
+    # Axis limits
+    plt.xlim([min(radius), max(radius)])
     plt.title(case_dir, size=13)
     plt.savefig(
         results_path + "CFD/" + case_dir + "/" + "/Q_VL_r.pdf", bbox_inches="tight"
