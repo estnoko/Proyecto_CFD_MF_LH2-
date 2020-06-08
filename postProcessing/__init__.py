@@ -1,4 +1,5 @@
 """ pack postprocessing functionality """
+
 from .analytical_vz import analytical_vz  # noqa
 from .plot import plot_postProc  # noqa
 from .plot import compare_BOG  # noqa
@@ -24,3 +25,6 @@ from .merge_single_graph import merge_grad_temp
 from .read_foamlog import write_QVL
 
 # from .read_foamlog import read_ofdict
+# Dataclass
+from .FoamPost import FoamPost
+from .stats import aad_md
