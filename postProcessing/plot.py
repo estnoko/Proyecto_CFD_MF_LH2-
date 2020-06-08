@@ -115,9 +115,9 @@ def compare_BOG(case_dir, results_path, tank, v_r=0.03, U_corr=False):
     ax0.yaxis.set_major_formatter(ticker.FormatStrFormatter("%.4f"))
     # Plotting
     plt.plot(time, bog_cfd, "r--")
-    plt.plot(time, bog_matlab, "r-")
+    plt.plot(df_matlab.iloc[:, 0], bog_matlab, "r-")
     plt.plot(time, df_cfd["evap_rate"], "b--")
-    plt.plot(time, evap_matlab, "b-")
+    plt.plot(df_matlab.iloc[:, 0], evap_matlab, "b-")
     # Plot analytical evaporation rate
     plt.hlines(evap_rate_a, time[0], time[-1], colors="b", linestyle="-.")
     # Legend and labels
@@ -186,6 +186,7 @@ def plot_temp_vap(case_dir, results_path):
     df_cfd = pd.read_csv(results_path + "CFD/" + case_dir + "/BOG.csv")
     # Extract time
     time = df_cfd["Time"].values
+    t_matlab = df_matlab.iloc[:, 0]
     temp_bog_matlab = df_matlab.iloc[:, -1]
     temp_bog_cfd = df_cfd["T_BOG"].values
 
@@ -197,7 +198,7 @@ def plot_temp_vap(case_dir, results_path):
     ax0.yaxis.set_major_formatter(ticker.FormatStrFormatter("%.3f"))
     # Plotting
     ax0.plot(time, temp_bog_cfd, color="darkred", linestyle="--")
-    ax0.plot(time, temp_bog_matlab, color="darkred", linestyle="-")
+    ax0.plot(t_matlab, temp_bog_matlab, color="darkred", linestyle="-")
     legends = ["$T_{BOG}$, CFD", "$T_{BOG}$, 1D"]
 
     ax0.set_xlabel("Time / s", size=14)
