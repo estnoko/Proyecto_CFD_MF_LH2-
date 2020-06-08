@@ -25,10 +25,10 @@ r_out = radius*0.12;
 
 
 // Mesh creation parameters
-dr = 1e-3;
-dz = 1e-3;
+dr = 2e-3;
+dz = 2e-3;
 r = 1; //mesh refinement
-vr = 1; //r_inefinement
+vr = 2; //r_inefinement
 r_bump = 1;
 z_bump = 1;
 

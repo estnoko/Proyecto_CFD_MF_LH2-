@@ -6,8 +6,9 @@ a = file.readlines()
 w = a.copy()
 
 # Define the lines where "patch" will be replaced to be consistent with the nomenclature
+# Gmsh 4.5.6
 p2wedge_lines = [21, 22, 28, 29, 35, 36, 56, 57, 77, 78, 105, 106];
-p2wall_lines = [49, 50, 91, 92, 98, 99];
+p2wall_lines = [42, 43, 49, 50, 63, 64, 84, 85, 91, 92, 98, 99];
 
 for i in p2wedge_lines:
     w[i] = a[i].replace('patch','wedge')
