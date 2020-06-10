@@ -5,29 +5,31 @@ import pandas as pd
 class FoamPost:
     """ Class for postProcessing OpenFOAM results """
 
-    results_path: None
-    case_dir: None
+    cfd_path: None
+    matlab_path: None
     df_matlab = None
     df_cfd = None
 
-    def __init__(self, results_path, case_dir):
+    def __init__(self, cfd_path, matlab_path):
         """FoamPost class constructor
         
         Parameters:
-            results_path(string): path of the dropbox
-            folder where the results are stored
+            cfd_path(string): path of the dropbox
+            folder where the OpenFOAM case results are stored
 
-            example: /Dropbox/weathering/results/vapour/
-            
-            case_dir: model and directory path. For example,
-            LF_30_coarse_32p/
+            example: /Dropbox/weathering/results/vapour/CFD/LF_30_coarse_32p
+
+            matlab_path(string): path of the dropbox
+            folder where the matlab results, results.csv, are stored
+
+            example: /Dropbox/weathering/results/vapour/one_D/LF_30_coarse_32p
         
         Returns:
             FoamPost class
             """
 
-        self.results_path = results_path
-        self.case_dir = case_dir
+        self.matlab_path = matlab_path
+        self.cfd_path = cfd_path
         # Source MATLAB results
         self.df_matlab = self.source_one_d()
         self.df_cfd = self.source_cfd()
@@ -37,28 +39,22 @@ class FoamPost:
     def source_one_d(self):
         """Source one_D model results """
         try:
-            df_matlab = pd.read_csv(
-                self.results_path + "one_D/" + self.case_dir + "/results.csv"
-            )
+            df_matlab = pd.read_csv(self.matlab_path + "/results.csv")
             print("Matlab results sourced succesfully")
             return df_matlab
         except (FileNotFoundError):
             print("Matlab results doesn't exist on\n")
-            print(self.results_path + "one_D/" + self.case_dir + "/results.csv")
+            print(self.matlab_path + "/results.csv")
             return None
 
     def source_cfd(self):
         """ Source CFD model results """
         try:
-            df_cfd = pd.read_csv(
-                self.results_path + "CFD/" + self.case_dir + "/BOG.csv"
-            )
+            df_cfd = pd.read_csv(self.cfd_path + "/BOG.csv")
             print("CFD results sourced succesfully")
 
             try:
-                q_vl_time = pd.read_csv(
-                    self.results_path + "CFD/" + self.case_dir + "/" + "Q_VL.csv"
-                )
+                q_vl_time = pd.read_csv(self.cfd_path + "/Q_VL.csv")
                 df_cfd = df_cfd.merge(right=q_vl_time, how="left", on="Time")
                 print("Q_VL data loaded succesfully")
             except (FileNotFoundError):
@@ -67,5 +63,5 @@ class FoamPost:
             return df_cfd
         except (FileNotFoundError):
             print("CFD results doesn't exist on\n")
-            print(self.results_path + "CFD/" + self.case_dir + "/BOG.csv")
+            print(self.cfd_path + "/BOG.csv")
             return None
