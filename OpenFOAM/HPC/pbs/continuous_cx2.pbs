@@ -1,0 +1,15 @@
+#PBS -l walltime=24:00:00
+#PBS -l select=1:ncpus=1:mem=1gb
+
+# June 2020 - Automate cx-2 queue for mid-size jobs
+# With less than 432 processors
+# -- Anaconda 
+module load anaconda3/personal
+source activate cryoenv
+# -- Change to working directory --
+cd $PBS_O_WORKDIR
+# -- Set input parameters --
+PBS_NAME=LF97_80m3_120p.pbs
+PERIOD=7260 # 121 min
+# -- Run continuous python script --
+python continuous.py $PBS_NAME

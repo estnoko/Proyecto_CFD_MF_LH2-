@@ -1,0 +1,113 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1912                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       polyBoundaryMesh;
+    location    "constant/polyMesh";
+    object      boundary;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+13
+(
+    wedge_0
+    {
+        type            wedge;
+        physicalType    wedge;
+        nFaces          420;
+        startFace       5161;
+    }
+    wedge_1
+    {
+        type            wedge;
+        physicalType    wedge;
+        nFaces          420;
+        startFace       5581;
+    }
+    wedge_2
+    {
+        type            wedge;
+        physicalType    wedge;
+        nFaces          1820;
+        startFace       6001;
+    }
+    bottom_1
+    {
+        type            wall;
+        physicalType    wall;
+        nFaces          3;
+        startFace       7821;
+    }
+    roof_2
+    {
+        type            wall;
+        physicalType    wall;
+        nFaces          3;
+        startFace       7824;
+    }
+    wedge_3
+    {
+        type            wedge;
+        physicalType    wedge;
+        nFaces          420;
+        startFace       7827;
+    }
+    bottom_2
+    {
+        type            wall;
+        physicalType    wall;
+        nFaces          3;
+        startFace       8247;
+    }
+    outlet
+    {
+        type            patch;
+        physicalType    patch;
+        nFaces          3;
+        startFace       8250;
+    }
+    wedge_4
+    {
+        type            wedge;
+        physicalType    wedge;
+        nFaces          420;
+        startFace       8253;
+    }
+    bottom_3
+    {
+        type            wall;
+        physicalType    wall;
+        nFaces          13;
+        startFace       8673;
+    }
+    tank_wall
+    {
+        type            wall;
+        physicalType    wall;
+        nFaces          140;
+        startFace       8686;
+    }
+    roof_1
+    {
+        type            wall;
+        physicalType    wall;
+        nFaces          13;
+        startFace       8826;
+    }
+    wedge_5
+    {
+        type            wedge;
+        physicalType    wedge;
+        nFaces          1820;
+        startFace       8839;
+    }
+)
+
+// ************************************************************************* //

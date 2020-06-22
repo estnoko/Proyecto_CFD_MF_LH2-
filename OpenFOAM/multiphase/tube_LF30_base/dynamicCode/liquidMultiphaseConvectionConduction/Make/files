@@ -1,0 +1,6 @@
+/* dynamicCode:
+ * SHA1 = c6d4a60a2e560cf9dae607a9e2b7fefc19085dd3
+ */
+fixedValueFvPatchFieldTemplate.C
+
+LIB = $(PWD)/../platforms/$(WM_OPTIONS)/lib/libliquidMultiphaseConvectionConduction_c6d4a60a2e560cf9dae607a9e2b7fefc19085dd3
