@@ -39,7 +39,6 @@ function objects, such as `singleGraph` or `volFlowRateSurface`, because they ca
 
 Although the function object `ddt` is well documented that it doesn't work when postProcessing, the `volFieldValue` function
 object provides an erroneously constant value for the temperature field when run at postProcessing time using `overBuoyantPimpleDyMFoam -postProcess`.
-In contrast, when run at runTime, it does calculate the correct average and stores the results in `caseDir/postProcessing/T_average/startTime/volFieldValue.dat`
 
 
 ### Manual postprocessing using Paraview
