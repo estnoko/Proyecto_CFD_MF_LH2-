@@ -17,7 +17,7 @@ create_BOG () {
 
 
 export PATH=$PATH:$HOME/cryo-foam/OpenFOAM/scripts
-export PATH=$PATH:~/cryo-foam/OpenFOAM
+export PATH=$PATH:$HOME/cryo-foam/OpenFOAM
 
 
 ## Alias definitions
