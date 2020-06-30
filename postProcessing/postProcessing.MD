@@ -32,7 +32,6 @@ BOG temperature data is generated automatically through the `create_BOG` step.
 Plotting the average vapour temperature in the same plot is also possible, but it requires either appending to the controlDict
 the T_average function object, or the manual postprocessing of the case using paraview:
 
-### T_average function object
 The runTime_singlephase script in OpenFOAM/functionObjects contains useful function objects to create new fields
 at runTime when executing overBuoyantPimpleDyMFoam. These functions objects are different from the pure postProcessing
 function objects, such as `singleGraph` or `volFlowRateSurface`, because they can only be ran at runtime.
