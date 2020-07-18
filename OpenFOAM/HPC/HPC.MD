@@ -9,3 +9,10 @@ The velocity, temperature and mesh velocity boundary conditions are dynamic and 
 2. Create a debug.pbs script to run *in a single core* overBuoyantPimpleDyMFoam for 5-10 minutes or until the dynamicCode folder is created.
 3. Test the case using a throughput case or script in parallel with the desired number of cores for a short time.
 4. Run the full case
+
+### Post-processing: known issues
+
+* reconstructPar.
+*
+*
+
