@@ -77,6 +77,50 @@ functions
         );
     }
 
+    // Interfacial evaporation rate average
+        idmdt_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 2;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            iDmdt.gasAndLiquid
+        );
+    }
+
+    // Wall evaporation rate average
+    wdmdt_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 2;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            wDmdt.gasAndLiquid
+        );
+    }
+
     // Liquid density
 
     rho_liq_av
