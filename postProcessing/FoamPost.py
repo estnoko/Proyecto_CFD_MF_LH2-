@@ -65,3 +65,4 @@ class FoamPost:
             print("CFD results doesn't exist on\n")
             print(self.cfd_path + "/BOG.csv")
             return None
+
