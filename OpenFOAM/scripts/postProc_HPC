@@ -1,26 +1,47 @@
 #!/bin/sh
-# Felipe Huerta - December 2019
-# create outlet velocity using OpenFOAM postProcessing utility
+# Felipe Huerta - April 2020
 
-rm -r postProcessing
-postProcess -func "flowRatePatch(name=outlet)"
+# Create outlet mass flow rate using OpenFOAM postProcessing utility
+# Requires OpenFOAM-vXXXX/etc/bashrc to be sourced in the shell
+
+# Replace name=outlet for the name of the outlet boundary if necessary
+# flowRatePatch is tested with both multiphase and vapour simulations
+# using reactingTwoPhaseEulerFoam
+
+# OpenFOAM will infer the number of processors
+# Calculate outlet flowrate
+mpiexec reactingTwoPhaseEulerFoam -parallel -postProcess -func "flowRatePatch(name=outlet)" > outletFlowRate.log
+# Calculate inlet flowrate for non-multiphase cases
+mpiexec reactingTwoPhaseEulerFoam -parallel -postProcess -func "flowRatePatch(name=bottom_1)" > inletFlowRate.log
+
 # Get the directory name of the latest time
 ls postProcessing/flowRatePatch\(name\=outlet\)/ > latestTime.txt
 echo "Success OpenFOAM Postprocessing"
 echo "Running voutPyScript"
-python3 ~/CryoFoam/voutPyScript.py
+# cryo-foam must be in the path of the shell. Export path in ./bashrc
+# python3 ~/cryo-foam/OpenFOAM/voutPyScript_singlephase.py
+python3 ~/cryo-foam/python_scripts/fobj_to_csv.py
 
-echo "copying to Dropbox"
 caseDir="$(basename $(pwd))"
-
-# Check if the directory exists
-
-postProcPath='felipe@155.198.96.61:/home/felipe/Dropbox/weathering/results/multiphase/'
-
+# Create a new directory if it doesn't exist
 if [ ! -d "$caseDir" ]; then
-        echo "$caseDir doesn't exist"
-        echo "Making dir"
-        mkdir $caseDir
+	echo "$caseDir doesn't exist"
+	echo "Making dir"
+	mkdir $caseDir
 fi
 
-cp v_out.csv $caseDir
+# Temperature profile at r = 0
+mpirun reactingTwoPhaseEulerFoam -parallel -postProcess -func singleGraph
+# Combine spatio-temporal temperature profiles across the tank radius
+merge_Txy
+# Create BOG .csv table considering the wedge geometry
+create_BOG
+
+# Copy calculated velocity
+mv *.csv $caseDir
+
+# Define postProcessing path to perform scp
+postProcPath='/Dropbox/weathering/results/vapour/CFD/'
+scp -r $caseDir Felipe:~$postProcPath
+echo "Dropbox directory"
+echo $postProcPath$caseDir

@@ -14,8 +14,8 @@ which is a wrapper of `postProcess -func flowRatePatch(name=patchname)`. This pr
 a `v_out.csv` file on the case directory, which contains the volumetric outlet flowrate.
 
 1. `cd` to case directory where the simulation is already completed.
-2. `postProc_singlephase` reads case_dir/%d and creates case_dir/v_out.csv.
-3. `case_init` copy singleGraph utilities to system/. It is likely that the line coordinates on the singleGraph* files will need to be modified to adjust to the geometry and mesh of the case.
+2. `case_init` copy singleGraph utilities to system/. It is likely that the line coordinates on the singleGraph* files will need to be modified to adjust to the geometry and mesh of the case.
+3. `postProc_singlephase` reads case_dir/%d and creates case_dir/v_out.csv.
 4. `postProcess -func singleGraph` creates T(z,r=0) files in the postProcessing directory.
 5. `merge_Txy` is a bash wrapper of `merge_Txy.py` that reads case_dir/%d/T and creates case_dir/T%d.csv files.
 6. `create_BOG` is a bash wrapper of `create_bog.py` that reads case_dir/*.csv and creates case_dir/BOG.csv file.

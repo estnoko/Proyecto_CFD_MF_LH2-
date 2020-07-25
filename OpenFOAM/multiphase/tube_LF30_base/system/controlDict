@@ -51,5 +51,172 @@ maxCo           0.5;
 
 maxDeltaT       2.5e-3;
 
+functions
+{
+    // Average gas temperature using volFieldValue
+    T_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
 
+        log             true;
+        writeControl    writeTime;
+        writeFields     true;
+
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            T.gas
+        );
+    }
+
+    // Average gas volumetric fraction
+    alpha_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        writeControl    writeTime;
+        writeFields     true;
+
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            alpha.gas
+        );
+    }
+
+
+    // Gas volumetric fraction time derivative
+    dalpha_dt
+    {
+        type            ddt;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        writeControl    writeTime;
+        writeFields     true;
+
+        field alpha.gas;
+    }
+
+    // Volume average of gas volumetric fraction time derivative
+    // ddt(alpha_av)
+    dalpha_dt_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        writeControl    writeTime;
+        writeFields     true;
+
+        regionType      all;
+        operation       volAverage;
+        timeStart 0.01;
+
+        fields
+        (
+            ddt(alpha.gas)
+        );
+    }
+
+    // Interfacial evaporation rate average
+    idmdt_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 2;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            iDmdt.gasAndLiquid
+        );
+    }
+
+    // Wall evaporation rate average
+    wdmdt_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 2;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            wDmdt.gasAndLiquid
+        );
+    }
+
+    // Liquid density
+
+    rho_liq_av
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        writeControl    writeTime;
+        writeFields     true;
+
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            thermo:rho.liquid
+        );
+    }
+
+    rho_gas_av
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        writeControl    writeTime;
+        writeFields     true;
+
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            thermo:rho.gas
+        );
+    }
+
+    write_rho_liquid
+    {
+        // Mandatory entries (unmodifiable)
+        type            writeObjects;
+        libs            ("libutilityFunctionObjects.so");
+        writeControl        writeTime;
+        // Select the objects
+        objects
+        ("thermo:rho.liquid");
+    }
+}
 // ************************************************************************* //
