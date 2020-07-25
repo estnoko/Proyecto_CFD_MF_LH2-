@@ -3,8 +3,7 @@
 
 # Create outlet mass flow rate using OpenFOAM postProcessing utility
 # Requires OpenFOAM-vXXXX/etc/bashrc to be sourced in the shell
-# Remove postProcessing folder if exists
-rm -r postProcessing
+
 # Replace name=outlet for the name of the outlet boundary if necessary
 # flowRatePatch is tested with both multiphase and vapour simulations
 # using reactingTwoPhaseEulerFoam
