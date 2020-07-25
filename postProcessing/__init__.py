@@ -28,3 +28,7 @@ from .read_foamlog import write_QVL
 # Dataclass
 from .FoamPost import FoamPost
 from .stats import aad_md
+
+# Function object postprocessing
+from .fobjects import concat_of_fobjs
+from .plot import plot_fobj

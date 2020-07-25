@@ -158,7 +158,7 @@ def create_bog(root_dir=None, cryogen=None):
     [
         filenames.append(root_dir + "/" + filename)
         for filename in os.listdir(root_dir)
-        if filename[0] == "T"
+        if (filename[0] == "T" and "average" not in filename)
     ]
     time = []
     z_max = []
@@ -183,7 +183,8 @@ def create_bog(root_dir=None, cryogen=None):
     )
 
     # postProc_singlephase produces mass fluxes and mass flow rates
-    mdot_bog = pd.read_csv(root_dir + "/v_out.csv")
+    mdot_bog = pd.read_csv(root_dir + "/flowRatePatch(name=outlet).csv")
+    mdot_bog.rename(columns={"flowRatePatch(name=outlet)": "outflow"}, inplace=True)
     mdot_bog = mdot_bog.merge(right=df_bog, how="left", on="Time")
     # Append density to the clean dataset
     mdot_bog["rho"] = cryogen.rho_ig(mdot_bog["T_BOG"])
@@ -193,9 +194,7 @@ def create_bog(root_dir=None, cryogen=None):
     try:
         m_dot_in = pd.read_csv(root_dir + "/v_in.csv")
         # Calculate volumetric flow rate
-        mdot_bog["v_in"] = -m_dot_in["v_out"] / mdot_bog["rho"][0]
-        # Calculate inlet velocity
-        mdot_bog["velocity_in"] = -m_dot_in["velocity"] / mdot_bog["rho"][0]
+        mdot_bog["VolInflow"] = -m_dot_in["inflow"] / mdot_bog["rho"][0]
     except FileNotFoundError:
         pass
 
@@ -232,18 +231,20 @@ def create_bog(root_dir=None, cryogen=None):
     except FileNotFoundError:
         pass
 
-    m_dot_in = pd.read_csv(root_dir + "/v_in.csv")
+    m_dot_in = pd.read_csv(root_dir + "/flowRatePatch(name=bottom_1).csv")
+
+    m_dot_in.rename(columns={"flowRatePatch(name=bottom_1)": "inflow"}, inplace=True)
+
     # Calculate volumetric flow rate
-    mdot_bog["v_out"] = mdot_bog["v_out"] / mdot_bog["rho"][0]
-    # Calculate outlet velocity
-    mdot_bog["velocity_out"] = mdot_bog["velocity"] / mdot_bog["rho"]
+    print(mdot_bog.columns)
+    mdot_bog["vol_outflow"] = mdot_bog["outflow"] / mdot_bog["rho"][0]
 
     # Left join can produce NaN values if the automatic T merge failed.
     # Imput NaN through backfill, taking the last value of temperature
     mdot_bog.fillna(method="bfill", inplace=True)
 
     # Calculate BOG
-    mdot_bog["BOG"] = mdot_bog["rho"] * mdot_bog["v_out"]
+    mdot_bog["BOG"] = mdot_bog["outflow"]
 
     mdot_bog.to_csv(root_dir + "/" + "BOG.csv")
 

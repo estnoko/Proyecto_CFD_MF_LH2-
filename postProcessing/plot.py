@@ -419,3 +419,22 @@ def plot_temp_cfd(case_dir, results_path):
     # Label axes
     ax.set_xlabel("Time / s", size=13)
     ax.set_ylabel("$\\bar{T}_V$ / K ", size=13)
+
+
+def plot_fobj(df, xlabel=None, ylabel=None, title=None):
+    """
+    inputs: dataframe
+    outputs: None
+    produces a plot of the two variables in the dataframe
+    """
+    df.plot(df.columns[0], df.columns[1], fontsize=13, legend=False, figsize=[6, 6])
+    # plt.tick_params(labelsize=12)
+    if xlabel is None:
+        xlabel = df.columns[0]
+    if ylabel is None:
+        ylabel = df.columns[1]
+    if title is not None:
+        plt.title(title, size=14)
+    plt.xlabel(xlabel, size=14)
+    plt.ylabel(ylabel, size=14)
+    plt.show()
