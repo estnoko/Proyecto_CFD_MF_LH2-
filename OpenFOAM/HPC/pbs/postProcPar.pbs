@@ -1,0 +1,21 @@
+#PBS -lselect=1:ncpus=32:mem=8gb
+#PBS -lwalltime=01:00:00
+
+module load openfoam/1906  # Required to process dynamicCode
+module load anaconda3/personal # Run python scripts & postproc
+
+cd $PBS_O_WORKDIR
+# Generate v_out and update Dropbox folder
+source ~/.bashrc
+
+# postProc_HPC
+mpiexec reactingTwoPhaseEulerFoam -parallel -postProcess -func "flowRatePatch(name=outlet)"
+
+echo "copying to Dropbox"
+caseDir="$(basename $(pwd))"
+
+# Hardcode post-processing path
+postProcPath='felipe@155.198.96.61:/home/felipe/Dropbox/weathering/results/multiphase/'
+# Copy directory
+scp -r $caseDir $postProcPath
+# Tested 16-03-2020
