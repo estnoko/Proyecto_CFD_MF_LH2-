@@ -21,7 +21,7 @@ def concat_of_fobjs(case_path, fobj_name, skiprows=3):
                     [
                         df,
                         pd.read_csv(
-                            prefix + "/" + filename + suffix,
+                            prefix + "/" + name + "/" + filename,
                             sep="\t",
                             skiprows=skiprows,
                         ),
