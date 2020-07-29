@@ -1,0 +1,70 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1806                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      thermophysicalProperties.liquid;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            heRhoThermo;
+    mixture         pureMixture;
+    transport       polynomial;
+    thermo          hPolynomial;
+    equationOfState icoPolynomial;
+    specie          specie;
+    energy          sensibleInternalEnergy;
+}
+
+dpdt no;
+
+"(mixture|methane)"
+{
+    specie
+    {
+        molWeight       16.0425;
+    }
+    equationOfState
+    {
+        rhoCoeffs<8> ( 585.0412995 -1.45685111 0  0 0 0 0 0);
+    }
+    thermodynamics
+    {
+    	Hf          -616482;
+    	CpCoeffs<8>          (3303 0 0 0 0 0 0 0);
+        Sf          0;
+    }
+    transport
+    {
+        muCoeffs<8>          (1.184284e-4 0 0 0 0 0 0 0);
+        kappaCoeffs<8>        (0.1862 0 0 0 0 0 0 0);
+    }
+}
+
+tank
+{
+    U           0.011;     // W/m^2K overall heat transfer coefficient
+    T_air       288.15;    // K
+    tankHeight  12.54037;   // Tank height
+    R_T         1.425;     // Tank internal radius
+    radius_ext       1.45;     // Tank external radius      
+    valve_radius  0.08;   //  Valve radius
+
+    // Simulation control
+    relax        1;     // Relaxation for wall heat ingress in the vapour phase
+}
+
+
+
+
+// ************************************************************************* //
