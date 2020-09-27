@@ -1,0 +1,31 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1912                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+
+// Template for automatic generation of temperature profiles. Copy this file
+// to the system directory, change the start/end points and execute 
+// postProcess -func singleGraph
+
+singleGraph_2
+{
+    start   (0.0001 -0.057 0);
+    end     (0.9 -0.057 0);
+    fields  (grad(T));
+
+    #includeEtc "caseDicts/postProcessing/graphs/sampleDict.cfg"
+
+    interpolationScheme cell;
+    setConfig
+    {
+        axis    x;
+        setFormat       csv;
+        type uniform;
+    }
+
+    // Must be last entry
+    #includeEtc "caseDicts/postProcessing/graphs/graph.cfg"
+}
