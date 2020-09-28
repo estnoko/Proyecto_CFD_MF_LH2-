@@ -33,10 +33,7 @@ boundaryField
 
     tank_wall
     {
-         type            codedFixedValue; // codedMixed;
-         // refValue        uniform 288.15;
-         // refGradient     uniform 0;
-         // valueFraction   uniform 0;
+         type            codedFixedValue;
          value           uniform 111.538;
          name            liquidMultiphaseConvectionConduction;
 
@@ -151,8 +148,7 @@ boundaryField
                 Info << "LF = " << LF << endl;
                 Info << "cyl_over_wedge = " << cyl_over_wedge << endl;
             }
-            operator==((1 - relax)*Tp + relax*q/(patch().deltaCoeffs()*kappaEff) + T.patchInternalField() );
-
+            operator==( (U_corr.value()*T_air + T.patchInternalField()*kappaEff*patch().deltaCoeffs())/(U_corr.value() + kappaEff*patch().deltaCoeffs()));
         #};
     }
 

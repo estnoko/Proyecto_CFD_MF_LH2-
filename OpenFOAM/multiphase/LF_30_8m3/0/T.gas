@@ -34,10 +34,10 @@ boundaryField
 
   tank_wall
     {
-         type            codedMixed;
-         refValue        uniform 288.15;
-         refGradient     uniform 0;
-         valueFraction   uniform 0;
+         type            codedFixedValue;
+         // refValue        uniform 288.15;
+         // refGradient     uniform 0;
+         // valueFraction   uniform 0;
          value           uniform 111.538;
          name            vapourMultiphaseConvectionConduction;
 
@@ -89,23 +89,21 @@ boundaryField
             const scalarField& deltaCoeffs = boundaryPatch.deltaCoeffs();            
             const phaseSystem& fluid = this->db().objectRegistry::lookupObject<phaseSystem>("phaseProperties");
             const phaseModel& phase = fluid.phases()[0]; // 0 gas 1 liquid
-            // const fluidThermo& thermo = phase.thermo();
+            const fluidThermo& thermo = phase.thermo();
             const scalarField kappaEff (phase.kappaEff(patch().index()));
-            // const fvPatchScalarField& alpha = phase.boundaryField()[patch().index()]; // 1 gas 0 liquid
-            
+            const fvPatchScalarField& alpha = phase.boundaryField()[patch().index()]; // 1 gas 0 liquid
+            const fvPatchScalarField& T = thermo.T().boundaryField()[patch().index()];
+
             // Correct overall heat transfer coefficient based on
             // external area to be based on internal area.
-            const scalar U_corr = U * r_ext/r_in;
+            const dimensionedScalar U_corr = U * r_ext/r_in;
             if(debug==true)
             {
                 Info << "U = " << U << endl;
                 Info << "U* = " << U_corr << " W/m^2 " << endl;
                 Info << "T_air = " << T_air << endl;
             }
-
-            this->refValue() = T_air; // T_air; 
-            this->refGrad() = 0;    
-            this->valueFraction() = this->valueFraction() * (1-relax) + relax*1.0/(1.0 + kappaEff/(U_corr*(1/deltaCoeffs))); // Robin BC
+            operator==( (U_corr.value()*T_air + T.patchInternalField()*kappaEff*patch().deltaCoeffs())/(U_corr.value() + kappaEff*patch().deltaCoeffs()));
         #};
     }
 
