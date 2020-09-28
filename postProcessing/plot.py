@@ -182,8 +182,20 @@ def plot_temp_vap(case_dir, results_path):
 
     # Source MATLAB
     df_matlab = pd.read_csv(results_path + "one_D/" + case_dir + "/results.csv")
-    # Source CFD
+    # Source single phase CFD
     df_cfd = pd.read_csv(results_path + "CFD/" + case_dir + "/BOG.csv")
+
+    # Source multiphase CFD results if
+    try:
+        df_multi = pd.read_csv(
+            results_path + "multiphase/" + case_dir + "/temp_vs_time.csv"
+        )
+        time_multi = df_multi["Time"].values
+        temp_bog_multi = df_multi["T_BOG"].values
+        temp_av_multi = df_multi["Tv_avg"].values
+    except (FileNotFoundError):
+        print("No multiphase FILE FOUND")
+
     # Extract time
     time = df_cfd["Time"].values
     t_matlab = df_matlab.iloc[:, 0]
@@ -192,19 +204,31 @@ def plot_temp_vap(case_dir, results_path):
 
     # Plotting
     # Plot horizontal line for reference
-    fig, ax0 = plt.subplots(figsize=[5, 5])
+    fig, ax0 = plt.subplots(figsize=[6, 6])
     # Axes preformatting
     ax0.tick_params(axis="both", which="major", labelsize=11.5)
     ax0.yaxis.set_major_formatter(ticker.FormatStrFormatter("%.3f"))
     # Plotting
-    ax0.plot(time, temp_bog_cfd, color="darkred", linestyle="--")
     ax0.plot(t_matlab, temp_bog_matlab, color="darkred", linestyle="-")
-    legends = ["$T_{BOG}$, CFD", "$T_{BOG}$, 1D"]
+    ax0.plot(time, temp_bog_cfd, color="darkred", linestyle="--")
+
+    legends = ["$T_{BOG}$, 1D", "$T_{BOG}$, SP"]
+    try:
+        ax0.plot(time_multi, temp_bog_multi, color="darkred", linestyle="-.")
+        legends.append("$T_{BOG}$, MP")
+    except:
+        print("Plot creation failed")
 
     ax0.set_xlabel("Time / s", size=14)
     ax0.set_ylabel("$T_V$ / K", size=14)
-    ax0.set_xlim(time[0], time[-1])
     ax0.set_title(case_dir, size=14)
+
+    # Limit visualization to a domain where all single-phase, multiphase and 1D temperature
+    # profiles are available.
+    try:
+        ax0.set_xlim(time[0], min(time[-1], time_multi[-1]))
+    except:
+        ax0.set_xlim(time[0], time[-1])
 
     try:
         if "Tv_avg" in df_cfd.columns:
@@ -221,13 +245,22 @@ def plot_temp_vap(case_dir, results_path):
         # Plotting
         ax0.plot(time_cfd, temp_av_cfd, color="red", linestyle="--")
         ax0.plot(time, temp_av_matlab, color="red", linestyle="-")
-        legends.append("$ \\bar{T}_V$, CFD")
         legends.append("$ \\bar{T}_V$, 1D")
+        legends.append("$ \\bar{T}_V$, SP")
     except FileNotFoundError:
         print("FileNotFound: average vapour temperature of CFD data")
 
+    try:
+        ax0.plot(time_multi, temp_av_multi, color="red", linestyle="-.")
+        legends.append("$ \\bar{T}_V$, MP")
+    except (NameError):
+        pass
+
     ax0.legend(legends, fontsize=11, ncol=2)
     fig.savefig(results_path + "CFD/" + case_dir + "/T_BOG.pdf", bbox_inches="tight")
+    fig.savefig(
+        results_path + "CFD/" + case_dir + "/T_BOG.png", dpi=200, bbox_inches="tight"
+    )
 
     return
 

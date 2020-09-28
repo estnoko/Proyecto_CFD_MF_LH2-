@@ -33,6 +33,7 @@ def compare_cryo(
     temp_filenames = []
     time_cfd = []
 
+    # List comprehension to append .csv names
     [
         temp_filenames.append(CFD_path + "/" + filename)
         for filename in os.listdir(CFD_path)
