@@ -31,4 +31,7 @@ from .stats import aad_md
 
 # Function object postprocessing
 from .fobjects import concat_of_fobjs
+from .fobjects import read_dmdts
+from .fobjects import evap_analytical_test
+from .fobjects import plot_resample
 from .plot import plot_fobj
