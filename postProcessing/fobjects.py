@@ -88,8 +88,7 @@ def read_dmdts(case_path, tank, pool_length=0.03):
         "Average wall evaporation rate = %.3f "
         % (3600 * vap_volume * df_w["wdmdt_average"].mean())
     )
-    # Only subset the mass flow rates higher than zero: skip the condensation phase
-    dmdt_df = dmdt_df[dmdt_df["dmdt"] > 0]
+
     return dmdt_df
 
 
