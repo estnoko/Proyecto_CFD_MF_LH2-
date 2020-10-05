@@ -8,4 +8,5 @@ from .storage_tanks.tanks import (
     create_large,
     create_80m3,
     create_test_tube,
+    create_seo,
 )
