@@ -67,3 +67,18 @@ def create_test_tube(LF=0.97):
     small_tank.Q_VL = 0
     small_tank.set_HeatTransProps(U_V, U_V, Q_roof=Q_roof, T_air=T_air)
     return small_tank
+
+
+def create_seo(LF=0.5):
+    Q_roof = 0  # [W]
+    V_tank = 6.75e-3  # m^3
+    height = 0.213  # m
+    d_i = np.sqrt(4 * 6.75e-3 / (np.pi * height))
+    d_o = 0.201  # [m]
+
+    T_air = 288.15  # [K]
+    U_V = 0.042379  # W/[m^2*K]
+    tank = Tank(d_i, d_o, V_tank, LF)
+    tank.Q_VL = 0
+    tank.set_HeatTransProps(U_V, U_V, Q_roof=Q_roof, T_air=T_air)
+    return tank
