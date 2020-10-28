@@ -151,7 +151,7 @@ def compare_BOG(case_dir, results_path, tank, v_r=0.03, U_corr=False):
     return
 
 
-def plot_temp_vap(case_dir, results_path):
+def plot_temp_vap(case_dir, results_path, title=None, multiphase=False):
     """ Plots BOG Temperature comparison between
     the analytical solutions, MATLAB 1D Model and OpenFOAM 2D Model
 
@@ -174,6 +174,9 @@ def plot_temp_vap(case_dir, results_path):
     tank(Tank):
         Analytical solutions storage tank object. Cryogen must be set.
     
+    multiphase(bool):
+        True to include multiphase temperature profiles.
+
     Returns:
     
     None: a plot
@@ -186,15 +189,16 @@ def plot_temp_vap(case_dir, results_path):
     df_cfd = pd.read_csv(results_path + "CFD/" + case_dir + "/BOG.csv")
 
     # Source multiphase CFD results if
-    try:
-        df_multi = pd.read_csv(
-            results_path + "multiphase/" + case_dir + "/temp_vs_time.csv"
-        )
-        time_multi = df_multi["Time"].values
-        temp_bog_multi = df_multi["T_BOG"].values
-        temp_av_multi = df_multi["Tv_avg"].values
-    except (FileNotFoundError):
-        print("No multiphase FILE FOUND")
+    if multiphase:
+        try:
+            df_multi = pd.read_csv(
+                results_path + "multiphase/" + case_dir + "/temp_vs_time.csv"
+            )
+            time_multi = df_multi["Time"].values
+            temp_bog_multi = df_multi["T_BOG"].values
+            temp_av_multi = df_multi["Tv_avg"].values
+        except (FileNotFoundError):
+            print("No multiphase FILE FOUND")
 
     # Extract time
     time = df_cfd["Time"].values
@@ -207,21 +211,26 @@ def plot_temp_vap(case_dir, results_path):
     fig, ax0 = plt.subplots(figsize=[6, 6])
     # Axes preformatting
     ax0.tick_params(axis="both", which="major", labelsize=11.5)
-    ax0.yaxis.set_major_formatter(ticker.FormatStrFormatter("%.3f"))
+    ax0.yaxis.set_major_formatter(ticker.FormatStrFormatter("%.1f"))
     # Plotting
     ax0.plot(t_matlab, temp_bog_matlab, color="darkred", linestyle="-")
     ax0.plot(time, temp_bog_cfd, color="darkred", linestyle="--")
 
-    legends = ["$T_{BOG}$, 1D", "$T_{BOG}$, SP"]
-    try:
-        ax0.plot(time_multi, temp_bog_multi, color="darkred", linestyle="-.")
-        legends.append("$T_{BOG}$, MP")
-    except:
-        print("Plot creation failed")
+    legends = ["$T_{BOG}$, 1D", "$T_{BOG}$, CFD"]
+
+    # Include multiphase profiles i
+    if multiphase:
+        try:
+            ax0.plot(time_multi, temp_bog_multi, color="darkred", linestyle="-.")
+            legends.append("$T_{BOG}$, MP")
+        except:
+            print("Plot creation failed")
 
     ax0.set_xlabel("Time / s", size=14)
-    ax0.set_ylabel("$T_V$ / K", size=14)
-    ax0.set_title(case_dir, size=14)
+    ax0.set_ylabel("Vapour Temperature / K", size=14)
+
+    if title is not None:
+        ax0.set_title(title, size=14)
 
     # Limit visualization to a domain where all single-phase, multiphase and 1D temperature
     # profiles are available.
@@ -246,7 +255,7 @@ def plot_temp_vap(case_dir, results_path):
         ax0.plot(time_cfd, temp_av_cfd, color="red", linestyle="--")
         ax0.plot(time, temp_av_matlab, color="red", linestyle="-")
         legends.append("$ \\bar{T}_V$, 1D")
-        legends.append("$ \\bar{T}_V$, SP")
+        legends.append("$ \\bar{T}_V$, CFD")
     except FileNotFoundError:
         print("FileNotFound: average vapour temperature of CFD data")
 
