@@ -7,19 +7,24 @@ import sys
 import os
 
 sys.path.append(os.environ["CRYODIR"])
-from postProcessing import compare_cryo, analytical_Tvz
+from postProcessing import compare_cryo, analytical_Tvz, plot_temp_vap
 from analytical_solutions import create_80m3, cryogens_init, Tv_plot
 
 results_path = "/mnt/d/Dropbox/weathering/results/vapour/analytical/"
 case_name = "LF_97_80m3_5mm/"
 
 # Create non-default tank and methane
-mid_tank = create_80m3(LF=0.97)
-mid_tank.roof_BC = "Neumann"
-methane = cryogens_init.methane_init()
+MID_TANK = create_80m3(LF=0.97)
+MID_TANK.roof_BC = "Neumann"
+METHANE = cryogens_init.methane_init()
 
-analytical_Tvz(tank=mid_tank, cryogen=methane, dest=(results_path + case_name))
+analytical_Tvz(tank=MID_TANK, cryogen=METHANE, dest=(results_path + case_name))
 
 compare_cryo(
     case_name=case_name, Tvz_name="T", plot_title="80m$^3 $, LF=0.97", analytical=True,
+)
+
+# Plot average vapour temperature
+plot_temp_vap(
+    case_dir="LF_97_80m3_5mm", results_path="/mnt/d/Dropbox/weathering/results/vapour/",
 )
