@@ -11,7 +11,6 @@ from postProcessing import analytical_Tvz
 
 def compare_cryo(
     case_name="LF30_base_uni_MaxCo025/",
-    Tvz_name="Tvz_600.",
     plot_title="8m$^3 $, LF=0.30",
     analytical=False,
 ):
@@ -40,6 +39,7 @@ def compare_cryo(
         if filename[0] == "T"
         and filename.split(".")[-1] == "csv"
         and not filename == "Tv_avg.csv"
+        and not filename[1] == "v"
     ]
 
     for filename in temp_filenames:
