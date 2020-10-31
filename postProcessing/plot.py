@@ -54,7 +54,7 @@ def plot_postProc(case_path, case_name, v_z, update=False, flowrate="volumetric"
     return df["v_out"], df["Time"]
 
 
-def compare_BOG(case_dir, results_path, tank, v_r=0.03, U_corr=False):
+def compare_BOG(case_dir, results_path, tank, v_r=0.03, U_corr=False, title=None):
     """ Plots boil-of gas (BOG) rates comparison between
     the analytical solutions, MATLAB 1D Model and OpenFOAM 2D Model
     
@@ -106,7 +106,6 @@ def compare_BOG(case_dir, results_path, tank, v_r=0.03, U_corr=False):
     df_cfd["evap_rate"] = (
         df_cfd["velocity_in"] * tank.A_T * 3600 * tank.cryogen.rho_ig()
     )
-
     # Plotting
     # Plot horizontal line for reference
     fig, ax0 = plt.subplots(figsize=[5, 5])
@@ -114,12 +113,12 @@ def compare_BOG(case_dir, results_path, tank, v_r=0.03, U_corr=False):
     ax0.tick_params(axis="both", which="major", labelsize=11.5)
     ax0.yaxis.set_major_formatter(ticker.FormatStrFormatter("%.4f"))
     # Plotting
-    plt.plot(time, bog_cfd, "r--")
-    plt.plot(df_matlab.iloc[:, 0], bog_matlab, "r-")
-    plt.plot(time, df_cfd["evap_rate"], "b--")
-    plt.plot(df_matlab.iloc[:, 0], evap_matlab, "b-")
+    plt.plot(time, bog_cfd, "r-")
+    plt.plot(df_matlab.iloc[:, 0], bog_matlab, "r--")
+    plt.plot(time, df_cfd["evap_rate"], color="indigo", linestyle="-")
+    plt.plot(df_matlab.iloc[:, 0], evap_matlab, color="indigo", linestyle="--")
     # Plot analytical evaporation rate
-    plt.hlines(evap_rate_a, time[0], time[-1], colors="b", linestyle="-.")
+    plt.hlines(evap_rate_a, time[0], time[-1], color="indigo", linestyle="dotted")
     # Legend and labels
     plt.legend(
         [
@@ -130,13 +129,16 @@ def compare_BOG(case_dir, results_path, tank, v_r=0.03, U_corr=False):
             "Evap rate, no $\dot{Q}_{VL}$",
         ],
         fontsize=11,
+        ncol=2,
     )
     plt.xlabel("Time / s", size=14)
     plt.ylabel("Mass flow rate / kg h$^{-1}$", size=14)
 
     plt.xlim(time[0], time[-1])
-    plt.ylim([0.99 * evap_rate_a, 1.01 * max(bog_cfd)])
-    plt.title(case_dir, size=14)
+    plt.ylim([0.97 * max(evap_matlab), 1.01 * max(bog_cfd)])
+    if title is not None:
+        plt.title(title, size=14)
+
     print("Final CFD evaporation rate = %.3E kg/h" % df_cfd["evap_rate"].iloc[-1])
     print("Final MATLAB evaporation rate = %.3E kg/h" % evap_matlab.iloc[-1])
     print(
@@ -148,6 +150,9 @@ def compare_BOG(case_dir, results_path, tank, v_r=0.03, U_corr=False):
         )
     )
     fig.savefig(results_path + "CFD/" + case_dir + "/BOG.pdf", bbox_inches="tight")
+    fig.savefig(
+        results_path + "CFD/" + case_dir + "/BOG.png", bbox_inches="tight", dpi=300
+    )
     return
 
 
@@ -213,8 +218,8 @@ def plot_temp_vap(case_dir, results_path, title=None, multiphase=False):
     ax0.tick_params(axis="both", which="major", labelsize=11.5)
     ax0.yaxis.set_major_formatter(ticker.FormatStrFormatter("%.1f"))
     # Plotting
-    ax0.plot(t_matlab, temp_bog_matlab, color="darkred", linestyle="-")
-    ax0.plot(time, temp_bog_cfd, color="darkred", linestyle="--")
+    ax0.plot(t_matlab, temp_bog_matlab, color="darkred", linestyle="--")
+    ax0.plot(time, temp_bog_cfd, color="darkred", linestyle="-")
 
     legends = ["$T_{BOG}$, 1D", "$T_{BOG}$, CFD"]
 
@@ -252,10 +257,11 @@ def plot_temp_vap(case_dir, results_path, title=None, multiphase=False):
         temp_av_matlab = df_matlab.iloc[:, 4]
 
         # Plotting
-        ax0.plot(time_cfd, temp_av_cfd, color="red", linestyle="--")
-        ax0.plot(time, temp_av_matlab, color="red", linestyle="-")
+        ax0.plot(time, temp_av_matlab, color="red", linestyle="--")
+        ax0.plot(time_cfd, temp_av_cfd, color="red", linestyle="-")
         legends.append("$ \\bar{T}_V$, 1D")
         legends.append("$ \\bar{T}_V$, CFD")
+
     except FileNotFoundError:
         print("FileNotFound: average vapour temperature of CFD data")
 
@@ -264,6 +270,8 @@ def plot_temp_vap(case_dir, results_path, title=None, multiphase=False):
         legends.append("$ \\bar{T}_V$, MP")
     except (NameError):
         pass
+
+    print(legends)
 
     ax0.legend(legends, fontsize=11, ncol=2)
     fig.savefig(results_path + "CFD/" + case_dir + "/T_BOG.pdf", bbox_inches="tight")
