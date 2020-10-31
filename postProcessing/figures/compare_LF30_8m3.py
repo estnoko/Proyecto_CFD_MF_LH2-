@@ -22,13 +22,11 @@ case_name = "LF_30_coarse_32p/"
 SMALL_TANK = create_small(LF=0.3)
 SMALL_TANK.roof_BC = "Neumann"
 METHANE = cryogens_init.methane_init()
+
 analytical_Tvz(tank=SMALL_TANK, cryogen=METHANE, dest=(results_path + case_name))
 # Create
 compare_cryo(
-    case_name="LF_30_coarse_32p/",
-    Tvz_name="T",
-    plot_title="8m$^3 $, LF=0.30",
-    analytical=True,
+    case_name="LF_30_coarse_32p/", plot_title="8m$^3 $, LF=0.30", analytical=True,
 )
 # Plot average vapour temperature
 plot_temp_vap(

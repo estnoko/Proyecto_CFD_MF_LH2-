@@ -21,7 +21,7 @@ METHANE = cryogens_init.methane_init()
 analytical_Tvz(tank=MID_TANK, cryogen=METHANE, dest=(results_path + case_name))
 
 compare_cryo(
-    case_name=case_name, Tvz_name="T", plot_title="80m$^3 $, LF=0.97", analytical=True,
+    case_name=case_name, plot_title="80m$^3 $, LF=0.97", analytical=True,
 )
 
 # Plot average vapour temperature
