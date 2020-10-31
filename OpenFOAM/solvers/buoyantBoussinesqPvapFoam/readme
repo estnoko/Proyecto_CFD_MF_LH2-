@@ -1,0 +1,3 @@
+##Documentation of buoyantBoussinesqPvapFoam
+The source .C is modified to re-calculate the pressure at each iteration
+with a simple formula
