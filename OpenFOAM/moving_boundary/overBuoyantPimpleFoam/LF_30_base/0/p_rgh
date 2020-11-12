@@ -30,8 +30,10 @@ boundaryField
 
     outlet
     {
-        type            fixedFluxPressure;
-        value           uniform 1e5;
+        type                prghPressure;
+        value               uniform 1e5;
+        p                   uniform 1e5;
+
     }
 
     "(bottom.*)"

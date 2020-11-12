@@ -23,13 +23,13 @@ boundaryField
     bottom_1
     {
         type            fixedValue;
-        value           1e-8;
+        value           uniform 1e-8;
     }
 
     bottom_2
     {
         type            fixedValue;
-        value           1e-8;
+        value           uniform 1e-8;
     }
 
     roof
