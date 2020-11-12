@@ -1,0 +1,59 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1806                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      T;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 0 1 0 0 0];
+
+internalField   uniform 78;
+
+boundaryField
+{
+    bottom
+    {
+        //type            fixedValue;
+        //value           uniform 78;
+        //type            fixedGradient;
+        //gradient        uniform 125.8;
+        type            zeroGradient;
+    }
+
+    interphase
+    {
+        type            fixedGradient;
+        gradient        uniform 71.65;
+        //type            fixedValue;
+        //value           uniform 78;
+        //type              zeroGradient;
+    }
+
+    tank_wall
+    {
+        // type            zeroGradient;
+        type            fixedGradient;
+        gradient        uniform 125.8;
+    }
+
+    wedge0
+    {
+        type            wedge;
+    }
+
+    wedge1
+    {
+        type            wedge;
+    }
+}
+
+// ************************************************************************* //
