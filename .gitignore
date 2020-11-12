@@ -5,4 +5,4 @@
 *.pdf
 *.code-workspace
 **/__pycache__/
-/solvers/buoyantBoussinesqPvapFoam/Make/linux*
+/solvers/buoyantBoussinesqPvapFoam/Make/linux*/*
