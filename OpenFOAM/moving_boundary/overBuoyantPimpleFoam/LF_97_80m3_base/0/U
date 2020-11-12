@@ -23,8 +23,7 @@ boundaryField
 {
     roof
     {
-        type            uniformFixedValue;
-        uniformValue    uniform (0 0 0);
+        type          noSlip;
     }
 
     outlet

@@ -29,9 +29,7 @@ boundaryField
     }
     outlet
     {
-        type            inletOutlet;
-        inletValue      uniform 111.508;
-        value           uniform 111.508;
+        type            zeroGradient;
     }
     wedge_0
     {

@@ -52,7 +52,7 @@ mixture
 
 tank
 {
-    U           0.011;     // W/m^2K overall heat transfer coefficient
+    U           0.019;     // W/m^2K overall heat transfer coefficient
     T_air       288.15;    // K
     tankHeight  12.54037;   // Tank height
     R_T         1.425;     // Tank internal radius

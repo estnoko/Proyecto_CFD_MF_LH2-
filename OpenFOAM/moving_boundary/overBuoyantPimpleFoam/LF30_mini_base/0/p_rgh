@@ -30,15 +30,8 @@ boundaryField
 
     outlet
     {
-       //  type            totalPressure;
-       //  p0           uniform 1e5;
-       // type            fixedFluxPressure;
-       //  value           uniform 1e5;
-       //  type            advective;
-       //  fieldInf        1e5;
-         type               fixedValue;
-         value              uniform 1e5;
-       // type                 zeroGradient;
+        type            fixedFluxPressure;
+        value           uniform 1e5;
     }
 
     "(bottom.*)"

@@ -23,7 +23,7 @@ boundaryField
 {
     roof
     {
-        type            zeroGradient;
+        type          noSlip;
     }
 
     outlet
