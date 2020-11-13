@@ -5,7 +5,7 @@
 # example:
 # postProc_singlephase 8
 
-# Felipe Huerta - April 2020
+# Felipe Huerta - November 2020
 
 # Create outlet mass flow rate using OpenFOAM postProcessing utility
 # Requires OpenFOAM-vXXXX/etc/bashrc to be sourced in the shell
@@ -16,14 +16,15 @@
 
 # OpenFOAM will infer the number of processors
 # Calculate outlet flowrate
-mpirun -np $1 reactingTwoPhaseEulerFoam -parallel -postProcess -func "flowRatePatch(name=outlet)" > outletFlowRate.log
+mpirun -np $1 overBuoyantPimpleDyMFoam -parallel -postProcess -func "flowRatePatch(name=outlet)" > outletFlowRate.log
 # Calculate inlet flowrate for non-multiphase cases
-mpirun -np $1 reactingTwoPhaseEulerFoam -parallel -postProcess -func "flowRatePatch(name=bottom_1)" > inletFlowRate.log
-
+mpirun -np $1 overBuoyantPimpleDyMFoam -parallel -postProcess -func "flowRatePatch(name=bottom_1)" > inletFlowRate.log
+# Get the directory name of the latest time
+ls postProcessing/flowRatePatch\(name\=outlet\)/ > latestTime.txt
 echo "Success OpenFOAM Postprocessing"
 echo "Running voutPyScript"
 # cryo-foam must be in the path of the shell. Export path in ./bashrc
-# python3 ~/cryo-foam/OpenFOAM/voutPyScript_singlephase.py
+python3 ~/cryo-foam/OpenFOAM/voutPyScript_singlephase.py
 python3 ~/cryo-foam/python_scripts/fobj_to_csv.py
 
 caseDir="$(basename $(pwd))"
@@ -39,7 +40,7 @@ mv *.csv $caseDir
 # Copy continuity errors to caseDir
 
 # Temperature profile at r = 0
-mpirun -np $1 reactingTwoPhaseEulerFoam -parallel -postProcess -func singleGraph
+mpirun -np $1 overBuoyantPimpleDyMFoam -parallel -postProcess -func singleGraph
 # Combine spatio-temporal temperature profiles across the tank radius
 merge_Txy
 # Create BOG .csv table considering the wedge geometry

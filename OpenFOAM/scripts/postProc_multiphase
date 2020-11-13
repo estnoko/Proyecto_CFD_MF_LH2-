@@ -1,0 +1,52 @@
+# !/bin/sh
+# INPUT PARAMETER REQUIRED: number of processor
+# USAGE: postProc_singlephase nprocs
+
+# example:
+# postProc_singlephase 8
+
+# Felipe Huerta - April 2020
+
+# Create outlet mass flow rate using OpenFOAM postProcessing utility
+# Requires OpenFOAM-vXXXX/etc/bashrc to be sourced in the shell
+
+# Replace name=outlet for the name of the outlet boundary if necessary
+# flowRatePatch is tested with both multiphase and vapour simulations
+# using reactingTwoPhaseEulerFoam
+
+# OpenFOAM will infer the number of processors
+# Calculate outlet flowrate
+mpirun -np $1 reactingTwoPhaseEulerFoam -parallel -postProcess -func "flowRatePatch(name=outlet)" > outletFlowRate.log
+# Calculate inlet flowrate for non-multiphase cases
+mpirun -np $1 reactingTwoPhaseEulerFoam -parallel -postProcess -func "flowRatePatch(name=bottom_1)" > inletFlowRate.log
+
+echo "Success OpenFOAM Postprocessing"
+echo "Running voutPyScript"
+# cryo-foam must be in the path of the shell. Export path in ./bashrc
+# python3 ~/cryo-foam/OpenFOAM/voutPyScript_singlephase.py
+python3 ~/cryo-foam/python_scripts/fobj_to_csv.py
+
+caseDir="$(basename $(pwd))"
+# Create a new directory if it doesn't exist
+if [ ! -d "$caseDir" ]; then
+	echo "$caseDir doesn't exist"
+	echo "Making dir"
+	mkdir $caseDir
+fi
+
+# Copy procuded csv's
+mv *.csv $caseDir
+# Copy continuity errors to caseDir
+
+# Temperature profile at r = 0
+mpirun -np $1 reactingTwoPhaseEulerFoam -parallel -postProcess -func singleGraph
+# Combine spatio-temporal temperature profiles across the tank radius
+merge_Txy
+# Create BOG .csv table considering the wedge geometry
+create_BOG
+
+# Define postProcessing path to perform scp
+postProcPath='/Dropbox/weathering/results/vapour/CFD/'
+scp -r $caseDir Felipe:~$postProcPath
+echo "Dropbox directory"
+echo $postProcPath$caseDir
