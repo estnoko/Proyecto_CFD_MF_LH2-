@@ -34,12 +34,9 @@ boundaryField
 
     outlet
     {
-        // type                 fixedMean;
-        // meanValue            constant 1e5;
-        // value                uniform 1e5;
-         type     prghPressure;
-         p        1e5;
-         value    1e5;
+        type               prghPressure;
+        p                  1e5;
+        value              1e5;
     }
 
     tank_wall

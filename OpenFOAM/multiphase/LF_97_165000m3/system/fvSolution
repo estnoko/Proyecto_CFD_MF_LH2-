@@ -105,8 +105,8 @@ relaxationFactors
     equations
     {
         ".*"            1;
-        "h.*"           0.1;
-        "U.*"           0.1;
+        "h.*"           1;
+        "U.*"           1;
     }
 }
 

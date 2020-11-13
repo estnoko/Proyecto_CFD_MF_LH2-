@@ -109,10 +109,7 @@ boundaryField
 
     outlet
     {
-        type            inletOutlet;
-        phi             phi.gas;
-        inletValue      $internalField;
-        value           $internalField;
+        type            zeroGradient;
     }
 
     "(wedge.*)"
