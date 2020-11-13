@@ -14,7 +14,7 @@ fi
 # It could be automated to read the number of processors
 # From the decomposeParDict!
 
-mpirun -np 4 overBuoyantPimpleDyMFoam -parallel > rhoBuoyant.log
+mpirun -np 8 overBuoyantPimpleDyMFoam -parallel > rhoBuoyant.log
 reconstructPar
 
 # Store the results in a tarball

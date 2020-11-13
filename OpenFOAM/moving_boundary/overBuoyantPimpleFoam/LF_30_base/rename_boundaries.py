@@ -1,3 +1,4 @@
+# rename_boundaries.py
 # Renames the boundary patches to wall and wedge, respectively
 # For the cylindrical 2D mesh
 
@@ -6,14 +7,15 @@ a = file.readlines()
 w = a.copy()
 
 # Define the lines where "patch" will be replaced to be consistent with the nomenclature
-p2wedge_lines = [35, 36, 42, 43, 49, 50, 77, 78];
-p2wall_lines = [21, 22, 56, 57, 63, 64, 70, 71];
+p2wedge_lines = [22, 23, 29, 30, 50, 51, 77, 78]
+
+p2wall_lines = [64, 65, 71, 72]
 
 for i in p2wedge_lines:
-    w[i] = a[i].replace('patch','wedge')
+    w[i] = a[i].replace("patch", "wedge")
 
 for i in p2wall_lines:
-    w[i] = a[i].replace('patch','wall')
+    w[i] = a[i].replace("patch", "wall")
 
 file.close()
 

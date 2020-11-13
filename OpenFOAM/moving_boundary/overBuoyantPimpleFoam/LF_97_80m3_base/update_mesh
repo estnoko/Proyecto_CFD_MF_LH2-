@@ -9,4 +9,4 @@ rm -r constant/polyMesh
 gmsh -3 cyl_multi.geo -o cyl_multi.msh
 gmshToFoam cyl_multi.msh
 checkMesh
-python3 rename_multiphase.py ## Automatically rename wall and wedge patches
+python3 rename_boundaries.py ## Automatically rename wall and wedge patches
