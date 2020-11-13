@@ -45,11 +45,11 @@ timePrecision   6;
 
 runTimeModifiable yes;
 
-adjustTimeStep  no;
+adjustTimeStep  yes;
 
 maxCo           0.50;
 
-maxDeltaT       5e-3;
+maxDeltaT       1e-1;
 
 functions
 {
