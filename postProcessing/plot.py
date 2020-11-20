@@ -19,7 +19,7 @@ def plot_postProc(case_path, case_name, v_z, update=False, flowrate="volumetric"
     flowrate: 'volumetric' or 'mass'
     """
 
-    if update == True:
+    if update:
         # Get current directory
         cwd = os.getcwd()
         # Update outlet flux
