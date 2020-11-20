@@ -194,8 +194,11 @@ def create_bog(root_dir=None, cryogen=None):
     try:
         m_dot_in = pd.read_csv(root_dir + "/v_in.csv")
         # Calculate volumetric flow rate
-        mdot_bog["VolInflow"] = -m_dot_in["inflow"] / mdot_bog["rho"][0]
-    except FileNotFoundError:
+        try:
+            mdot_bog["VolInflow"] = -m_dot_in["inflow"] / mdot_bog["rho"][0]
+        except:
+            mdot_bog["VolInflow"] = -m_dot_in["v_out"] / mdot_bog["rho"][0]
+    except:
         pass
 
     # Try to append drho_dt
