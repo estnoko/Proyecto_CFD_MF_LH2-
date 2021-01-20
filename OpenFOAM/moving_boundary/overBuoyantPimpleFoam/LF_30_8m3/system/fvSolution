@@ -22,14 +22,9 @@ solvers
     {
         solver           PBiCGStab;
         preconditioner   DIC;
-        tolerance       1e-9;
-        relTol          0.1;
-
-        //solver              GAMG;
-        //tolerance           1e-7;
-        //relTol              0.01;
-        //smoother            DICGaussSeidel;
-          }
+        tolerance        1e-9;
+        relTol           0.1;
+    }
 
     p_rghFinal
     {
@@ -49,8 +44,8 @@ solvers
     {
         solver           PBiCGStab;
         preconditioner   DILU;
-        tolerance       1e-8;
-        relTol          0.1;
+        tolerance        1e-8;
+        relTol           0.1;
     }
 
     "(rho|h)Final"
@@ -64,8 +59,8 @@ solvers
     {
         solver           PBiCGStab;
         preconditioner   DILU;
-        tolerance       1e-9;
-        relTol          0.1;
+        tolerance        1e-9;
+        relTol           0.1;
     }
     
     "(U)Final"
@@ -113,19 +108,10 @@ PIMPLE
     pRefCell            0;
     pRefValue           1e5;
     ddtCorr             true;
-
-    //pMaxFactor          1.2;
-    //pMinFactor          0.8;
 }
 
 relaxationFactors
 {
-    // rho             1.0;
-    // p_rgh           0.7;
-    // U               0.3;
-    // h               0.7;
-    // "(k|epsilon|omega)" 0.3;
-
 }
 
 
