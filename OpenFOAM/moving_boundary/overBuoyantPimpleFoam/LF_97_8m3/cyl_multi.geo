@@ -18,12 +18,12 @@ height = 3.95919;
 valve_r = radius*0.03;
 
 // Mesh creation parameters
-dr = 4e-3;
+dr = 2e-3;
 dz = 4e-3;
 r = 1; //mesh refinement
 vr = 2; //valve_refinement
-r_bump = 0.2;
-z_bump = 0.4;
+r_bump = 1;
+z_bump = 1;
 
 
 // Calculation of the number of nodes

@@ -1,6 +1,0 @@
-/* dynamicCode:
- * SHA1 = 128607f00917d8a48d8ff83d40eb41101a031595
- */
-fixedValueFvPatchFieldTemplate.C
-
-LIB = $(PWD)/../platforms/$(WM_OPTIONS)/lib/libsurfaceEvaporationVelocity_128607f00917d8a48d8ff83d40eb41101a031595
