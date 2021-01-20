@@ -1,0 +1,9 @@
+#!/bin/sh
+# Felipe Huerta -  January 2021
+# Test OpenFOAM implementation of the isobaric evaporation
+# of pure cryogens
+
+# Update mesh
+./update_mesh
+# Run overBuoyantPimpleDyMFoam in a single core
+overBuoyantPimpleDyMFoam > rhoBuoyant.log &
