@@ -7,4 +7,4 @@
 # Create or update mesh
 ./update_mesh
 # Run overBuoyantPimpleDyMFoam in a single core
-overBuoyantPimpleDyMFoam > rhoBuoyant.log &
+overBuoyantPimpleDyMFoam > cryogen_evaporation.log &
