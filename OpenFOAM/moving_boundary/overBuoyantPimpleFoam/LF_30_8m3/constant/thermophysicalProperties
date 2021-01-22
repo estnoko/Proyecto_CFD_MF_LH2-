@@ -44,7 +44,7 @@ mixture
     {
         mu              4.2932e-6; // Dynamic viscosity
         Pr              0.813285;  // Ensure k_v=0.0117
-        Prt             0.85;
+        Prt             0.85;      // Turbulent Prandtl number
     }
 
     dpdt    true;
@@ -59,8 +59,5 @@ tank
     radius_ext       0.815;     // Tank external radius      
     valve_radius  0.03;   //  Valve radius
 }
-
-
-Prt 0.85;
 
 // ************************************************************************* //
