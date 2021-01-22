@@ -56,21 +56,6 @@ snGradSchemes
 oversetInterpolation
 {
     method            inverseDistance;
-    searchBox           (-0.002 0 0)(0.107 0.05 0.01);
-    searchBoxDivisions  (300 200 1);
-}
-
-fluxRequired
-{
-    default no;
-    pcorr;
-    p;
-}
-
-oversetInterpolationSuppressed
-{
-    grad(p_rgh);
-    surfaceIntegrate(phiHbyA);
 }
 
 // Important for k-omega-SST
