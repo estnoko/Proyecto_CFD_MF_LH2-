@@ -13,9 +13,9 @@ FoamFile
     object      decomposeParDict;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-numberOfSubdomains 4;  // mpirun identifies 8 cores in this 8 thread processor maximizing speed
+numberOfSubdomains 4;
 
-method          simple; // Can be simple?
+method          simple;
 
 simpleCoeffs
 {
