@@ -1,7 +1,8 @@
 #!/bin/sh
-# Felipe Huerta - August 2019
-# Convenient OpenFOAM script to perform vapour phase heat transfer modelling
-# Using the Boussinesq approximation
+# Felipe Huerta - January 2021
+# Script to execute OpenFOAM-v2006 overBuoyantPimpleDyMFoam
+# for the isobaric evaporation of pure cryogens stored
+# in cylindrical tanks
 cd ${0%/*} || exit 1
 
 # Create / update mesh
@@ -13,12 +14,7 @@ if [ ! -e "$DIR_proc" ]; then
         decomposePar
 fi
 
-# Run buoyantBoussinesqPimpleFoam
-# It could be automated to read the number of processors
-# From the decomposeParDict!
-
-mpirun -np 4 overBuoyantPimpleDyMFoam -parallel > rhoBuoyant.log
+# Run OpenFOAM compressible solver in the case directory
+mpirun -np 4 overBuoyantPimpleDyMFoam -parallel > cryogen_evaporation.log
+# Reconstruct the decomposed solution
 reconstructPar
-
-# Store the results in a tarball
-# tar -cf results.tar.gz *
