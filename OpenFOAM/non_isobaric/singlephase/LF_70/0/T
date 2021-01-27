@@ -54,8 +54,85 @@ boundaryField
     // WIP
     tank_wall
     {
-        type            fixedGradient;
-        gradient        uniform 125.8;
+        type            codedMixed;
+        refValue        uniform 288.15;
+        refGradient     uniform 0;
+        valueFraction   uniform 0;
+        value           uniform 111.508;
+        name            convection_conduction;
+
+        // Include headers for turbulent transport
+        codeInclude     #{
+            #include "rhoThermo.H"
+            #include "turbulentFluidThermoModel.H"
+        #};
+    
+        codeOptions     #{
+        -I$(LIB_SRC)/meshTools/lnInclude \
+        -I$(LIB_SRC)/transportModels/compressible/lnInclude \
+        -I$(LIB_SRC)/thermophysicalModels/basic/lnInclude \
+        -I$(LIB_SRC)/TurbulenceModels/turbulenceModels/lnInclude \
+        -I$(LIB_SRC)/TurbulenceModels/compressible/lnInclude
+               #};
+
+        code            #{
+            const fvPatch& boundaryPatch = patch();     // Access to the patch
+            const fvMesh& mesh = patch().boundaryMesh().mesh(); // Access to the mesh
+            const scalarField& deltaCoeffs = boundaryPatch.deltaCoeffs();
+
+            const turbulenceModel& tur = this->db().objectRegistry::lookupObject<turbulenceModel>("turbulenceProperties");
+            // Read turbulent thermal difussivity
+            const volScalarField& alphat = this->db().objectRegistry::lookupObject<volScalarField>("alphat");
+            // Read rhok = 1 - beta * delta T
+            const volScalarField& rhok = this->db().objectRegistry::lookupObject<volScalarField>("rhok");
+            // const auto thermoPhys = this->db().objectRegistry::lookupObject<IOdictionary>("thermophysicalProperties");
+            const auto transport = this->db().objectRegistry::lookupObject<IOdictionary>("transportProperties");
+            // Read laminar Prandtl number from thermophysicalProperties dictionary
+            // const scalar Pr = readScalar(thermoPhys.subDict("mixture").subDict("transport").lookup("Pr"));
+            // const scalar Cp = readScalar(thermoPhys.subDict("mixture").subDict("thermodynamics").lookup("Cp"));
+            const scalar rho_0 = readScalar(transport.lookup("rho_L"));
+            const volScalarField rho = rho_0 * rhok;
+            const scalar Pr = readScalar(transport.lookup("Pr"));
+            // Convert cp to  J/kgK
+            scalar Cp = readScalar(transport.lookup("cp"));
+            const scalar MW = readScalar(transport.lookup("MW"));
+            Cp = Cp * 1000 / MW;
+            // Get laminar viscosity
+            const volScalarField nu  = tur.nu();///rho; // This is the dynamic viscosity
+            const volScalarField alphaEff = alphat/rho + nu/Pr; // Alphat is in kg/(m*s) where it should be m^2/s.
+
+            // Find Patch ID of the tank wall
+            label tankWall = mesh.boundaryMesh().findPatchID("tank_wall");
+            // Wall thermal diffusivity
+            const fvPatchField<double>& alphaEffWall = alphaEff.boundaryField()[tankWall];
+            const fvPatchField<double>& rhoWall = rho.boundaryField()[tankWall];
+            
+            const scalarField k_eff = alphaEffWall*rhoWall*Cp;
+
+            const scalar U_L = readScalar(transport.lookup("U_L"));
+            const scalar T_air = readScalar(transport.lookup("T_air"));
+
+            bool debug = false;
+
+            if(debug)
+            {
+            Info << "alpha =" << nu[0]/Pr << endl;
+            Info << "alphaEff =" << alphaEffWall[0] << endl;
+            Info << "rhoWall =" << rhoWall << endl;
+            Info << "alphat =" << alphat.boundaryField()[tankWall] << endl;
+            //Info << "alphat 2 =" << tur.nut().boundaryField()[tankWall]/Prt << endl;
+            Info << "kEff = " << k_eff << endl;
+            Info << "k_lam =" << nu[0]/Pr*rho[0]*Cp << endl;
+            Info << Pr << endl;
+            Info << "U_L = " << U_L << endl;
+            Info << "T_air = " << T_air << endl;
+            }
+
+            // Update boundary conditions
+            this->refValue() = T_air;
+            this->refGrad() = 0;       // 0 for convection-conduction bc
+            this->valueFraction() = 1.0/(1.0 + k_eff/(U_L*(1/deltaCoeffs)) ); // Robin BC
+        #};
     }
 
     wedge0
