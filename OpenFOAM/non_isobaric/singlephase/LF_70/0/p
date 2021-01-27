@@ -14,9 +14,12 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
+// p/rho units m ^ 2 s^ - 1
 dimensions      [0 2 -2 0 0 0 0];
 
-internalField   uniform 0;
+internalField   uniform 1e5;
+
+// The modified pressure is calculated adding the hydrostatic pressure p_rgh
 
 boundaryField
 {

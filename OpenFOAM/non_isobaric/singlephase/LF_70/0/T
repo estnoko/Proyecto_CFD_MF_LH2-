@@ -20,61 +20,42 @@ internalField   uniform 77.7316;
 
 boundaryField
 {
+    // Insulated bottom
     bottom
     {
-        //type            fixedValue;
-        //value           uniform 78;
-        //type            fixedGradient;
-        //gradient        uniform 125.8;
         type            zeroGradient;
     }
 
+    // T(int) = T_sat(P_vap)
     interphase
     {
-        //type            fixedGradient;
-        //gradient        uniform 71.65;
         type            codedFixedValue;
         value           uniform 77.7316;
         redirectType    satTatPvap;
 
         code
         #{
-            const fvPatch& boundaryPatch = patch();     // Access to the patch
-            const vectorField& Cf = boundaryPatch.Cf(); // Get the vector field at the boundary faces
-            const vectorField& Sf = boundaryPatch.Sf(); // Get the area vectors
-
-            Info << "Area of the wedge:" << sum(mag(Sf)) * 360/5 << endl;
-
-            scalarField& field = *this; // field points to this field
-
-            // const scalar t = this->db().time().value(); // Define time to play
+            // Access to the vapour pressure calculated by buoyantBoussinesqPvapFoam
+            const fvPatch& boundaryPatch = patch();    
+            const vectorField& Cf = boundaryPatch.Cf(); 
+            scalarField& field = *this; //
             const volScalarField& psat = db().lookupObject <volScalarField>("pvap");
-            // Access to the velocity
-            // const volVectorField& U = db().lookupObject<volVectorField>("U");
-            // Access to new scalar field pvap (vapour pressure, first assumed spatially homogeneous)
+            // Set boundary temperature as the saturation temperature evaluated
+            // at the vapour pressure using the Antoine's law.
             scalar Tsat = 264.651/(3.7362-log(psat[1]/100000)/log(10.)) + 6.7888;
-            // Antoine equation webbook nist for liquid nitrogen
             forAll(Cf, i)
             {
-                // field[i] = //77+0.02*t + U[i][0];
-                // Debug prints
-                //Field calculation
-                // field[i] = 77 + abs(U[i][0])*100;
                 field[i] = Tsat;
             }
         #};
-
     }
-
+    
+    // Convection conduction boundary condition at the wall
+    // WIP
     tank_wall
     {
-        // type            zeroGradient;
-        //type            fixedGradient;
-        //gradient        uniform 125.8;
-        type               mixed;
-        refValue           uniform 298.15;
-        refGradient        uniform 0;
-        valueFraction      uniform 0.0000144013138;
+        type            fixedGradient;
+        gradient        uniform 125.8;
     }
 
     wedge0

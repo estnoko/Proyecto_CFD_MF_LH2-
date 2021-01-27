@@ -18,7 +18,10 @@ dimensions      [0 2 -2 0 0 0 0];
 
 internalField   uniform 0;
 
-boundaryField
+// Calculates the pressure
+// based on the no slip boundary condition
+
+boundaryField 
 {
     bottom
     {
