@@ -117,6 +117,13 @@ def compare_BOG(case_dir, results_path, tank, v_r=0.03, U_corr=False, title=None
     plt.plot(df_matlab.iloc[:, 0], bog_matlab, "r--")
     plt.plot(time, df_cfd["evap_rate"], color="indigo", linestyle="-")
     plt.plot(df_matlab.iloc[:, 0], evap_matlab, color="indigo", linestyle="--")
+
+    # Save trends to file
+    bog_df = pd.DataFrame({'Time': time, 'BOG_cfd': bog_cfd,
+        'BOG_matlab': bog_matlab, 'vaprate_cfd':df_cfd["evap_rate"].values,
+        'vaprate_matlab': evap_matlab })
+    bog_df.to_csv(results_path + "CFD/" + case_dir + "/bog_df.csv")
+
     # Plot analytical evaporation rate
     plt.hlines(evap_rate_a, time[0], time[-1], color="indigo", linestyle="dotted")
     # Legend and labels
