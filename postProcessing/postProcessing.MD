@@ -16,6 +16,7 @@ a `v_out.csv` file on the case directory, which contains the volumetric outlet f
 1. `cd` to case directory where the simulation is already completed.
 2. `case_init` copy singleGraph utilities to system/. It is likely that the line coordinates on the singleGraph* files will need to be modified to adjust to the geometry and mesh of the case.
 3. `postProc_singlephase` reads case_dir/%d and creates case_dir/v_out.csv.
+
 4. `postProcess -func singleGraph` creates T(z,r=0) files in the postProcessing directory.
 5. `merge_Txy` is a bash wrapper of `merge_Txy.py` that reads case_dir/%d/T and creates case_dir/T%d.csv files.
 6. `create_BOG` is a bash wrapper of `create_bog.py` that reads case_dir/*.csv and creates case_dir/BOG.csv file.
@@ -30,7 +31,7 @@ The function `plot_temp_vap` from the module postProcessing enables the plotting
 BOG temperature data is generated automatically through the `create_BOG` step. 
 
 Plotting the average vapour temperature in the same plot is also possible, but it requires either appending to the controlDict
-the T_average function object, o r the manual postprocessing of the case using paraview:
+the T_average function object, or the manual postprocessing of the case using paraview:
 
 The runTime_singlephase script in OpenFOAM/functionObjects contains useful function objects to create new fields
 at runTime when executing overBuoyantPimpleDyMFoam. These functions objects are different from the pure postProcessing
