@@ -24,7 +24,8 @@ nu             1.87e-7;
 beta            5.6e-03;
 
 // Reference temperature
-TRef            77.7316; // Using antoine coefficients
+// Must be consistent with Antoine's equation
+TRef            77.7316;
 
 // Laminar Prandtl number
 Pr              2.4;
@@ -36,23 +37,25 @@ Prt             0.85;
 cp              64.614; // J/mol
 
 // Latent heat of vaporization
-
 deltaH          6100; //J/mol
 
 // Molar weight
-MW              14.0067;
+MW              28.014;
 
-// rho_L # methane density
+// rho_L # Nitrogen density
 rho_L 		804.906;
 
+// Overall heat transfer coefficient for the vapour phase
 U_dry 		0.019;
 
-d_i		0.201;
+// Overall heat transfer coefficient for the liquid phase
+U_L         0.019;
 
+// Storage tank properties
+d_i		    0.201;
 d_o 		0.203;
-
 tank_height	0.21;
-
-LF		0.7;
-
+// Initial liquid filling
+LF		0.7; 
+T_air  288.15; // K
 // ************************************************************************* //
