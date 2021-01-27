@@ -27,7 +27,7 @@ endTime         60;
 
 deltaT          5e-2;
 
-writeControl    runTime;
+writeControl    adjustableRunTime;
 
 writeInterval   1;
 
@@ -45,8 +45,8 @@ timePrecision   6;
 
 runTimeModifiable true;
 
-adjustTimeStep  no;
+adjustTimeStep  yes;
 
-maxCo           0.5;
+maxCo           0.7;
 
 // ************************************************************************* //
