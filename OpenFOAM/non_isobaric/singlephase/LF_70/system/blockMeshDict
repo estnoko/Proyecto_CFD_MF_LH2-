@@ -33,10 +33,10 @@ edges
 
 blocks
 (
-     hex (0 1 4 0 3 5 2 3) (100 1 200) simpleGrading 
-     (
+     hex (0 4 1 0 3 5 2 3) (60 1 150) simpleGrading
+    (
 	// x-direction, local refinement close to the walls 
-        (
+    (
 	    (0.5 0.5 4)
 	    (0.5 0.5 0.25)
 	)
@@ -44,18 +44,16 @@ blocks
 	1 // This is the angular direction
 	
 	// z: vertical direction
-	(
+    (
 	    (0.5 0.5 4)
-	    (0.5 0.5 4)
+	    (0.5 0.5 0.25)
 	)
-	
-     )     
-
+    )
 );
 
 boundary               // keyword
     (
-       front
+    wedge0
      { 
            type wedge;
            faces  
@@ -63,7 +61,7 @@ boundary               // keyword
                (0 1 2 3)
            );
       }
-     back
+    wedge1
      { 
            type wedge;
            faces  
@@ -71,7 +69,7 @@ boundary               // keyword
                (0 3 5 4)
            );
       }
-     tankWall
+     tank_wall
      { 
            type wall;
            faces  
@@ -88,7 +86,7 @@ boundary               // keyword
            );
       }
      
-     top
+     interphase
      { 
            type wall;
            faces  
