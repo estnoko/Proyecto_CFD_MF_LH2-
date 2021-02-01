@@ -58,7 +58,7 @@ boundaryField
         refValue        uniform 288.15;
         refGradient     uniform 0;
         valueFraction   uniform 0;
-        value           uniform 111.508;
+        value           uniform 77.7316;
         name            convection_conduction;
 
         // Include headers for turbulent transport

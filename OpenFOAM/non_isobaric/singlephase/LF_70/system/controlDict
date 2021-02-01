@@ -23,13 +23,13 @@ startTime       0;
 
 stopAt          endTime;
 
-endTime         60;
+endTime         3600;
 
 deltaT          5e-2;
 
 writeControl    adjustableRunTime;
 
-writeInterval   1;
+writeInterval   60;
 
 purgeWrite      0;
 
