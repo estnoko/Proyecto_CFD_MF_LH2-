@@ -188,44 +188,28 @@ int main(int argc, char *argv[])
         label interface = mesh.boundaryMesh().findPatchID("interphase");
         Info << "Temperature gradient at the interface" << endl;
 
-        // Compute T gradients
+        // Compute T gradients at the interface
         surfaceScalarField SnGrad
         (
             fvc::snGrad(T)
         );
-
         scalarField gradTL_int = SnGrad.boundaryField()[interface];
 
         // Get the areas of each face in the interphase boundary
-        const vectorField interfaceAreas (mesh.boundaryMesh()[interface].faceAreas());
-        // Loop over the interfaceAreas vector which has the same indexation
-        // of gradTL_int
+        const scalarField magInterfaceAreas (mesh.magSf().boundaryField()[interface]);
 
-        // Instead of looping, try reduce
-        // vectorField qL_flux = interfaceAreas*gradTL_int;
+        // Add the heat flux along all the sides of the interface
 
         dimensionedScalar qL_int_flux = 0;
-        forAll(interfaceAreas, i)
+        forAll(magInterfaceAreas, i)
         {
-            //Info << interfaceAreas[i][1] * gradTL_int[i] << endl;
-            qL_int_flux += -interfaceAreas[i][1] * gradTL_int[i];
+            qL_int_flux += -magInterfaceAreas[i] * gradTL_int[i];
         }
 
         // Recover the whole disk from the 5 degree wedge
         double k_l = 0.138; // liquid thermal conductivity
         qL_int_flux *= 360/5 * k_l ;
         Info << "interfacial heat flux" << qL_int_flux << endl;
-
-        // Store T gradients in he interphase
-        // surfaceScalarField gradT_int
-        //(
-        //    SnGrad.boundaryField()[interface]
-        //);
-
-        //forAll(T_interface,i)
-        //{
-        //   Info << (T_interface[i]) << endl;
-        //}
 
         T_old = T_sat;
         //#include "calcEvapMol.H" // Calculate evaporated moles
