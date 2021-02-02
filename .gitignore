@@ -8,6 +8,7 @@
 *dynamicCode/
 # Ignore mesh files as they should be created using update_mesh or similar
 *polyMesh/
+*.msh
 # Ignore postProcessing folder and .dat files
 *postProcessing/
 *.dat
