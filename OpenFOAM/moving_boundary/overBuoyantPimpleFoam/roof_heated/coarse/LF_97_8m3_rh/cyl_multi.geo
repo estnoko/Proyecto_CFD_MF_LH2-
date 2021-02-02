@@ -18,8 +18,8 @@ height = 3.95919;
 valve_r = radius*0.03;
 
 // Mesh creation parameters
-dr = 2e-3;
-dz = 4e-3;
+dr = 4e-3;
+dz = 8e-3;
 r = 1; //mesh refinement
 vr = 2; //valve_refinement
 r_bump = 1;

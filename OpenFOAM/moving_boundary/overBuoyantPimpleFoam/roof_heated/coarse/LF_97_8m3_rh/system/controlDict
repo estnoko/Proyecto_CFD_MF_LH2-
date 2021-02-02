@@ -29,7 +29,7 @@ deltaT          1e-4;
 
 writeControl    adjustableRunTime;
 
-writeInterval   60;
+writeInterval   30;
 
 purgeWrite      0;
 
@@ -47,7 +47,7 @@ runTimeModifiable yes;
 
 adjustTimeStep  yes;
 
-maxCo           0.25;
+maxCo           0.50;
 
 maxDeltaT       1e-1;
 
