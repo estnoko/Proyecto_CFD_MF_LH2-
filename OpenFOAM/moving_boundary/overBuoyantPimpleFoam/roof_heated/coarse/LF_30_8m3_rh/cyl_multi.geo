@@ -22,8 +22,8 @@ dr = 2e-2;
 dz = 2e-2;
 r = 1; //mesh refinement
 vr = 4; //valve_refinement
-r_bump = 1;
-z_bump = 1;
+r_bump = 0.5;
+z_bump = 0.75;
 
 
 // Calculation of the number of nodes

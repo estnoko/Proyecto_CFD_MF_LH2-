@@ -23,13 +23,13 @@ startTime       0;
 
 stopAt          endTime;
 
-endTime         133200;
+endTime         6;//133200;
 
 deltaT          1e-3;
 
 writeControl    adjustableRunTime;
 
-writeInterval   600;
+writeInterval   0.1; // 600;
 
 purgeWrite      0;
 
@@ -47,7 +47,7 @@ runTimeModifiable yes;
 
 adjustTimeStep  yes;
 
-maxCo           0.25;
+maxCo           0.5;
 
 functions
 {
