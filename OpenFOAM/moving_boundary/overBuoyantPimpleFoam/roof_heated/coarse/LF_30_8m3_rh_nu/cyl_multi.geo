@@ -22,13 +22,13 @@ dr = 2e-2;
 dz = 2e-2;
 r = 1; //mesh refinement
 vr = 4; //valve_refinement
-r_bump = 0.5;
-z_bump = 0.75;
+r_prog = 1.05;
+z_prog = 1.01;
 
 
 // Calculation of the number of nodes
 n_r = Round( (radius-valve_r)/dr );
-n_r_valve = vr*Round(valve_r/(2*dr*r_bump));
+n_r_valve = vr*Round(valve_r/(2*dr));
 n_z = Round(height*(1-LF)/dz);
 
 Point(1) = {0, height*(1-LF)/2,0};
@@ -50,16 +50,16 @@ Line(14) = {5,6}; // top (roof/interphase)
 
 
 // Vertical meshing
-Transfinite Line{7} = r * n_z Using Bump z_bump;
-Transfinite Line{9} = r * n_z Using Bump z_bump;
-Transfinite Line{11} = r * n_z Using Bump z_bump;
-Transfinite Line{13} = r * n_z Using Bump z_bump;
+Transfinite Line{7} = r * n_z Using Progression z_prog;
+Transfinite Line{9} = r * n_z Using Progression  1/z_prog;
+Transfinite Line{11} = r * n_z Using Progression z_prog;
+Transfinite Line{13} = r * n_z Using Progression 1/z_prog;
 
 // Radial meshing
 Transfinite Line{8} = r * n_r_valve;
-Transfinite Line{12} = r * n_r Using Bump r_bump;
+Transfinite Line{12} = r * n_r Using Progression 1/r_prog;
 Transfinite Line{10} = r * n_r_valve;
-Transfinite Line{14} = r * n_r Using Bump r_bump;
+Transfinite Line{14} = r * n_r Using Progression r_prog;
 
 //Line Loop(12) = {6,7,8,9,10,11};
 Line Loop(14) = {7,8,9,10};
