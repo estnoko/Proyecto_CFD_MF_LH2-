@@ -15,6 +15,6 @@ if [ ! -e "$DIR_proc" ]; then
 fi
 
 # Run OpenFOAM compressible solver in the case directory
-mpirun -np 4 overBuoyantPimpleDyMFoam -parallel > cryogen_evaporation.log
+mpirun -np 2 overBuoyantPimpleDyMFoam -parallel > cryogen_evaporation.log
 # Reconstruct the decomposed solution
 reconstructPar
