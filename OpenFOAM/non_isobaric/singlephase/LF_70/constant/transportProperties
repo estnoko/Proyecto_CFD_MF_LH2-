@@ -46,10 +46,10 @@ MW              28.014;
 rho_L 		804.906;
 
 // Overall heat transfer coefficient for the vapour phase
-U_dry 		0.01266;
+U_dry 		0.02;
 
 // Overall heat transfer coefficient for the liquid phase
-U_L         0.1266;
+U_L         0.11471;
 
 // Storage tank properties
 d_i		    0.201;
@@ -57,5 +57,5 @@ d_o 		0.203;
 tank_height	0.21;
 // Initial liquid filling
 LF		0.7; 
-T_air  288.15; // K
+T_air  298.15; // K
 // ************************************************************************* //
