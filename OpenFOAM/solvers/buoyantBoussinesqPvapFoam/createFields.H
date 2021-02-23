@@ -57,7 +57,8 @@ volScalarField pvap // VAPOR PRESSURE FOR T_SAT CALCULATION
 );
 
 #include "createPhi.H"
-
+// Read custom transport properties, add new properties
+// and options in readTransportProperties.H
 #include "readTransportProperties.H"
 
 

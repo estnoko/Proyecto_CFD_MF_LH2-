@@ -140,6 +140,8 @@ int main(int argc, char *argv[])
     Info << "A_dry = " << A_dry.value() << endl;
     Info << "Creating ODE system for pressure evolution integration" << endl;
     Info << "V_tank = " << V_tank.value() << endl;
+    // Vapour to liquid to total vapour heat ingress ratio
+    Info << "r_q = " << r_q.value() << endl;
 
 
     pvODE ode;
@@ -256,6 +258,14 @@ int main(int argc, char *argv[])
 
         scalar dtEst = 0.1 * runTime.deltaTValue();
         odeSolver->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), p_RK, dtEst);
+
+        // Non equilibrium modelling
+        // Note update cp for cv!
+
+        // if (f < 1) {
+        //    F_prime = rho_gas * cp * T_vap
+        // }
+
         p_new = p_old + F * (Q_V-Q_VL)*runTime.deltaTValue();
 
             //T_new = p_new*V_vap / (8.314 * n_evaporated);

@@ -35,6 +35,9 @@ dimensionedScalar rho_L("rho_L", dimless, laminarTransport);
 const volScalarField& nu = laminarTransport.nu();
 dimensionedScalar k_L = nu.internalField()[0]*rho_L*1e3*cp/(MW*Pr);
 
+// vapour to liquid to total vapour heat ingress ratio
+dimensionedScalar r_q("r_q", dimless, laminarTransport);
+
 // Vapour temperature
 dimensionedScalar T_vap = T_sat;
 
