@@ -13,33 +13,39 @@ dimensionedScalar TRef("TRef", dimTemperature, laminarTransport);
 
 // Laminar Prandtl number
 dimensionedScalar Pr("Pr", dimless, laminarTransport);
-
+    
 // Turbulent Prandtl number
 dimensionedScalar Prt("Prt", dimless, laminarTransport);
 
-// Specific heat
-dimensionedScalar cp = 64.614 ;// J/mol
+// Specific heat capacity at constant volume
+// Note that the derivation was performed
+// dimensionedScalar Cv("Cv", dimensionSet(1, 2, -2, -1, -1, 0, 0), laminarTransport);
+dimensionedScalar Cp_l(64.614);
+
+dimensionedScalar Cv("Cv", dimless, laminarTransport);
 
 // Latent heat of vaporization
-// double deltaH = 6100; //J/mol
 dimensionedScalar deltaH("deltaH", dimless, laminarTransport);
 
 // Defining saturation temperature
 dimensionedScalar T_sat = 264.651 / (3.7362 - Foam::log10(pvap[1]/1e5) ) + 6.788;
+
 // Molar weight
-// double MW = 14.0067;
 dimensionedScalar MW("MW", dimensionSet(1, 0, 0, 0, -1, 0, 0), laminarTransport);
 
-// Double rho
+// Liquid density
 dimensionedScalar rho_L("rho_L", dimless, laminarTransport);
-const volScalarField& nu = laminarTransport.nu();
-dimensionedScalar k_L = nu.internalField()[0]*rho_L*1e3*cp/(MW*Pr);
 
-// vapour to liquid to total vapour heat ingress ratio
+// Initialize viscosity
+const volScalarField& nu = laminarTransport.nu();
+// Calculate liquid
+dimensionedScalar k_L = nu.internalField()[0]*rho_L*1e3*Cp_l/(MW*Pr);
+
+// Vapour to liquid to total vapour heat ingress ratio
 dimensionedScalar r_q("r_q", dimless, laminarTransport);
 
 // Vapour temperature
-dimensionedScalar T_vap = T_sat;
+dimensionedScalar T_vap(T_sat);
 
 // Error
 dimensionedScalar pbuild_err = 1;
@@ -64,8 +70,9 @@ dimensionedScalar A_T = constant::mathematical::pi *pow(d_i,2)/4;
 dimensionedScalar V_tank = A_T*tank_height;
 // Vapour volume
 dimensionedScalar V_vap = V_tank*(1-LF); //0.00174163;
-
+// Initialize density with ideal gas equation
+dimensionedScalar rho_gas = (p_old)/(8.314*T_sat);
 // Defining number of moles evaporated
-dimensionedScalar n_evaporated = pvap[1]*V_vap / (8.314 * T_vap); // Ideal gas
+dimensionedScalar n_evaporated = pvap[1]*V_vap / (8.314 * T_sat); // Ideal gas
 dimensionedScalar nvap_dt = 0; // Number of moles evaporated at each time-step
 dimensionedScalar A_dry = V_vap/A_T * constant::mathematical::pi * d_i;
