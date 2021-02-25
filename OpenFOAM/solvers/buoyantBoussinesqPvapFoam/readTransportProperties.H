@@ -48,8 +48,13 @@ dimensionedScalar k_L("k_L", dimless, laminarTransport);
 // Vapour to liquid to total vapour heat ingress ratio
 dimensionedScalar r_q("r_q", dimless, laminarTransport);
 
-// Vapour temperature
 dimensionedScalar T_vap(T_sat);
+
+if (r_q.value() < 1){
+    T_vap = Tvap[1];
+} 
+
+// Vapour temperature
 
 // Error
 dimensionedScalar pbuild_err = 1;
@@ -57,8 +62,6 @@ dimensionedScalar pbuild_err = 1;
 // Required for iterations
 dimensionedScalar p_old, p_new;
 dimensionedScalar T_old, T_new;
-
-
 
 dimensionedScalar Q_VL = 0; // Estimation of the vapour to liquid heat transfer
 // Initialice evaporation rate, >0 evap, <0 cond.
@@ -75,13 +78,17 @@ dimensionedScalar LF("LF", dimless, laminarTransport); // Initial liquid filling
 dimensionedScalar A_T = constant::mathematical::pi *pow(d_i,2)/4;
 dimensionedScalar V_tank = A_T*tank_height;
 // Vapour volume
-dimensionedScalar V_vap = V_tank*(1-LF); //0.00174163;
+// dimensionedScalar V_vap = V_tank*(1-LF); //0.00174163;
+
+
 // Initialize density with ideal gas equation
-dimensionedScalar rho_gas = pvap[1]/(8.314*T_sat);
+dimensionedScalar rho_gas = pvap[1]/(8.314*T_vap);
+dimensionedScalar V_vap = n_evap[1]/ rho_gas.value();
+
 // Defining number of moles evaporated
-dimensionedScalar n_evaporated = pvap[1]*V_vap / (8.314 * T_sat); // Ideal gas
+// dimensionedScalar n_evaporated = pvap[1] * V_vap / (8.314 * T_sat); // Ideal gas
+dimensionedScalar n_evaporated = n_evap[1];
 dimensionedScalar nvap_dt = 0; // Number of moles evaporated at each time-step
 dimensionedScalar A_dry = V_vap/A_T * constant::mathematical::pi * d_i;
 dimensionedScalar qL_int_flux = 0;
 dimensionedScalar Q_V = U_dry * A_dry*(298.15-T_vap);// Vapour heat ingress
-
