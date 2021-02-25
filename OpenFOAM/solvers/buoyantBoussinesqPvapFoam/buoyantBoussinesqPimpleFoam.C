@@ -75,6 +75,8 @@ public:
         return 1;
     }
 
+    // Define public variables that can be accessed
+    // In the ODE system
     dimensionedScalar r_q;
     dimensionedScalar Q_V;
     dimensionedScalar Q_VL;
@@ -89,6 +91,7 @@ public:
     dimensionedScalar qL_int_flux;
     dimensionedScalar p_new;
 
+
     void derivatives
     (
         const scalar t,
@@ -96,13 +99,13 @@ public:
         scalarField& dpdt
     ) const
     {
-        // Non-equilibrium evaporation
+
         if (r_q.value() < 1) { 
-
+            // The vapour is allowed to be superheated, and the
+            // vapour to liquid heat ingress is controlled by
+            // r_q = Q_VL/Q_V_in.
             dimensionedScalar F_prime = Cv * T_vap * (1 - rho_gas/rho_L) +
-            p_new * (1 / rho_gas - 1 / rho_L);
-
-            Info << "FprimeRK = " << F_prime.value() << endl;
+            p[0]* (1 / rho_gas - 1 / rho_L);
             
             dimensionedScalar dpdtdim = 8.314 / (V_vap * Cv) *
                 ( 
@@ -110,14 +113,8 @@ public:
                     qL_int_flux * F_prime / deltaH
                 );
             dpdt[0] = dpdtdim.value();
-
-            Info << "Q_V RK = " << deltaH.value() << endl;
-            Info << "r_q RK = " << deltaH.value() << endl;
-            Info << "V_vap RK = " << V_vap.value() << endl;
-
-
         } else {
-            dimensionedScalar rho_gas = (p[0])/(8.314*T_sat);   // Density, mol/m3
+            // The vapour is at equilibrium with the liquid
             dimensionedScalar F = deltaH/V_vap * pow((Cv*T_sat + (deltaH/(8.314*T_sat)-1) * rho_L / (rho_L - rho_gas) *
             (deltaH - p[0] * (1/rho_gas - 1/rho_L) )), -1);
             dimensionedScalar dpdtdim = (F * (Q_V-Q_VL));
@@ -158,12 +155,14 @@ int main(int argc, char *argv[])
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
     Info<< "\nStarting time loop\n" << endl;
+    // Liquid thermal conductivity
+    Info << "k_L input = " << k_L << endl;
 
-    Info<< "\nReading non-standard transport properties" << endl;
+    Info << "\nReading non-standard transport properties" << endl;
     Info << "Cv = " << Cv.value() << endl;
     Info << "DH_LV = " << deltaH.value() << endl;
     Info << "MW = " << MW.value() << endl;
-    Info<< "\nReading tank heat transfer properties" << endl;
+    Info<< "\n Reading tank heat transfer properties" << endl;
     Info << "U_dry = " << U_dry.value() << endl;
     Info << "A_T =" << A_T.value() << endl;
     Info << "A_dry = " << A_dry.value() << endl;
@@ -171,18 +170,35 @@ int main(int argc, char *argv[])
     Info << "V_tank = " << V_tank.value() << endl;
     // Vapour to liquid to total vapour heat ingress ratio
     Info << "r_q = " << r_q.value() << endl;
-
+    Info << "rho_L = " << rho_L.value() << endl;
 
     pvODE ode;
+
+    // Create ODEsystem
+    ode.Q_V = Q_V;
+    ode.Q_VL = Q_VL;
+    ode.T_sat = T_sat;
+    ode.deltaH = deltaH;
+    ode.Cv = Cv;
+    ode.rho_L = rho_L;
+    ode.V_vap = V_vap;
+    ode.qL_int_flux = qL_int_flux;
+    ode.n_evaporated = n_evaporated;
+    ode.rho_gas = rho_gas;
+    ode.T_vap = T_vap;
+    ode.p_new = p_new;
+    ode.r_q = r_q;
+
     dictionary dict;
     dict.add("solver", "RKF45");
     // Create the selected ODE system ODESolver
     autoPtr<ODESolver> odeSolver = ODESolver::New(ode,dict);
 
-    scalar tStart = 0.0; // Initialize time
     scalarField dpdt(ode.nEqns());
     scalarField p_RK(ode.nEqns()); // Initialize Runge Kutta integration
+    // Initial pressure
     p_RK[0] = pvap[1];
+
     while (runTime.run())
     {
         #include "readTimeControls.H"
@@ -213,11 +229,9 @@ int main(int argc, char *argv[])
         }
 
         // Access interphase temperature values
-        //const fvMesh& mesh = patch().boundaryMesh().mesh();
 
         // Find Patch ID for the interphase
         label interface = mesh.boundaryMesh().findPatchID("interphase");
-        Info << "Temperature gradient at the interface" << endl;
 
         // Compute T gradients at the interface
         surfaceScalarField SnGrad
@@ -236,30 +250,26 @@ int main(int argc, char *argv[])
         {
             qL_int_flux += -magInterfaceAreas[i] * gradTL_int[i];
         }
-
+        
         // Recover the whole disk from the 5 degree wedge
-        double k_l = 0.138; // liquid thermal conductivity
-        qL_int_flux *= 360/5 * k_l ;
-        Info << "interfacial heat flux" << qL_int_flux << endl;
+        qL_int_flux *= 360/5 * k_L.value() ;
+        // Liquid to interface heat transfer rate
+        Info << "Q_LI = " << qL_int_flux.value() << " W "< endl;
 
         T_old = T_sat;
         //#include "calcEvapMol.H" // Calculate evaporated moles
-        T_sat = 264.651 / (3.7362 - Foam::log10(pvap[1]/1e5) ) + 6.788;
-        // nvap_dt = 0;
+        T_sat = 264.651 / (3.7362 - Foam::log10(p_RK[0]/1e5) ) + 6.788;
+
         T_new = T_sat;
-        // P-T-V isochoric loop
-        p_old = pvap[1];
 
-        // Calculate new vapour volume
-        // V_vap = (n_evaporated * 8.314 * T_vap) / (p_old);
-        // V_vap = (n_evaporated * 8.314 * T_sat) / (p_old);
+        // P-V-T isochoric loop
 
-        // dimensionedScalar A_dry = 0.06792; // m^2
+        p_old = p_RK[0];
+        // Info << "p_old = " << p_old.value() << " Pa " << endl;
         dimensionedScalar rho_gas = n_evaporated / V_vap;
-        // dimensionedScalar rho_gas = (p_old)/(8.314*T_sat);
 
-        T_vap = p_old / (8.314 * rho_gas);
-        
+        T_vap = p_RK[0] / (8.314 * rho_gas);
+
         A_dry = V_vap/A_T * constant::mathematical::pi * d_i;
         Info << "V_vap = " << V_vap.value() << " m3 " << endl;
         Info << "A_dry = " << A_dry.value() << " m2 " << endl;
@@ -268,68 +278,49 @@ int main(int argc, char *argv[])
         Q_VL = - qL_int_flux;
 
         nvap_dt = (r_q*Q_V + qL_int_flux)*runTime.deltaTValue()/deltaH;
-        
+        // Acumulate vapour
         n_evaporated += nvap_dt;
-
-        V_vap += nvap_dt/rho_L;
+        // Update vapour volume
+        
+        if (r_q.value() < 1){
+            // V_vap = n_evaporated * 8.314 * T_vap / p_RK[0];
+            V_vap += nvap_dt / rho_L;
+        }
+        else {
+            V_vap = n_evaporated * 8.314 * T_sat / p_RK[0];
+        }
 
         Info << "number of moles evaporated = " << nvap_dt.value() << endl;
-        Info << "Q_V =" << Q_V.value() << "Q_VL =" << Q_VL.value() << endl;
-    
-        dimensionedScalar F = deltaH/V_vap * pow((Cv*T_sat + (deltaH/(8.314*T_sat)-1) * rho_L / (rho_L - rho_gas) *
-        (deltaH - p_old * (1/rho_gas - 1/rho_L) )), -1);
+        Info << "Q_V =" << Q_V.value() << endl;
 
-
-        // Create ODEsystem
+        // --- Solve ODE system ---
+        // Update ODE coefficients
         ode.Q_V = Q_V;
-        ode.Q_VL = Q_VL;
         ode.T_sat = T_sat;
-        ode.deltaH = deltaH;
-        ode.Cv = Cv;
-        ode.rho_L = rho_L;
         ode.V_vap = V_vap;
         ode.qL_int_flux = qL_int_flux;
         ode.n_evaporated = n_evaporated;
         ode.rho_gas = rho_gas;
         ode.T_vap = T_vap;
-        ode.p_new = p_new;
-        ode.r_q = r_q;
+        // Estimate a delta t estimate
         scalar dtEst = 0.1 * runTime.deltaTValue();
+        // Solve ODE; p_RK is automatically updated
         odeSolver->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), p_RK, dtEst);
 
-        // Non equilibrium modelling
-        if (r_q.value() < 1) {
-            
-            dimensionedScalar F_prime = Cv * T_vap * (1 - rho_gas/rho_L) +
-            p_old * (1 / rho_gas - 1 / rho_L);
-
-            Info << "Fprime_euler = " << F_prime.value() << endl;
-            
-            p_new = p_old + 8.314 / (V_vap * Cv) *
-                ( 
-                    Q_V * (1 - r_q * (1 - F_prime/deltaH) ) +
-                    qL_int_flux * F_prime / deltaH
-                ) * runTime.deltaTValue();
-        } else {
-            p_new = p_old + F * (Q_V-Q_VL)*runTime.deltaTValue();
-        }
-
-        // p_new = p_RK[0];
-
-        Info << "pvap_rk45 = " << p_RK << endl;
-        Info << "pvap_euler = " << p_new.value() << endl;
+        // Output important variables of the solver
+        Info << "pvap = " << p_RK << endl;
         Info << "T_sat = " << T_sat.value() << endl;
         Info << "T_vap = " << T_vap.value() << endl;
         Info << "rho_gas = " << rho_gas.value() << endl;
         Info << "T_new - T_old = " << T_new.value() - T_old.value() << endl;
         Info << "n_evaporated = " << n_evaporated.value() << endl;
 
+        // Set the vapour pressure at the new pressure in all nodes
         volScalarField& pv = pvap;
-        const scalarField& pv_cells = pv.internalField();
 
         forAll(pv, i)
         {
-            pv[i] = p_new.value();
+            pv[i] = p_RK[0];
         }
 
         runTime.write();

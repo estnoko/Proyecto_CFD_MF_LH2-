@@ -33,14 +33,18 @@ dimensionedScalar T_sat = 264.651 / (3.7362 - Foam::log10(pvap[1]/1e5) ) + 6.788
 // Molar weight
 dimensionedScalar MW("MW", dimensionSet(1, 0, 0, 0, -1, 0, 0), laminarTransport);
 
-// Liquid density
+// Liquid thermophysical properties
+
+// Molar liquid density
 dimensionedScalar rho_L("rho_L", dimless, laminarTransport);
+// Transform to molar basis
+// Liquid viscosity
+rho_L = rho_L / MW.value() * 1000;
+// const volScalarField& nu = laminarTransport.nu();
 
-// Initialize viscosity
-const volScalarField& nu = laminarTransport.nu();
 // Calculate liquid
-dimensionedScalar k_L = nu.internalField()[0]*rho_L*1e3*Cp_l/(MW*Pr);
-
+// dimensionedScalar k_L = nu.internalField()[0]*rho_L*1e3*Cp_l/(MW*Pr);
+dimensionedScalar k_L("k_L", dimless, laminarTransport);
 // Vapour to liquid to total vapour heat ingress ratio
 dimensionedScalar r_q("r_q", dimless, laminarTransport);
 
@@ -55,7 +59,7 @@ dimensionedScalar p_old, p_new;
 dimensionedScalar T_old, T_new;
 
 
-dimensionedScalar Q_V = 0;  // Vapour heat ingress
+
 dimensionedScalar Q_VL = 0; // Estimation of the vapour to liquid heat transfer
 
 // Tank transport properties
@@ -76,3 +80,5 @@ dimensionedScalar rho_gas = (p_old)/(8.314*T_sat);
 dimensionedScalar n_evaporated = pvap[1]*V_vap / (8.314 * T_sat); // Ideal gas
 dimensionedScalar nvap_dt = 0; // Number of moles evaporated at each time-step
 dimensionedScalar A_dry = V_vap/A_T * constant::mathematical::pi * d_i;
+dimensionedScalar qL_int_flux = 0;
+dimensionedScalar Q_V = U_dry * A_dry*(298.15-T_vap);// Vapour heat ingress
