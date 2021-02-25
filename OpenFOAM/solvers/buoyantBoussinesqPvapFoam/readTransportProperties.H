@@ -61,6 +61,8 @@ dimensionedScalar T_old, T_new;
 
 
 dimensionedScalar Q_VL = 0; // Estimation of the vapour to liquid heat transfer
+// Initialice evaporation rate, >0 evap, <0 cond.
+dimensionedScalar dmdt = 0;
 
 // Tank transport properties
 
@@ -75,10 +77,11 @@ dimensionedScalar V_tank = A_T*tank_height;
 // Vapour volume
 dimensionedScalar V_vap = V_tank*(1-LF); //0.00174163;
 // Initialize density with ideal gas equation
-dimensionedScalar rho_gas = (p_old)/(8.314*T_sat);
+dimensionedScalar rho_gas = pvap[1]/(8.314*T_sat);
 // Defining number of moles evaporated
 dimensionedScalar n_evaporated = pvap[1]*V_vap / (8.314 * T_sat); // Ideal gas
 dimensionedScalar nvap_dt = 0; // Number of moles evaporated at each time-step
 dimensionedScalar A_dry = V_vap/A_T * constant::mathematical::pi * d_i;
 dimensionedScalar qL_int_flux = 0;
 dimensionedScalar Q_V = U_dry * A_dry*(298.15-T_vap);// Vapour heat ingress
+

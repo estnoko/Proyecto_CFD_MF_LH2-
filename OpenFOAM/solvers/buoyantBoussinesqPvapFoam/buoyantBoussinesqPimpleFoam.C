@@ -90,6 +90,7 @@ public:
     dimensionedScalar n_evaporated;
     dimensionedScalar qL_int_flux;
     dimensionedScalar p_new;
+    bool debug;
 
 
     void derivatives
@@ -115,10 +116,18 @@ public:
             dpdt[0] = dpdtdim.value();
         } else {
             // The vapour is at equilibrium with the liquid
-            dimensionedScalar F = deltaH/V_vap * pow((Cv*T_sat + (deltaH/(8.314*T_sat)-1) * rho_L / (rho_L - rho_gas) *
+            dimensionedScalar F = deltaH/ V_vap * pow((Cv*T_sat + (deltaH/(8.314*T_sat)-1) * rho_L / (rho_L - rho_gas) *
             (deltaH - p[0] * (1/rho_gas - 1/rho_L) )), -1);
-            dimensionedScalar dpdtdim = (F * (Q_V-Q_VL));
+            dimensionedScalar dpdtdim = (F * (Q_V + qL_int_flux));
+
             dpdt[0] = dpdtdim.value();
+
+            // Optional debug prints
+            if(debug == true)
+            {
+                Info << "Q_V_ode = " << Q_V.value() << "W" << endl;
+                Info << "qL_int_flux = " << qL_int_flux.value() << "W" << endl;
+            }
         }
     }
 
@@ -254,7 +263,7 @@ int main(int argc, char *argv[])
         // Recover the whole disk from the 5 degree wedge
         qL_int_flux *= 360/5 * k_L.value() ;
         // Liquid to interface heat transfer rate
-        Info << "Q_LI = " << qL_int_flux.value() << " W "< endl;
+        Info << "Q_LI = " << qL_int_flux.value() << " W "<< endl;
 
         T_old = T_sat;
         //#include "calcEvapMol.H" // Calculate evaporated moles
@@ -266,9 +275,7 @@ int main(int argc, char *argv[])
 
         p_old = p_RK[0];
         // Info << "p_old = " << p_old.value() << " Pa " << endl;
-        dimensionedScalar rho_gas = n_evaporated / V_vap;
-
-        T_vap = p_RK[0] / (8.314 * rho_gas);
+        // dimensionedScalar rho_gas = n_evaporated / V_vap;
 
         A_dry = V_vap/A_T * constant::mathematical::pi * d_i;
         Info << "V_vap = " << V_vap.value() << " m3 " << endl;
@@ -277,22 +284,12 @@ int main(int argc, char *argv[])
         Q_V = U_dry*A_dry*(298.15-T_vap);
         Q_VL = - qL_int_flux;
 
-        nvap_dt = (r_q*Q_V + qL_int_flux)*runTime.deltaTValue()/deltaH;
-        // Acumulate vapour
-        n_evaporated += nvap_dt;
+        // Store old density and volume
+        dimensionedScalar rho_old = rho_gas;
+        dimensionedScalar V_old = V_vap;
+
         // Update vapour volume
-        
-        if (r_q.value() < 1){
-            // V_vap = n_evaporated * 8.314 * T_vap / p_RK[0];
-            V_vap += nvap_dt / rho_L;
-        }
-        else {
-            V_vap = n_evaporated * 8.314 * T_sat / p_RK[0];
-        }
-
-        Info << "number of moles evaporated = " << nvap_dt.value() << endl;
-        Info << "Q_V =" << Q_V.value() << endl;
-
+        bool debug = false;
         // --- Solve ODE system ---
         // Update ODE coefficients
         ode.Q_V = Q_V;
@@ -302,10 +299,64 @@ int main(int argc, char *argv[])
         ode.n_evaporated = n_evaporated;
         ode.rho_gas = rho_gas;
         ode.T_vap = T_vap;
+        ode.debug = debug;
         // Estimate a delta t estimate
         scalar dtEst = 0.1 * runTime.deltaTValue();
         // Solve ODE; p_RK is automatically updated
         odeSolver->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), p_RK, dtEst);
+
+        
+        // rho_gas calculation
+        if (r_q.value() < 1){
+            // Calculate evaporation rate for non-equilibrium evaporation
+            dmdt = (r_q*Q_V + qL_int_flux)/deltaH;
+            nvap_dt = dmdt * runTime.deltaTValue();
+            // Acumulate vapour
+            n_evaporated += nvap_dt;
+            // Update vapour volume
+            V_vap += nvap_dt / rho_L;
+            Info << "Non-equilibrium evaporation rate = " << dmdt.value() << "mol s^-1" << endl;
+            // Update average vapour density
+            rho_gas = n_evaporated / V_vap;
+            // Update average vapour temperature
+            T_vap = p_RK[0] / (8.314 * rho_gas);
+        }
+        else {
+            // Update vapour temperature after pressure build-up
+            T_sat = 264.651 / (3.7362 - Foam::log10(p_RK[0]/1e5) ) + 6.788;
+            // Update vapour density after pressure build-up
+            rho_gas = p_RK[0] / (8.314 * T_sat);
+            // Calculate evaporation rate using first order forward differences
+            dimensionedScalar dmdt = (rho_gas - rho_old)/runTime.deltaTValue() * V_old * (rho_L / (rho_L - rho_old) );
+            Info << "Equilibrium evaporation rate = " << dmdt.value() << "mol s^-1 " << endl;
+            // Calculate moles evaporated in a time-step
+            nvap_dt = dmdt * runTime.deltaTValue();
+            // Acumulate vapour
+            n_evaporated += dmdt;
+            // Update vapour volume
+            // V_vap = n_evaporated * 8.314 * T_sat / p_RK[0];
+            V_vap += nvap_dt/rho_L;
+            // Alternative vapour calculation
+            dimensionedScalar V_rho = n_evaporated / rho_gas;
+            // rho_gas = n_evaporated / V_vap;
+            // rho_gas = p_RK[0] / (8.314 * T_sat);
+            // Update vapour temperature
+            T_vap = T_sat;
+
+            if(debug == true)
+            {
+                Info << "Mass balance debug" << endl;
+                Info << "rho_old = " << rho_old.value() << "mol m^-3 " << endl;
+                Info << "rho_new = " << rho_gas.value() << "mol m^-3 " << endl;
+                Info << "V_old = " << V_old.value() << "m^-3 " << endl;
+                Info << "V_new = " << V_vap.value() << "m^-3 " << endl;
+                Info << "V_rho = " << V_rho.value() << "m^-3 " << endl;
+            }
+
+        }
+
+        Info << "number of moles evaporated = " << nvap_dt.value() << endl;
+        Info << "Q_V =" << Q_V.value() << endl;
 
         // Output important variables of the solver
         Info << "pvap = " << p_RK << endl;
