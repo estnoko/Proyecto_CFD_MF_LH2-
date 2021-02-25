@@ -113,6 +113,17 @@ public:
                     Q_V * ( 1 - r_q.value() * (1 - F_prime/deltaH) )  +
                     qL_int_flux * F_prime / deltaH
                 );
+
+            if(debug == true)
+            {
+                Info << "T_vap = " << T_vap.value() << "W" << endl;
+                Info << "rho_gas = " << rho_gas.value() << " mol m^ -3" << endl;
+                Info << "rho_L = " << rho_L.value() << " mol m ^-3" << endl;
+                Info << "V_vap = " << V_vap.value() << " m ^ 3" << endl;
+                Info << "Q_V_ode = " << Q_V.value() << "W" << endl;
+                Info << "qL_int_flux = " << qL_int_flux.value() << "W" << endl;
+            }
+
             dpdt[0] = dpdtdim.value();
         } else {
             // The vapour is at equilibrium with the liquid
@@ -180,7 +191,7 @@ int main(int argc, char *argv[])
     // Vapour to liquid to total vapour heat ingress ratio
     Info << "r_q = " << r_q.value() << endl;
     Info << "rho_L = " << rho_L.value() << endl;
-
+    
     pvODE ode;
 
     // Create ODEsystem
@@ -207,6 +218,16 @@ int main(int argc, char *argv[])
     scalarField p_RK(ode.nEqns()); // Initialize Runge Kutta integration
     // Initial pressure
     p_RK[0] = pvap[1];
+    // Initialize temperature
+    if (r_q.value() < 1){
+        T_vap = Tvap[1];
+    } else {
+        T_vap = p_RK[0] / (8.314 * rho_gas);
+    }
+    
+    rho_gas = pvap[1] / (8.314 * T_vap);
+    Info << "p0 = " << p_RK[0] << "Pa" << endl;
+    Info << "T_vap_0 " << T_vap.value() << endl;
 
     while (runTime.run())
     {
@@ -311,17 +332,27 @@ int main(int argc, char *argv[])
             // Calculate evaporation rate for non-equilibrium evaporation
             dmdt = (r_q*Q_V + qL_int_flux)/deltaH;
             nvap_dt = dmdt * runTime.deltaTValue();
-            // Acumulate vapour
+
+            // Update numbers of moles evaporated
             n_evaporated += nvap_dt;
             // Update vapour volume
             V_vap += nvap_dt / rho_L;
-            Info << "Non-equilibrium evaporation rate = " << dmdt.value() << "mol s^-1" << endl;
-            // Update average vapour density
+            // Update vapour density
             rho_gas = n_evaporated / V_vap;
+
+            // Alternative mass balance calculation
+            // dimensionedScalar rho_gas_alt = rho_old + (dmdt / V_old) * (rho_L - rho_old) / rho_L * runTime.deltaTValue();
+
             // Update average vapour temperature
             T_vap = p_RK[0] / (8.314 * rho_gas);
+
+            // Alternative rho_Gas calculation
+            // rho_gas = p_RK[0] / (8.314 * T_vap);
+            Info << "Non-equilibrium evaporation rate = " << dmdt.value() << "mol s^-1" << endl;
+            Info << "rho_gas_mb = " << rho_gas_alt.value() << "mol m^-3" << endl;
         }
         else {
+            // Equilibrium routine
             // Update vapour temperature after pressure build-up
             T_sat = 264.651 / (3.7362 - Foam::log10(p_RK[0]/1e5) ) + 6.788;
             // Update vapour density after pressure build-up
@@ -334,26 +365,20 @@ int main(int argc, char *argv[])
             // Acumulate vapour
             n_evaporated += dmdt;
             // Update vapour volume
-            // V_vap = n_evaporated * 8.314 * T_sat / p_RK[0];
             V_vap += nvap_dt/rho_L;
-            // Alternative vapour calculation
-            dimensionedScalar V_rho = n_evaporated / rho_gas;
-            // rho_gas = n_evaporated / V_vap;
-            // rho_gas = p_RK[0] / (8.314 * T_sat);
-            // Update vapour temperature
+            // Set vapour temperature
             T_vap = T_sat;
+        }
 
-            if(debug == true)
+        if(debug == true)
             {
                 Info << "Mass balance debug" << endl;
                 Info << "rho_old = " << rho_old.value() << "mol m^-3 " << endl;
                 Info << "rho_new = " << rho_gas.value() << "mol m^-3 " << endl;
                 Info << "V_old = " << V_old.value() << "m^-3 " << endl;
                 Info << "V_new = " << V_vap.value() << "m^-3 " << endl;
-                Info << "V_rho = " << V_rho.value() << "m^-3 " << endl;
             }
 
-        }
 
         Info << "number of moles evaporated = " << nvap_dt.value() << endl;
         Info << "Q_V =" << Q_V.value() << endl;
@@ -368,10 +393,14 @@ int main(int argc, char *argv[])
 
         // Set the vapour pressure at the new pressure in all nodes
         volScalarField& pv = pvap;
+        volScalarField& Tv = Tvap;
+        volScalarField& nvap = n_evap;
 
         forAll(pv, i)
         {
             pv[i] = p_RK[0];
+            Tv[i] = T_vap.value();
+            nvap[i] = n_evaporated.value();
         }
 
         runTime.write();
