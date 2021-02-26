@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# copy OpenFOAM postProcessed results
+# to a folder specified in the first
+# input of the shell, $1
+
+## Update dropbox directory
+
+caseDir="$(basename $(pwd))"
+# Create a new directory if it doesn't exist
+if [ ! -d "$caseDir" ]; then
+	echo "$caseDir doesn't exist"
+	echo "Making dir"
+	mkdir $caseDir
+fi
+
+# Copy postprocessing folder
+cp -r postProcessing $caseDir
+
+# Copy any csv
+cp *.csv $caseDir
+
+# Copy to target directory
+cp -r $caseDir $caseDir$1
