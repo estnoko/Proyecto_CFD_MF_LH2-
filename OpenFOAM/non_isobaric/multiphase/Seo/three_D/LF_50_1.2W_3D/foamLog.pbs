@@ -1,0 +1,10 @@
+#PBS -l walltime=00:30:00
+#PBS -l select=1:ncpus=8:mem=4gb
+
+# February 2020 Version
+# -- load OpenFOAM and MPI 
+module load openfoam/2006
+# Change to working directory
+cd $PBS_O_WORKDIR
+# Create logs
+foamLog foam.log
