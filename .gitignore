@@ -16,6 +16,7 @@
 *0/
 [1-9]*/
 0.*
+processor*/
 # Do not ignore initial and boundary conditions
 !0/
 # Ignore simulation logs
