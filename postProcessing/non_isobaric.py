@@ -186,7 +186,7 @@ def fit_eq_params(tank):
 
 ## Fit overall heat transfer coefficient
 
-def fit_U(tank, dTdz_L, dTdz_V, T_roof, dTdz_roof, P, dPdt, k_L = 0.145):
+def fit_U(tank, dTdz_L, dTdz_V, Tv_av, T_roof, dTdz_roof, P, dPdt, k_L = 0.145):
     '''
     Calculate vapour phase overall heat transfer coefficient
     followinn thermodynamic identities and experimental
