@@ -83,6 +83,7 @@ public:
     dimensionedScalar T_sat;
     dimensionedScalar deltaH;
     dimensionedScalar Cv;
+    dimensionedScalar Cp_V;
     dimensionedScalar rho_L;
     dimensionedScalar V_vap;
     dimensionedScalar T_vap;
@@ -90,6 +91,9 @@ public:
     dimensionedScalar n_evaporated;
     dimensionedScalar qL_int_flux;
     dimensionedScalar p_new;
+    dimensionedScalar vapourHeatTransferModel;
+    dimensionedScalar A_T;
+    dimensionedScalar h_VL;
     bool debug;
 
 
@@ -105,24 +109,44 @@ public:
             // The vapour is allowed to be superheated, and the
             // vapour to liquid heat ingress is controlled by
             // r_q = Q_VL/Q_V_in.
-            dimensionedScalar F_prime = Cv * T_vap * (1 - rho_gas/rho_L) +
-            p[0]* (1 / rho_gas - 1 / rho_L);
+            // dimensionedScalar F_prime = Cv * T_vap * (1 - rho_gas/rho_L) +
+            // p[0]* (1 / rho_gas - 1 / rho_L);
             
-            dimensionedScalar dpdtdim = 8.314 / (V_vap * Cv) *
-                ( 
-                    Q_V * ( 1 - r_q.value() * (1 - F_prime/deltaH) )  +
-                    qL_int_flux * F_prime / deltaH
-                );
+            // dimensionedScalar dpdtdim = 8.314 / (V_vap * Cv) *
+            //     ( 
+            //         Q_V * ( 1 - r_q.value() * (1 - F_prime/deltaH) )  +
+            //         qL_int_flux * F_prime / deltaH
+            //     );
 
-            if(debug == true)
+            // if(debug == true)
+            // {
+            //     Info << "T_vap = " << T_vap.value() << "W" << endl;
+            //     Info << "rho_gas = " << rho_gas.value() << " mol m^ -3" << endl;
+            //     Info << "rho_L = " << rho_L.value() << " mol m ^-3" << endl;
+            //     Info << "V_vap = " << V_vap.value() << " m ^ 3" << endl;
+            //     Info << "Q_V_ode = " << Q_V.value() << "W" << endl;
+            //     Info << "qL_int_flux = " << qL_int_flux.value() << "W" << endl;
+            // }
+            dimensionedScalar Q_VI(0);
+            // Define vapour to liquid heat ingress
+            if (vapourHeatTransferModel.value() == 2)
+                {
+                    // Fixed r_q
+                    Q_VI = r_q*Q_V;
+                }
+            else if (vapourHeatTransferModel.value() == 3)
             {
-                Info << "T_vap = " << T_vap.value() << "W" << endl;
-                Info << "rho_gas = " << rho_gas.value() << " mol m^ -3" << endl;
-                Info << "rho_L = " << rho_L.value() << " mol m ^-3" << endl;
-                Info << "V_vap = " << V_vap.value() << " m ^ 3" << endl;
-                Info << "Q_V_ode = " << Q_V.value() << "W" << endl;
-                Info << "qL_int_flux = " << qL_int_flux.value() << "W" << endl;
+                // convectionCoefficient model
+                Q_VI = h_VL * A_T * (T_vap - T_sat);
+                Info << "Q_VI convection = " << Q_VI.value() << endl;
             }
+
+            dimensionedScalar LHS =  (Q_V - Q_VI) + (Q_VI + qL_int_flux)*Cp_V*T_sat/(deltaH);
+
+            Info << " LHS = " << LHS.value() << endl;
+            Info << " Q_VI = " << Q_VI.value() << endl;
+
+            dimensionedScalar dpdtdim = 8.314 / (Cp_V*V_vap) * LHS - p[0] * (Q_VI + qL_int_flux) / (deltaH * rho_L);
 
             dpdt[0] = dpdtdim.value();
         } else {
@@ -192,6 +216,8 @@ int main(int argc, char *argv[])
     Info << "r_q = " << r_q.value() << endl;
     Info << "rho_L = " << rho_L.value() << endl;
     
+    Info << " Vapour heat transfer model = " << vapourHeatTransferModel << endl;
+
     pvODE ode;
 
     // Create ODEsystem
@@ -200,6 +226,7 @@ int main(int argc, char *argv[])
     ode.T_sat = T_sat;
     ode.deltaH = deltaH;
     ode.Cv = Cv;
+    ode.Cp_V = Cp_V;
     ode.rho_L = rho_L;
     ode.V_vap = V_vap;
     ode.qL_int_flux = qL_int_flux;
@@ -208,6 +235,10 @@ int main(int argc, char *argv[])
     ode.T_vap = T_vap;
     ode.p_new = p_new;
     ode.r_q = r_q;
+    ode.h_VL = h_VL;
+    ode.A_T = A_T;
+    ode.vapourHeatTransferModel = vapourHeatTransferModel;
+
 
     dictionary dict;
     dict.add("solver", "RKF45");
@@ -321,6 +352,7 @@ int main(int argc, char *argv[])
         ode.rho_gas = rho_gas;
         ode.T_vap = T_vap;
         ode.debug = debug;
+
         // Estimate a delta t estimate
         scalar dtEst = 0.1 * runTime.deltaTValue();
         // Solve ODE; p_RK is automatically updated
@@ -330,7 +362,21 @@ int main(int argc, char *argv[])
         // rho_gas calculation
         if (r_q.value() < 1){
             // Calculate evaporation rate for non-equilibrium evaporation
-            dmdt = (r_q*Q_V + qL_int_flux)/deltaH;
+            dimensionedScalar Q_VI(0);
+            if (vapourHeatTransferModel.value() == 2)
+                {
+                    // Fixed r_q
+                    Q_VI = r_q*Q_V;
+                }
+            else if (vapourHeatTransferModel.value() == 3)
+            {
+                // convectionCoefficient model
+                Q_VI = h_VL * A_T * (T_vap - T_sat);
+                Info << "Q_VI convection = " << Q_VI.value() << endl;
+            }
+
+
+            dmdt = (Q_VI + qL_int_flux)/deltaH;
             nvap_dt = dmdt * runTime.deltaTValue();
 
             // Update numbers of moles evaporated
@@ -341,7 +387,7 @@ int main(int argc, char *argv[])
             rho_gas = n_evaporated / V_vap;
 
             // Alternative mass balance calculation
-            // dimensionedScalar rho_gas_alt = rho_old + (dmdt / V_old) * (rho_L - rho_old) / rho_L * runTime.deltaTValue();
+            dimensionedScalar rho_gas_alt = rho_old + (dmdt / V_old) * (rho_L - rho_old) / rho_L * runTime.deltaTValue();
 
             // Update average vapour temperature
             T_vap = p_RK[0] / (8.314 * rho_gas);

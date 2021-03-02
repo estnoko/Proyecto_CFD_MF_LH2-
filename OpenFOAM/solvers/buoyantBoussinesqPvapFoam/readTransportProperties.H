@@ -24,6 +24,9 @@ dimensionedScalar Cp_l(64.614);
 
 dimensionedScalar Cv("Cv", dimless, laminarTransport);
 
+// Vapour heat capacity at constant pressure
+dimensionedScalar Cp_V("Cp_V", dimless, laminarTransport);
+
 // Latent heat of vaporization
 dimensionedScalar deltaH("deltaH", dimless, laminarTransport);
 
@@ -47,6 +50,8 @@ rho_L = rho_L / MW.value() * 1000;
 dimensionedScalar k_L("k_L", dimless, laminarTransport);
 // Vapour to liquid to total vapour heat ingress ratio
 dimensionedScalar r_q("r_q", dimless, laminarTransport);
+// Convection coefficient
+dimensionedScalar h_VL("h_VL", dimless, laminarTransport);
 
 dimensionedScalar T_vap(T_sat);
 
@@ -92,3 +97,7 @@ dimensionedScalar nvap_dt = 0; // Number of moles evaporated at each time-step
 dimensionedScalar A_dry = V_vap/A_T * constant::mathematical::pi * d_i;
 dimensionedScalar qL_int_flux = 0;
 dimensionedScalar Q_V = U_dry * A_dry*(298.15-T_vap);// Vapour heat ingress
+
+// string vapourHeatTransferModel("vapourHeatTransferModel");
+dimensionedScalar vapourHeatTransferModel("vapourHeatTransferModel", dimless, laminarTransport);
+
