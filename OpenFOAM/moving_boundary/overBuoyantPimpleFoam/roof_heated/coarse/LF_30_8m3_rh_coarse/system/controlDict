@@ -17,19 +17,19 @@ FoamFile
 
 application     overBuoyantPimpleDyMFoam;
 
-startFrom       latestTime;
+startFrom       startTime;//latestTime;
 
-startTime       0;
+startTime       129360;
 
 stopAt          endTime;
 
-endTime         133200;
+endTime         129600;
 
 deltaT          1e-3;
 
 writeControl    adjustableRunTime;
 
-writeInterval   300;
+writeInterval   60;
 
 purgeWrite      0;
 
@@ -47,7 +47,7 @@ runTimeModifiable yes;
 
 adjustTimeStep  yes;
 
-maxCo           0.5;
+maxCo           0.75;
 
 functions
 {

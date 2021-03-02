@@ -19,11 +19,11 @@ valve_r = radius*0.03;
 
 // Mesh creation parameters
 dr = 1e-2;
-dz = 1e-2;
+dz = 2e-2;
 r = 1; //mesh refinement
 vr = 4; //valve_refinement
-r_prog = 1.03;
-z_prog = 1.005;
+r_prog = 1.05;
+z_prog = 1.0;
 
 
 // Calculation of the number of nodes
