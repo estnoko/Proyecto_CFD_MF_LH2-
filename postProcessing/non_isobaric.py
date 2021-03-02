@@ -203,7 +203,7 @@ def fit_U(tank, dTdz_L, dTdz_V, T_roof, dTdz_roof, P, dPdt, k_L = 0.145):
     Q_IL = k_L * tank.A_T * dTdz_L
     print('Q_IL = %.3f W' % Q_IL)
     # Calculate Q_VI
-    Q_VI = tank.cryogen.k_V * tank.A_T * dT_V_dz
+    Q_VI = tank.cryogen.k_V * tank.A_T * dTdz_V
     print('Q_VI = %.3f W' % Q_VI)
     # Calculate evaporation rate
     B_L = (Q_VI - Q_IL)/dH_LV

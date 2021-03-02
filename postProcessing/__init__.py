@@ -35,3 +35,6 @@ from .fobjects import read_dmdts
 from .fobjects import evap_analytical_test
 from .fobjects import plot_resample
 from .plot import plot_fobj
+
+# Non isobaric
+from .non_isobaric import *
