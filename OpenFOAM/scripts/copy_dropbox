@@ -1,17 +1,33 @@
-#!/usr/bin/env bash
+# !/bin/sh
 # copy OpenFOAM postProcessed results
 # to a folder specified in the first
 # input of the shell, $1
 
+# Suggestion: include in the computer .bashrc file
+# Shell variables that contain the path of different
+# Simulation types. For example,
+
+# NON_ISOBARIC_SP_PATH=/mnt/d/Dropbox/weathering/results/non_isobaric/singlephase
+# NON_ISOBARIC_MP_PATH=/mnt/d/Dropbox/weathering/results/non_isobaric/multiphase
+
+# Then the command can be called
+
+# copy_dropbox $NON_ISOBARIC_SP_PATH
+
 ## Update dropbox directory
 
+echo "reading basename"
 caseDir="$(basename $(pwd))"
+echo $caseDir
+
 # Create a new directory if it doesn't exist
 if [ ! -d "$caseDir" ]; then
-	echo "$caseDir doesn't exist"
+	echo $caseDir
+	echo "Doesn't exist"
 	echo "Making dir"
 	mkdir $caseDir
 fi
+
 
 # Copy postprocessing folder
 cp -r postProcessing $caseDir
@@ -20,4 +36,4 @@ cp -r postProcessing $caseDir
 cp *.csv $caseDir
 
 # Copy to target directory
-cp -r $caseDir $caseDir$1
+cp -r $caseDir $1
