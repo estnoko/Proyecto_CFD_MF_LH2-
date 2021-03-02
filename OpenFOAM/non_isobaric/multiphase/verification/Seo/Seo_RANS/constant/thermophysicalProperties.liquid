@@ -1,0 +1,72 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1806                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "constant";
+    object      thermophysicalProperties.liquid;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            heRhoThermo;
+    mixture         pureMixture;
+    transport       const; // polynomial;
+    thermo          eRefConst; // hPolynomial;
+    equationOfState rhoConst; // icoPolynomial;
+    specie          specie; 
+    energy          sensibleInternalEnergy;
+}
+
+dpdt no;
+
+// Liquid nitrogen at P = 1 bar
+
+mixture
+{
+    specie
+    {
+        molWeight       28.0135;
+    }
+    equationOfState
+    {
+        rhoCoeffs<8> ( 1161.58 -4.595 0  0 0 0 0 0);
+        rho    806.59;
+    }
+    thermodynamics
+    {
+        Hf          0;
+        CpCoeffs<8>          (2040.959 0 0 0 0 0 0 0);
+        Cv          2040.959; 
+        Tref        77.622;
+        Eref        -472037;     
+    }
+    transport
+    {
+        muCoeffs<8>          (1.614e-4 0 0 0 0 0 0 0);
+        mu       1.614e-4;
+        kappaCoeffs<8>        (0.145 0 0 0 0 0 0 0);
+        Pr       2.27;
+    }
+   
+}
+
+tank
+{
+	U_L		0.12036; // Wm^-2K^-1
+	U_V		0.01418; // Wm^-2K^-1, slow heating assumption
+	T_air		298.15; // K
+	R_T		0.200871; // m
+	radius_ext	0.201 ; //m
+}
+
+
+// ************************************************************************* //

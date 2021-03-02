@@ -56,10 +56,41 @@ volScalarField pvap // VAPOR PRESSURE FOR T_SAT CALCULATION
     mesh
 );
 
+// Store vapour temperature for non-equilibrium evaporations
+Info<< "Reading field Tvap\n" << endl;
+
+volScalarField Tvap // Vapour temperature
+(
+    IOobject
+    (
+        "Tvap",
+        runTime.timeName(),
+        mesh,
+        IOobject::MUST_READ,
+        IOobject::AUTO_WRITE
+    ),
+    mesh
+);
+
+// Store evaporated
+
+volScalarField n_evap // Vapour temperature
+(
+    IOobject
+    (
+        "n_evap",
+        runTime.timeName(),
+        mesh,
+        IOobject::MUST_READ,
+        IOobject::AUTO_WRITE
+    ),
+    mesh
+);
+
 #include "createPhi.H"
-
+// Read custom transport properties, add new properties
+// and options in readTransportProperties.H
 #include "readTransportProperties.H"
-
 
 
 Info<< "Creating turbulence model\n" << endl;
