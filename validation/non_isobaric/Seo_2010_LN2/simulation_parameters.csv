@@ -1,0 +1,11 @@
+﻿case_name,U_L,U_V_eq,n_evap,LF,U_V,U_roof,T_air,Cryogen,Experiment
+LF_70_2.5W_Tfit,0.1157,0.0148,0.295982,0.717,0.0076,0.0089,298.15,Nitrogen,Seo_et_al
+LF_50_1.2W_Tfit,0.0554,0.0039,0.506865,0.5154,0.0023,0.0032,298.15,Nitrogen,Seo_et_al
+LF_30_1.0W_Tfit,0.0461,0.0028,0.7550446,0.2781,0.0018,0.0031,298.15,Nitrogen,Seo_et_al
+LF_70_2.5W_Pfit_eq,0.12036,0.096,0.295982,0.717,0.0118,0.0089,298.15,Nitrogen,Seo_et_al
+LF_50_1.2W_Pfit_eq,,,0.506865,0.5154,,0.0032,298.15,Nitrogen,Seo_et_al
+LF_30_1.0W_Pfit_eq,,,0.7550446,0.2781,,0.0031,298.15,Nitrogen,Seo_et_al
+LF_70_2.5W_Pfit,,,0.295982,0.717,,0.0089,298.15,Nitrogen,Seo_et_al
+LF_50_1.2W_Pfit,,,0.506865,0.5154,,0.0032,298.15,Nitrogen,Seo_et_al
+LF_30_1.0W_Pfit,,,0.7550446,0.2781,,0.0031,298.15,Nitrogen,Seo_et_al
+ ,,,,,,,,,
