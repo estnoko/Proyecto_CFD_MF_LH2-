@@ -1,0 +1,142 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1806                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     reactingTwoPhaseEulerFoam;
+
+startFrom       latestTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+endTime         1; //2580;
+
+deltaT          1e-4;
+
+writeControl    adjustableRunTime;
+
+writeInterval   0.05;
+
+purgeWrite      0;
+
+writeFormat     ascii;
+
+writePrecision  10;
+
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable yes;
+
+adjustTimeStep  yes;
+
+maxCo           0.5;
+
+maxDeltaT       5e-3;
+
+functions
+{
+    // Average tank pressure
+    p_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+	executeControl	timeStep;
+	executeInterval 1;
+        writeControl    adjustableRunTime;
+	writeInterval	0.1;
+        writeFields     false;
+	regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            p
+        );
+    }
+
+    // Average vapour temperature
+    Tv_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+	executeControl	timeStep;
+	executeInterval 1;
+        writeControl    adjustableRunTime;
+	writeInterval	0.1;
+        writeFields     false;
+	regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            T.gas
+        );
+    }
+    
+    // Interfacial evaporation rate average
+    idmdt_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    adjustableRunTime;
+        writeInterval   0.1;
+        writeFields     false;
+
+        regionType      all;
+        operation       volAverage;
+        
+        fields
+        (
+            iDmdt.gasAndLiquid
+        );
+    }
+    
+    // Wall evaporation rate average
+    wdmdt_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    adjustableRunTime;
+        writeInterval   0.1;
+        writeFields     false;
+
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            wDmdt.gasAndLiquid
+        );
+    }
+}
+// ************************************************************************* // 

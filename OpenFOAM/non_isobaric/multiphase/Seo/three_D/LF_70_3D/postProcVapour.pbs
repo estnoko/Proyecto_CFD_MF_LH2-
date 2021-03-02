@@ -1,0 +1,31 @@
+#PBS -lselect=1:ncpus=1:mem=4gb
+#PBS -lwalltime=08:00:00
+
+module load openfoam/1906  # Required to process dynamicCode
+module load anaconda3/personal # Run python scripts & postproc
+source activate cryoenv
+
+cd $PBS_O_WORKDIR
+# Reconstruct solution from separated processors directories 
+# reconstructPar -time '20700:'
+source ~/.bashrc
+# Calculate mass flux at the outlet
+echo "calculating volumetric flow at the outlet"
+postProc_singlephase
+# Map vapour temperature on a vertical line below the valve
+echo "Generating temperature profiles"
+postProcess -func singleGraph
+# Merge temperature profiles
+echo "merging Temperatures"
+merge_Txy
+# Create BOG.csv
+echo "creating BOG.csv"
+create_BOG
+
+echo "copying to Dropbox"
+caseDir="$(basename $(pwd))"
+# Hardcode post-processing path
+postProcPath='felipe@155.198.96.61:/home/felipe/Dropbox/weathering/results/vapour/CFD'
+# Copy directory
+scp -r $caseDir $postProcPath
+# Tested 13-05-2020                              
