@@ -30,7 +30,7 @@ boundaryField
     {
         type             codedFixedValue; // codedMixed;
          value           uniform 77.622;
-         name            liquidMultiphaseConvectionConduction;
+         name            roofMultiphaseConvectionConduction;
 
         codeInclude
         #{
@@ -97,7 +97,7 @@ boundaryField
     {
          type            codedFixedValue; // codedMixed;
          value           uniform 77.622;
-         name            liquidMultiphaseConvectionConduction;
+         name            vapourMultiphaseConvectionConduction;
 
         codeInclude
         #{
