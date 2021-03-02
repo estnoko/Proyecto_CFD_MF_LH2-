@@ -14,7 +14,7 @@ fi
 # It could be automated to read the number of processors
 # From the decomposeParDict!
 
-mpirun -np 4 reactingTwoPhaseEulerFoam -parallel > buoy.log
+mpirun -np 8 reactingTwoPhaseEulerFoam -parallel > buoy.log
 
 # Store the results in a tarball
 # tar -cf results.tar.gz *
