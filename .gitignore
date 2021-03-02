@@ -15,6 +15,7 @@
 # Ignore simulated time steps
 *0/
 [1-9]*/
+0.*
 # Do not ignore initial and boundary conditions
 !0/
 # Ignore simulation logs
