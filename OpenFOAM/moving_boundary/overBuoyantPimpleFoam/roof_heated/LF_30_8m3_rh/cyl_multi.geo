@@ -21,9 +21,9 @@ valve_r = radius*0.03;
 dr = 1e-2;
 dz = 1e-2;
 r = 1; //mesh refinement
-vr = 4; //valve_refinement
-r_prog = 1.03;
-z_prog = 1.005;
+vr = 8; //valve_refinement
+r_prog = 1;
+z_prog = 1;
 
 
 // Calculation of the number of nodes
