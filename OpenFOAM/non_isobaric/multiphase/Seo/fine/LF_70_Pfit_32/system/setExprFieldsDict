@@ -1,0 +1,58 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1912                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      setExprFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+
+expressions
+(
+    T
+    {
+        field       T.gas;
+        dimensions  [0 0 0 1 0 0 0];
+
+        constants
+        {
+	    // Initial liquid filling
+            interface_height (0.05 0 0.1491);
+        }
+
+        variables
+        (
+            "radius = 0.02"
+        );
+
+        condition
+        #{
+	      (pos().z() > $[(vector).constants.interface_height].z())
+//            (mag(pos() - $[(vector)constants.interface.height]) < radius)
+//            && pos((pos() - $[(vector)constants.centre]).y()) > 0
+        #};
+
+        expression
+        #{
+//			  1 
+			  2028.8884 * sqr(pos().z())
+			  - 605.869162 * (pos().z()) 
+			  + 122.9593528
+			
+//			  mag(pos() - $[(vector)constants.centre])
+//			  mag(pos().y() - $[(vector)constants.centre].y())
+//            0.5 + 0.5 * (1 - mag(pos() - $[(vector)constants.centre]) / radius)
+        #};
+    }
+);
+
+
+// ************************************************************************* //
