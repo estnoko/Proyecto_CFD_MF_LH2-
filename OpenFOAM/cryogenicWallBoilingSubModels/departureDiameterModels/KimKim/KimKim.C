@@ -130,7 +130,7 @@ KimKim::dDeparture
     }
 
     return max(n_*sqrt(sigma/(mag(g.value())*(rhoLiquid-rhoVapor) )) *
-        pow(Ja, Ja_exp_) ,1e-6);
+        pow(Ja, Ja_exp_) ,3e-4);
 
 }
 
