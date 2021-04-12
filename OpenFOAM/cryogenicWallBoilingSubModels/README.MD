@@ -18,6 +18,7 @@ To include the wall boiling submodels,
 wallBoilingSubModels/nucleationSiteModels/PowerLaw/PowerLaw.C
 wallBoilingSubModels/nucleationSiteModels/Kirichenko/Kirichenko.C
 wallBoilingSubModels/departureDiameterModels/KimKim/KimKim.C
+wallBoilingSubModels/departureFrequencyModels/McFadden/McFadden.C
 ```
 
 4. Input wmake to compile the new wallBoiling submodels.
