@@ -128,7 +128,7 @@ public:
                 Q_VI = h_VL * A_T * (T_vap - T_sat);
                 Info << "Q_VI convection = " << Q_VI.value() << endl;
             }
-
+  
             dimensionedScalar LHS =  (Q_V - Q_VI) + (Q_VI + qL_int_flux + dmdt_wall*deltaH + Q_L_wb)*Cp_V*T_sat/(deltaH);
 
             // Info << " LHS = " << LHS.value() << endl;
@@ -356,8 +356,14 @@ int main(int argc, char *argv[])
         // Estimate a delta t estimate
         scalar dtEst = 0.1 * runTime.deltaTValue();
         // Solve ODE; p_RK is automatically updated
+    //    if (vapourHeatTransferModel.value() == 4)
+    //        {
+    //            p_RK[0] = rho_gas.value() * 8.314 * T_vap.value();
+    //        }
+    //    else
+    //    {
         odeSolver->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), p_RK, dtEst);
-
+    //    }
         
         // rho_gas calculation
         if (r_q.value() < 1){
@@ -367,12 +373,22 @@ int main(int argc, char *argv[])
                 {
                     // Fixed r_q
                     Q_VI = r_q*Q_V;
+                    // Update average vapour temperature
+                    T_vap = p_RK[0] / (8.314 * rho_gas);
                 }
             else if (vapourHeatTransferModel.value() == 3)
             {
                 // convectionCoefficient model
                 Q_VI = h_VL * A_T * (T_vap - T_sat);
                 Info << "Q_VI convection = " << Q_VI.value() << endl;
+                // Update average vapour temperature
+                T_vap = p_RK[0] / (8.314 * rho_gas);
+
+            }
+            else if (vapourHeatTransferModel.value() == 4)
+            {
+                #include "analytical_pss.H"
+                // This calculates Q_VI and T_V
             }
 
             // Add phase change through wall boiling and local superheating
@@ -382,15 +398,16 @@ int main(int argc, char *argv[])
             // Update numbers of moles evaporated
             n_evaporated += nvap_dt;
             // Update vapour volume
-            V_vap += nvap_dt / rho_L;
+            #include "liquidThermalExpansion.H"
+            V_vap += nvap_dt/rho_L + (V_tank - V_vap) / rho_L * drho_L_dt.value() * runTime.deltaTValue(); 
+            // V_vap += nvap_dt / rho_L;
+
             // Update vapour density
             rho_gas = n_evaporated / V_vap;
 
             // Alternative mass balance calculation
             dimensionedScalar rho_gas_alt = rho_old + (dmdt / V_old) * (rho_L - rho_old) / rho_L * runTime.deltaTValue();
 
-            // Update average vapour temperature
-            T_vap = p_RK[0] / (8.314 * rho_gas);
 
             // Alternative rho_Gas calculation
             // rho_gas = p_RK[0] / (8.314 * T_vap);
@@ -412,43 +429,11 @@ int main(int argc, char *argv[])
             nvap_dt = dmdt * runTime.deltaTValue();  
             // Acumulate vapour
             n_evaporated += dmdt;
-            // Update vapour volume
-            // V_vap += nvap_dt/rho_L;
-                    // Liquid thermal expansion routine
-        // Calculate time derivative of liquid temperature
-            auto dTL_dt = (T.weightedAverage(mesh.V()) - TL_av)/runTime.deltaTValue();
-            Info << "dTL_dt: " << dTL_dt << endl;
-            // Update TL_av
-            TL_av = T.weightedAverage(mesh.V());
-            // Print average liquid temperature
-            Info << "TL_av: " << TL_av << endl;
-                // Consider liquid thermal expansion
-
-            // Use density polinomials in kg m^-3 and transform in mol m ^-3
-            auto mol_over_kg = 1e3 /  MW.value();     
-            auto drho_L_dt = mol_over_kg * (dTL_dt * -4.595) ;
-            
-            dimensionedScalar rho_L_exp = mol_over_kg * (- 4.595 * TL_av.value() + scalar(1161.58));
-            Info << "rho_L_exp" << rho_L_exp << endl;
-            // Note that the evaporation rate and all units are in dmdt
-
-            // Calculate vapour density derivative
-            auto drho_v_dt = (rho_gas - rho_old)/runTime.deltaTValue();
-            Info << "drho_v_dt = " << drho_v_dt << " m^3 s^-1 " << endl;
-
-            auto V_V_exp = (dmdt.value() * (1 - rho_old.value()/rho_L_exp) -
-                            rho_old.value()/rho_L_exp * (drho_L_dt.value()) * V_tank ) /
-                        (drho_v_dt.value() - rho_old.value()/rho_L.value() * drho_L_dt.value() );
-            // auto V_V_exp = dmdt.value() * (1-rho_old.value()/rho_L_exp);
-            Info << "V_V_exp = " << V_V_exp << endl;
-            rho_L = rho_L_exp;
-            // KEY LINE
-            Info << "V_tank = " <<V_tank << endl;
-            Info << "V_vap = " << V_vap.value() << endl;
+            // Calculate rho_L and drho_L/dt
+            #include "liquidThermalExpansion.H"
+            // Update vapour volume considering liquid thermal expansion
             V_vap += nvap_dt/rho_L + (V_tank - V_vap) / rho_L * drho_L_dt.value() * runTime.deltaTValue(); 
-            // V_vap = V_V_exp;
-
-            // Set vapour temperature
+            // Set vapour temperature equal to saturation owing to thermal equilibrium assumption
             T_vap = T_sat;
         }
 
@@ -500,7 +485,7 @@ int main(int argc, char *argv[])
     Info<< "End\n" << endl;
 
     return 0;
-}
+} 
 
 
 // ************************************************************************* //
