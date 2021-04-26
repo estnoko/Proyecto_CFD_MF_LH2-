@@ -94,6 +94,12 @@ public:
     dimensionedScalar vapourHeatTransferModel;
     dimensionedScalar A_T;
     dimensionedScalar h_VL;
+    dimensionedScalar dmdt_wall;
+    dimensionedScalar Q_VI;
+    dimensionedScalar Q_L_wb;
+    dimensionedScalar eta_evap;
+    //
+    dimensionedScalar dmdt;
     bool debug;
 
 
@@ -108,25 +114,7 @@ public:
         if (r_q.value() < 1) { 
             // The vapour is allowed to be superheated, and the
             // vapour to liquid heat ingress is controlled by
-            // r_q = Q_VL/Q_V_in.
-            // dimensionedScalar F_prime = Cv * T_vap * (1 - rho_gas/rho_L) +
-            // p[0]* (1 / rho_gas - 1 / rho_L);
-            
-            // dimensionedScalar dpdtdim = 8.314 / (V_vap * Cv) *
-            //     ( 
-            //         Q_V * ( 1 - r_q.value() * (1 - F_prime/deltaH) )  +
-            //         qL_int_flux * F_prime / deltaH
-            //     );
-
-            // if(debug == true)
-            // {
-            //     Info << "T_vap = " << T_vap.value() << "W" << endl;
-            //     Info << "rho_gas = " << rho_gas.value() << " mol m^ -3" << endl;
-            //     Info << "rho_L = " << rho_L.value() << " mol m ^-3" << endl;
-            //     Info << "V_vap = " << V_vap.value() << " m ^ 3" << endl;
-            //     Info << "Q_V_ode = " << Q_V.value() << "W" << endl;
-            //     Info << "qL_int_flux = " << qL_int_flux.value() << "W" << endl;
-            // }
+            // r_q = Q_VL/Q_V_in. or a convection coefficient
             dimensionedScalar Q_VI(0);
             // Define vapour to liquid heat ingress
             if (vapourHeatTransferModel.value() == 2)
@@ -141,27 +129,28 @@ public:
                 Info << "Q_VI convection = " << Q_VI.value() << endl;
             }
 
-            dimensionedScalar LHS =  (Q_V - Q_VI) + (Q_VI + qL_int_flux)*Cp_V*T_sat/(deltaH);
+            dimensionedScalar LHS =  (Q_V - Q_VI) + (Q_VI + qL_int_flux + dmdt_wall*deltaH + Q_L_wb)*Cp_V*T_sat/(deltaH);
 
-            Info << " LHS = " << LHS.value() << endl;
-            Info << " Q_VI = " << Q_VI.value() << endl;
+            // Info << " LHS = " << LHS.value() << endl;
+            // Info << " Q_VI = " << Q_VI.value() << endl;
 
-            dimensionedScalar dpdtdim = 8.314 / (Cp_V*V_vap) * LHS - p[0] * (Q_VI + qL_int_flux) / (deltaH * rho_L);
+            dimensionedScalar dpdtdim = 8.314 / (Cp_V*V_vap) * LHS - p[0] * (Q_VI + qL_int_flux + dmdt_wall*deltaH + Q_L_wb) / (deltaH * rho_L);
 
             dpdt[0] = dpdtdim.value();
         } else {
             // The vapour is at equilibrium with the liquid
             dimensionedScalar F = deltaH/ V_vap * pow((Cv*T_sat + (deltaH/(8.314*T_sat)-1) * rho_L / (rho_L - rho_gas) *
             (deltaH - p[0] * (1/rho_gas - 1/rho_L) )), -1);
-            dimensionedScalar dpdtdim = (F * (Q_V + qL_int_flux));
+            dimensionedScalar dpdtdim = (F * (Q_V + qL_int_flux + Q_L_wb + dmdt_wall*deltaH));
 
             dpdt[0] = dpdtdim.value();
-
+            
             // Optional debug prints
             if(debug == true)
             {
                 Info << "Q_V_ode = " << Q_V.value() << "W" << endl;
                 Info << "qL_int_flux = " << qL_int_flux.value() << "W" << endl;
+                Info << "Q_L_wb = " << Q_L_wb.value() << endl;
             }
         }
     }
@@ -259,6 +248,8 @@ int main(int argc, char *argv[])
     rho_gas = pvap[1] / (8.314 * T_vap);
     Info << "p0 = " << p_RK[0] << "Pa" << endl;
     Info << "T_vap_0 " << T_vap.value() << endl;
+    // Initialize liquid temperature
+    auto TL_av = T.weightedAverage(mesh.V());
 
     while (runTime.run())
     {
@@ -303,6 +294,9 @@ int main(int argc, char *argv[])
 
         // Get the areas of each face in the interphase boundary
         const scalarField magInterfaceAreas (mesh.magSf().boundaryField()[interface]);
+        
+
+
 
         // Add the heat flux along all the sides of the interface
 
@@ -318,9 +312,8 @@ int main(int argc, char *argv[])
         Info << "Q_LI = " << qL_int_flux.value() << " W "<< endl;
 
         T_old = T_sat;
-        //#include "calcEvapMol.H" // Calculate evaporated moles
         T_sat = 264.651 / (3.7362 - Foam::log10(p_RK[0]/1e5) ) + 6.788;
-
+        #include "calcEvapMol.H" // Calculate evaporated moles
         T_new = T_sat;
 
         // P-V-T isochoric loop
@@ -330,16 +323,21 @@ int main(int argc, char *argv[])
         // dimensionedScalar rho_gas = n_evaporated / V_vap;
 
         A_dry = V_vap/A_T * constant::mathematical::pi * d_i;
+        A_wet = (V_tank-V_vap)/A_T * constant::mathematical::pi * d_i;
         Info << "V_vap = " << V_vap.value() << " m3 " << endl;
         Info << "A_dry = " << A_dry.value() << " m2 " << endl;
+        Info << "A_wet = " << A_wet.value() << " m2 " << endl;
 
         Q_V = U_dry*A_dry*(298.15-T_vap);
         Q_VL = - qL_int_flux;
 
+        Q_L_wb = eta_evap * U_L.value() * A_wet.value() * (T_air.value() - T_sat.value());
+        Info << "Q_L_wb = " << Q_L_wb.value() << endl;
+
+
         // Store old density and volume
         dimensionedScalar rho_old = rho_gas;
         dimensionedScalar V_old = V_vap;
-
         // Update vapour volume
         bool debug = false;
         // --- Solve ODE system ---
@@ -348,9 +346,11 @@ int main(int argc, char *argv[])
         ode.T_sat = T_sat;
         ode.V_vap = V_vap;
         ode.qL_int_flux = qL_int_flux;
+        ode.Q_L_wb = Q_L_wb;
         ode.n_evaporated = n_evaporated;
         ode.rho_gas = rho_gas;
         ode.T_vap = T_vap;
+        ode.dmdt_wall = nvap_wall/runTime.deltaTValue();
         ode.debug = debug;
 
         // Estimate a delta t estimate
@@ -375,10 +375,10 @@ int main(int argc, char *argv[])
                 Info << "Q_VI convection = " << Q_VI.value() << endl;
             }
 
-
-            dmdt = (Q_VI + qL_int_flux)/deltaH;
+            // Add phase change through wall boiling and local superheating
+            dmdt = (Q_VI + qL_int_flux + Q_L_wb)/deltaH + nvap_wall/runTime.deltaTValue();
+            
             nvap_dt = dmdt * runTime.deltaTValue();
-
             // Update numbers of moles evaporated
             n_evaporated += nvap_dt;
             // Update vapour volume
@@ -404,14 +404,50 @@ int main(int argc, char *argv[])
             // Update vapour density after pressure build-up
             rho_gas = p_RK[0] / (8.314 * T_sat);
             // Calculate evaporation rate using first order forward differences
-            dimensionedScalar dmdt = (rho_gas - rho_old)/runTime.deltaTValue() * V_old * (rho_L / (rho_L - rho_old) );
+            dmdt = (rho_gas - rho_old)/runTime.deltaTValue() * V_old * (rho_L / (rho_L - rho_old) );
+            // Add wall and surface evaporation rate
+            // dmdt += nvap_wall/runTime.deltaTValue();
             Info << "Equilibrium evaporation rate = " << dmdt.value() << "mol s^-1 " << endl;
             // Calculate moles evaporated in a time-step
-            nvap_dt = dmdt * runTime.deltaTValue();
+            nvap_dt = dmdt * runTime.deltaTValue();  
             // Acumulate vapour
             n_evaporated += dmdt;
             // Update vapour volume
-            V_vap += nvap_dt/rho_L;
+            // V_vap += nvap_dt/rho_L;
+                    // Liquid thermal expansion routine
+        // Calculate time derivative of liquid temperature
+            auto dTL_dt = (T.weightedAverage(mesh.V()) - TL_av)/runTime.deltaTValue();
+            Info << "dTL_dt: " << dTL_dt << endl;
+            // Update TL_av
+            TL_av = T.weightedAverage(mesh.V());
+            // Print average liquid temperature
+            Info << "TL_av: " << TL_av << endl;
+                // Consider liquid thermal expansion
+
+            // Use density polinomials in kg m^-3 and transform in mol m ^-3
+            auto mol_over_kg = 1e3 /  MW.value();     
+            auto drho_L_dt = mol_over_kg * (dTL_dt * -4.595) ;
+            
+            dimensionedScalar rho_L_exp = mol_over_kg * (- 4.595 * TL_av.value() + scalar(1161.58));
+            Info << "rho_L_exp" << rho_L_exp << endl;
+            // Note that the evaporation rate and all units are in dmdt
+
+            // Calculate vapour density derivative
+            auto drho_v_dt = (rho_gas - rho_old)/runTime.deltaTValue();
+            Info << "drho_v_dt = " << drho_v_dt << " m^3 s^-1 " << endl;
+
+            auto V_V_exp = (dmdt.value() * (1 - rho_old.value()/rho_L_exp) -
+                            rho_old.value()/rho_L_exp * (drho_L_dt.value()) * V_tank ) /
+                        (drho_v_dt.value() - rho_old.value()/rho_L.value() * drho_L_dt.value() );
+            // auto V_V_exp = dmdt.value() * (1-rho_old.value()/rho_L_exp);
+            Info << "V_V_exp = " << V_V_exp << endl;
+            rho_L = rho_L_exp;
+            // KEY LINE
+            Info << "V_tank = " <<V_tank << endl;
+            Info << "V_vap = " << V_vap.value() << endl;
+            V_vap += nvap_dt/rho_L + (V_tank - V_vap) / rho_L * drho_L_dt.value() * runTime.deltaTValue(); 
+            // V_vap = V_V_exp;
+
             // Set vapour temperature
             T_vap = T_sat;
         }
@@ -437,6 +473,14 @@ int main(int argc, char *argv[])
         Info << "T_new - T_old = " << T_new.value() - T_old.value() << endl;
         Info << "n_evaporated = " << n_evaporated.value() << endl;
 
+
+        // Thermal expansion calculations
+
+
+
+        // Trial, delete this asap: update vapour volume dodgily
+        // V_vap = V_V_exp;
+ 
         // Set the vapour pressure at the new pressure in all nodes
         volScalarField& pv = pvap;
         volScalarField& Tv = Tvap;

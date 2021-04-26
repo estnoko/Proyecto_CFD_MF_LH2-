@@ -1,12 +1,16 @@
-//volScalarField T1 = thermo.T();
-
-T_sat = 264.651 / (3.7362 - Foam::log10(pvap[1]/1e5) ) + 6.788;
-nvap_dt = 0;
+// Wall evaporation
+scalar nvap_wall = 0;
+double relax = 0.1;
 forAll(mesh.C(),i)
 {
-   if(T[i] > T_sat)
+   if(T[i] > T_sat.value())
    {
-      Info << "The temperature is higher than the saturation temperature in the cell " << i << endl;
-       nvap_dt += (T[i] - T_sat) * mesh.V()[i] * (rho_L * 1000 /MW) * cp/deltaH;
+      // Convert sensible heat in latent heat and evaporation rate
+       nvap_wall = nvap_wall + relax * (T[i] - T_sat.value()) * mesh.V()[i] * (rho_L.value()) * Cp_l.value()/deltaH.value();
+      // Set cell temperature to T_sat
+      T[i] = T[i] + (T_sat.value()-T[i])*relax;
+      // Info << " T[i] = " << T[i] << endl;
    }
 }
+nvap_wall *= 360/5;
+Info << " mdot_wall = " << nvap_wall << endl;

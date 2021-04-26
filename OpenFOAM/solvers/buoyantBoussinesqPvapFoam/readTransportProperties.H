@@ -11,6 +11,8 @@ dimensionedScalar beta
 // Reference temperature [K]
 dimensionedScalar TRef("TRef", dimTemperature, laminarTransport);
 
+dimensionedScalar T_air("T_air", dimTemperature, laminarTransport);
+
 // Laminar Prandtl number
 dimensionedScalar Pr("Pr", dimless, laminarTransport);
     
@@ -75,7 +77,10 @@ dimensionedScalar dmdt = 0;
 // Tank transport properties
 
 dimensionedScalar U_dry("U_dry", dimless, laminarTransport);
+// Overall heat transfer coefficient for the liquid phase
+dimensionedScalar U_L("U_L", dimless, laminarTransport);
 //dimensionedScalar U_dry = 0.039;
+
 
 dimensionedScalar d_i("d_i", dimless, laminarTransport); // Internal diameter [m]
 dimensionedScalar tank_height("tank_height", dimless, laminarTransport); // Tank height
@@ -89,15 +94,18 @@ dimensionedScalar V_tank = A_T*tank_height;
 // Initialize density with ideal gas equation
 dimensionedScalar rho_gas = pvap[1]/(8.314*T_vap);
 dimensionedScalar V_vap = n_evap[1]/ rho_gas.value();
-
 // Defining number of moles evaporated
 // dimensionedScalar n_evaporated = pvap[1] * V_vap / (8.314 * T_sat); // Ideal gas
 dimensionedScalar n_evaporated = n_evap[1];
 dimensionedScalar nvap_dt = 0; // Number of moles evaporated at each time-step
 dimensionedScalar A_dry = V_vap/A_T * constant::mathematical::pi * d_i;
+dimensionedScalar A_wet = (V_tank-V_vap)/A_T * constant::mathematical::pi * d_i;
 dimensionedScalar qL_int_flux = 0;
 dimensionedScalar Q_V = U_dry * A_dry*(298.15-T_vap);// Vapour heat ingress
-
+// Heat transfer from the wall that produces evaporation
+// through wall boiling / W
+dimensionedScalar Q_L_wb(0);
 // string vapourHeatTransferModel("vapourHeatTransferModel");
 dimensionedScalar vapourHeatTransferModel("vapourHeatTransferModel", dimless, laminarTransport);
-
+// eta evap: heat transfer partitioning q = q_e/q_tot (add quenching in future models)
+dimensionedScalar eta_evap("eta_evap", dimless, laminarTransport); // Internal diameter [m]
