@@ -1,0 +1,74 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1806                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      transportProperties;
+}
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+transportModel Newtonian;
+
+// Laminar viscosity
+nu             1.87e-7;
+
+// Thermal expansion coefficient
+beta            5.6e-03;
+
+// Reference temperature
+// Must be consistent with Antoine's equation
+TRef            77.7316;
+
+// Laminar Prandtl number
+Pr              2.4;
+
+// Turbulent Prandtl number
+Prt             0.85;
+
+// Specific heat
+cp              64.614; // J mol ^-1 K ^ -1 , Liquid
+Cv              20.813; // J mol ^-1 K ^ -1, vapour
+Cp_V		31.4624; // J mol^-1 K ^ -1, vapour
+
+// Latent heat of vaporization
+deltaH          5517.7; //J/mol
+
+// Molar weight
+MW              28.014;
+
+// rho_L # Liquid nitrogen density
+rho_L 		804.906;
+
+// Liquid thermal conductivity;
+k_L		0.145; 
+
+// Overall heat transfer coefficient for the vapour phase
+U_dry 		0.0027;
+
+// Overall heat transfer coefficient for the liquid phase
+U_L         0.1157;
+
+// Storage tank properties
+d_i		    0.201;
+d_o 		0.203;
+tank_height	0.21;
+// Initial liquid filling
+LF		0.717; 
+T_air  298.15; // K
+// Vapour to liquid to total vapour heat ingress ratio
+
+// 1: equilibrium, 2: fixed r_q, 3: convection coefficient
+vapourHeatTransferModel		1;
+h_VL		0.1;
+r_q		1; // Equilibrium model
+eta_evap	0.353; // Heat partitioning calculation 	
+
+// ************************************************************************* //
