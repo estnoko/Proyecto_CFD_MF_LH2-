@@ -48,12 +48,6 @@ solvers
 
     "(e|h|rho).*"
     {
-        // solver          smoothSolver;
-        // smoother        symGaussSeidel;
-        // tolerance       1e-8;
-        // relTol          0.001;
-        // minIter         1;
-        // maxIter         100;
         solver          PBiCGStab;
         preconditioner  DILU;
         tolerance       1e-8;

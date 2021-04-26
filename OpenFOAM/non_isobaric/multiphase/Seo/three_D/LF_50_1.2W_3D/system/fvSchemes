@@ -29,8 +29,6 @@ divSchemes
 {
     default                         none;
 
-    //div(phi,alpha.air)              Gauss vanLeer;
-    //div(phir,alpha.air)             Gauss vanLeer;
 
     "div\(phi,alpha.*\)"            Gauss vanLeer;
     "div\(phir,alpha.*\)"           Gauss vanLeer;
