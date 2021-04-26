@@ -1,0 +1,43 @@
+multiphaseContinuityError
+{
+    type            coded;
+    libs            ("utilityFunctionObjects");
+    name            multiphaseContinuityError;
+
+    codeWrite
+    #{
+        const volScalarField& alphaGas =
+            mesh().lookupObject<volScalarField>("alpha.gas");
+        const volScalarField& alphaLiquid =
+            mesh().lookupObject<volScalarField>("alpha.liquid");
+
+        const volScalarField& rhoGas =
+            mesh().lookupObject<volScalarField>("thermo:rho.gas");
+
+        const volScalarField& rhoLiquid =
+            mesh().lookupObject<volScalarField>("thermo:rho.liquid");
+
+        const volScalarField& idmdt =
+            mesh().lookupObject<volScalarField>("iDmdt.gasAndLiquid");
+
+        const volScalarField& wdmdt =
+            mesh().lookupObject<volScalarField>("wDmdt.gasAndLiquid");
+
+        const volScalarField dmdt = idmdt + wdmdt;
+
+        const scalarField& v = mesh().V();
+
+         const scalar totalMass = gSum(alphaGas*rhoGas*v) + gSum(alphaLiquid*rhoLiquid*v);
+
+        Info<< "coded totalMass output:" << endl
+            << "    volIntegrate(all) for alpha.gas*rho.gas = "
+            << gSum(alphaGas*rhoGas*v) << endl
+            << "    volIntegrate(all) for alpha.liquid*rho.liquid = "
+            << gSum(alphaLiquid*rhoLiquid*v) << endl
+            << "    totalMass = "
+            << totalMass << endl
+            << "    volIntegrate(all) for dmdt = "
+            << gSum(dmdt*v) << endl
+            << endl;
+    #};
+}
