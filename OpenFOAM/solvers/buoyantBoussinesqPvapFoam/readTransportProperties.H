@@ -47,9 +47,10 @@ dimensionedScalar rho_L("rho_L", dimless, laminarTransport);
 rho_L = rho_L / MW.value() * 1000;
 // const volScalarField& nu = laminarTransport.nu();
 
-// Calculate liquid
-// dimensionedScalar k_L = nu.internalField()[0]*rho_L*1e3*Cp_l/(MW*Pr);
+// Liquid thermal conductivity W m^-2 K^-1
 dimensionedScalar k_L("k_L", dimless, laminarTransport);
+// Vapour thermal conductivity W m^-2 K^-1
+dimensionedScalar k_V("k_V", dimless, laminarTransport);
 // Vapour to liquid to total vapour heat ingress ratio
 dimensionedScalar r_q("r_q", dimless, laminarTransport);
 // Convection coefficient
@@ -83,6 +84,8 @@ dimensionedScalar U_L("U_L", dimless, laminarTransport);
 
 
 dimensionedScalar d_i("d_i", dimless, laminarTransport); // Internal diameter [m]
+dimensionedScalar d_o("d_o", dimless, laminarTransport); // External diameter [m]
+
 dimensionedScalar tank_height("tank_height", dimless, laminarTransport); // Tank height
 dimensionedScalar LF("LF", dimless, laminarTransport); // Initial liquid filling
 dimensionedScalar A_T = constant::mathematical::pi *pow(d_i,2)/4;
@@ -109,3 +112,37 @@ dimensionedScalar Q_L_wb(0);
 dimensionedScalar vapourHeatTransferModel("vapourHeatTransferModel", dimless, laminarTransport);
 // eta evap: heat transfer partitioning q = q_e/q_tot (add quenching in future models)
 dimensionedScalar eta_evap("eta_evap", dimless, laminarTransport); // Internal diameter [m]
+
+// Non-isobaric evaporation model
+// Initialise constants as 0
+scalar H(0);
+scalar S(0);
+scalar E(0);
+scalar chi_plus(0);
+scalar chi_minus(0);
+scalar a_plus(0);
+scalar a_minus(0);
+scalar b_plus(0);
+scalar b_minus(0);
+scalar c_1(0);
+scalar c_2(0);
+scalar gamma_roof(0); // Convection to conduction heat transfer ratio
+// Setup
+word name_BC("Robin");
+
+// Temperature gradient at the tank roof if Neumann
+// boundary conditions are selected
+dimensionedScalar gradT_roof("gradT_roof", dimless, laminarTransport);
+// Roof overall heat transfer coefficient
+dimensionedScalar U_roof("gradT_roof", dimless, laminarTransport);
+// Cryogen vapour thermal conductivity at the tank roof
+// Suggestion: use k_V = k_V(Tv_av) or less accurately k_V = k_V(Tsat)
+// If the profile is not known in advance
+dimensionedScalar k_V_roof("k_V_roof", dimless, laminarTransport);
+
+// Density polynomial, the input should be in kg / m^3 but
+// in internal calculation mol / m^3 are used.
+dimensionedScalar rhoL_a0("rhoL_a0", dimless, laminarTransport);
+dimensionedScalar rhoL_a1("rhoL_a1", dimless, laminarTransport);
+dimensionedScalar rhoL_a2("rhoL_a2", dimless, laminarTransport);
+dimensionedScalar rhoL_a3("rhoL_a3", dimless, laminarTransport);
