@@ -36,16 +36,3 @@ else
     c_2 = (T_air.value() - T_sat.value()) * (a_minus + gamma_roof * b_minus) /
         (a_plus + gamma_roof*b_plus - (a_minus + gamma_roof * b_minus) );
 }
-
-// Calculate Q_VI = Q_VL using the analytical solution
-Q_VI = constant::mathematical::pi * pow(d_i.value(), 2) / 4 *
-        k_V.value() * (c_1 * chi_minus + c_2 * chi_plus);
-
-Info << "Q_VI_analytical = " << Q_VI << " W " << endl;
-
-// Calculate average vapour temperature
-// "T_vap" in this code
-T_vap = T_air.value() + 1 / (V_vap.value()/A_T.value()) * 
-(c_1 / chi_minus * ( Foam::exp(V_vap.value()/A_T.value() * chi_minus) - 1) +
- c_2 / chi_plus * (Foam::exp(V_vap.value()/A_T.value() * chi_plus) - 1) );
-Info << "T_v_avg_analytical = " << T_vap << " K " << endl;

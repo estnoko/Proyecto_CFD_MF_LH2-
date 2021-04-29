@@ -244,8 +244,23 @@ int main(int argc, char *argv[])
     } else {
         T_vap = p_RK[0] / (8.314 * rho_gas);
     }
-    
+
+    T_old = T_vap;
+    scalar err = 1;
+    while (err > 1e-4) {
+        #include "analytical_pss.H"
+        #include "analytical_T_vap.H"
+        err = T_vap.value() - T_old.value();
+        T_old = T_vap;
+    }
+    // #include "analytical_pss.H"
+    // #include "analytical_T_vap.H"
+
     rho_gas = pvap[1] / (8.314 * T_vap);
+    // Update n_evaporated to provide consistent
+    // initial Pressure
+    n_evaporated = V_vap * rho_gas;
+
     Info << "p0 = " << p_RK[0] << "Pa" << endl;
     Info << "T_vap_0 " << T_vap.value() << endl;
     // Initialize liquid temperature
@@ -312,26 +327,42 @@ int main(int argc, char *argv[])
         Info << "Q_LI = " << qL_int_flux.value() << " W "<< endl;
 
         T_old = T_sat;
-        T_sat = 264.651 / (3.7362 - Foam::log10(p_RK[0]/1e5) ) + 6.788;
+        //T_sat = 264.651 / (3.7362 - Foam::log10(p_RK[0]/1e5) ) + 6.788;
+        T_sat = B_ant / (A_ant - Foam::log10(p_RK[0]/1e5)) - C_ant;
+        // Construct vapour temperature polynomials
+        #include "analytical_pss.H"
+        if (vapourHeatTransferModel.value() == 4)
+        {
+            // Calculate roof temperature
+            #include "analytical_Tv_roof.H"
+        };
+        
         #include "calcEvapMol.H" // Calculate evaporated moles
         T_new = T_sat;
 
         // P-V-T isochoric loop
-
         p_old = p_RK[0];
         // Info << "p_old = " << p_old.value() << " Pa " << endl;
         // dimensionedScalar rho_gas = n_evaporated / V_vap;
 
-        A_dry = V_vap/A_T * constant::mathematical::pi * d_i;
-        A_wet = (V_tank-V_vap)/A_T * constant::mathematical::pi * d_i;
+        A_dry = V_vap/A_T * constant::mathematical::pi * d_o;
+        A_wet = (V_tank-V_vap)/A_T * constant::mathematical::pi * d_o;
         Info << "V_vap = " << V_vap.value() << " m3 " << endl;
         Info << "A_dry = " << A_dry.value() << " m2 " << endl;
         Info << "A_wet = " << A_wet.value() << " m2 " << endl;
 
-        Q_V = U_dry*A_dry*(298.15-T_vap);
-        Q_VL = - qL_int_flux;
+        // Wall contribution
+        Q_V = U_dry * A_dry*(T_air.value()-T_vap.value()) + 
+            U_roof * A_T * (T_air.value() - Tv_roof.value());
 
-        Q_L_wb = eta_evap * U_L.value() * A_wet.value() * (T_air.value() - T_sat.value());
+        Info << "Tv_roof = " << Tv_roof.value() << " K " << endl;
+        Info << "Q_roof = " << U_roof * A_T * (T_air.value() - Tv_roof.value()) << "W" << endl;
+
+        Q_VL = - qL_int_flux;
+        // Calculate wall boiling. Update U_L to reflect the change in vapour volume
+        Q_L_wb = eta_evap * U_L.value() * 
+        (V_tank - V_vap)/(V_tank*(LF))
+        * A_wet.value() * (T_air.value() - T_sat.value());
         Info << "Q_L_wb = " << Q_L_wb.value() << endl;
 
 
@@ -356,14 +387,14 @@ int main(int argc, char *argv[])
         // Estimate a delta t estimate
         scalar dtEst = 0.1 * runTime.deltaTValue();
         // Solve ODE; p_RK is automatically updated
-    //    if (vapourHeatTransferModel.value() == 4)
-    //        {
-    //            p_RK[0] = rho_gas.value() * 8.314 * T_vap.value();
-    //        }
-    //    else
-    //    {
+        if (vapourHeatTransferModel.value() == 4)
+            {
+                p_RK[0] = rho_gas.value() * 8.314 * T_vap.value();
+            }
+        else
+        {
         odeSolver->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), p_RK, dtEst);
-    //    }
+        }
         
         // rho_gas calculation
         if (r_q.value() < 1){
@@ -387,8 +418,12 @@ int main(int argc, char *argv[])
             }
             else if (vapourHeatTransferModel.value() == 4)
             {
-                #include "analytical_pss.H"
-                // This calculates Q_VI and T_V
+                // Calculate Q_VI using Huerta and Vesovic (2019) analytical
+                // solutions setting v_z = 0
+                #include "analytical_QVI.H"
+                // Calculate T_vap using Huerta and Vesovic (2019) analytical
+                // solutions setting v_z = 0
+                #include "analytical_T_vap.H"
             }
 
             // Add phase change through wall boiling and local superheating
@@ -400,7 +435,7 @@ int main(int argc, char *argv[])
             // Update vapour volume
             #include "liquidThermalExpansion.H"
             V_vap += nvap_dt/rho_L + (V_tank - V_vap) / rho_L * drho_L_dt.value() * runTime.deltaTValue(); 
-            // V_vap += nvap_dt / rho_L;
+            Info << "thermal exp term: " << (V_tank - V_vap) / rho_L * drho_L_dt.value() * runTime.deltaTValue() << " m^3 s^-1" << endl;
 
             // Update vapour density
             rho_gas = n_evaporated / V_vap;
@@ -424,7 +459,6 @@ int main(int argc, char *argv[])
             dmdt = (rho_gas - rho_old)/runTime.deltaTValue() * V_old * (rho_L / (rho_L - rho_old) );
             // Add wall and surface evaporation rate
             // dmdt += nvap_wall/runTime.deltaTValue();
-            Info << "Equilibrium evaporation rate = " << dmdt.value() << "mol s^-1 " << endl;
             // Calculate moles evaporated in a time-step
             nvap_dt = dmdt * runTime.deltaTValue();  
             // Acumulate vapour
@@ -439,6 +473,7 @@ int main(int argc, char *argv[])
 
         if(debug == true)
             {
+                Info << "Equilibrium evaporation rate = " << dmdt.value() << "mol s^-1 " << endl;
                 Info << "Mass balance debug" << endl;
                 Info << "rho_old = " << rho_old.value() << "mol m^-3 " << endl;
                 Info << "rho_new = " << rho_gas.value() << "mol m^-3 " << endl;
@@ -476,6 +511,7 @@ int main(int argc, char *argv[])
             pv[i] = p_RK[0];
             Tv[i] = T_vap.value();
             nvap[i] = n_evaporated.value();
+            V_vapfield[i] = V_vap.value();
         }
 
         runTime.write();
@@ -485,7 +521,7 @@ int main(int argc, char *argv[])
     Info<< "End\n" << endl;
 
     return 0;
-} 
+}
 
 
 // ************************************************************************* //
