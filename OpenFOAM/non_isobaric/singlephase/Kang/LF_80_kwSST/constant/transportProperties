@@ -51,7 +51,8 @@ rho_L 		804.906;
 k_L		0.145; 
 
 // Overall heat transfer coefficient for the vapour phase
-U_dry 		0.018163;
+U_dry 		0.0035;
+// U_dry    0.018 originally
 
 // Overall heat transfer coefficient for the liquid phase
 U_L         0.3451;
@@ -65,10 +66,40 @@ LF		0.8;
 T_air  298.15; // K
 // Vapour to liquid to total vapour heat ingress ratio
 
-// 1: equilibrium, 2: fixed r_q, 3: convection coefficient
-vapourHeatTransferModel		1;
+// 1. equilibrium, 4. non-eq analytical solutions
+vapourHeatTransferModel		4;
 h_VL		0.1;
-r_q		1; // Equilibrium model
-eta_evap	0.193; // Heat partitioning calculation 	
+r_q		0.99; // Equilibrium model
+eta_evap	0.25; // Heat partitioning calculation 	
+
+// Analytical solutions parameters
+k_V 	 0.00717; // Wm^-2 K^-1
+k_V_roof 	 0.00717;
+U_roof 	 0.0035;
+gradT_roof 	0;
+
+// Liquid density coefficients
+
+// No liquid thermal expansion
+// rhoL_a0 804.907;
+// rhoL_a1  -1e3;
+// Linear liquid thermal expansion
+rhoL_a0 1161.58;
+rhoL_a1 -4.595;
+rhoL_a2 0;
+rhoL_a3 0;
+
+// Antoine coefficients
+// Based on  log10(P|bar)
+A       3.7362;
+B       264.651;
+C       -6.788;
+
+// Vapour thermal conductivity coefficients
+// for liquid nitrogen
+kV_a0   -1.02395e-3;
+kV_a1   1.12716e-4;
+kV_a2   -9.13665e-8;
+kV_a3   5.17227e-11;
 
 // ************************************************************************* //

@@ -70,14 +70,15 @@ boundaryField
             const volScalarField nu  = tur.nu();///rho; // This is the dynamic viscosity
             const volScalarField alphaEff = alphat/rho + nu/Pr; // Alphat is in kg/(m*s) where it should be m^2/s.
 
-            // Find Patch ID of the tank wall
-            label tankWall = mesh.boundaryMesh().findPatchID("tank_wall");
+            label patch_ID = mesh.boundaryMesh().findPatchID("bottom");
             // Wall thermal diffusivity
-            const fvPatchField<double>& alphaEffWall = alphaEff.boundaryField()[tankWall];
-            const fvPatchField<double>& rhoWall = rho.boundaryField()[tankWall];
-                       const scalar U_L = readScalar(transport.lookup("U_bot"));
+            const fvPatchField<double>& alphaEffWall = alphaEff.boundaryField()[patch_ID];
+            const fvPatchField<double>& rhoWall = rho.boundaryField()[patch_ID];
+            const scalar U_L = readScalar(transport.lookup("U_bot"));
             const scalar T_air = readScalar(transport.lookup("T_air"));
-	    const scalar eta_evap = readScalar(transport.lookup("eta_evap"));  
+	        // No wall boiling in the bottom, to be modified in the future!
+            // const scalar eta_evap = readScalar(transport.lookup("eta_evap"));  
+            const scalar eta_evap = 0;
             const scalarField k_eff = alphaEffWall*rhoWall*Cp;
 
     		bool debug = false;
@@ -87,7 +88,7 @@ boundaryField
             Info << "alpha =" << nu[0]/Pr << endl;
             Info << "alphaEff =" << alphaEffWall[0] << endl;
             Info << "rhoWall =" << rhoWall << endl;
-            Info << "alphat =" << alphat.boundaryField()[tankWall] << endl;
+            Info << "alphat =" << alphat.boundaryField()[patch_ID] << endl;
             //Info << "alphat 2 =" << tur.nut().boundaryField()[tankWall]/Prt << endl;
             Info << "kEff = " << k_eff << endl;
             Info << "k_lam =" << nu[0]/Pr*rho[0]*Cp << endl;
