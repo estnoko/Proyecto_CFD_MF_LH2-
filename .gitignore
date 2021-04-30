@@ -13,7 +13,7 @@
 *postProcessing/
 *.dat
 # Ignore simulated time steps
-*0/
+[1-9]*0/
 [1-9]*/
 0.*
 processor*/
