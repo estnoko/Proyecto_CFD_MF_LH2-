@@ -82,11 +82,14 @@ U_roof 	 0;
 gradT_roof 	0;
 
 // Vapour thermal conductivity coefficients
-// for liquid nitrogen
-kV_a0   -1.02395e-3;
-kV_a1   1.12716e-4;
-kV_a2   -9.13665e-8;
-kV_a3   5.17227e-11;
+// for liquid nitrogen. This scenario aims
+// to achieve convergence with the multiphase scenario,
+// so the variation with thermal conductivity with height
+// is not included.
+kV_a0   0.00717;
+kV_a1   0;
+kV_a2   0;
+kV_a3   0;
 
 // Liquid density coefficients
 rhoL_a0 1161.58;
