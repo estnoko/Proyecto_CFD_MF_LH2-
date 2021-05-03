@@ -63,7 +63,7 @@ d_i		    1.604;
 d_o 		1.630;
 tank_height	3.95919;
 // Initial liquid filling
-LF		    0.37; 
+LF		    0.30; 
 T_air       298.15; // K
 // Vapour to liquid to total vapour heat ingress ratio
 
