@@ -1,8 +1,0 @@
-#PBS -lselect=1:ncpus=8:mem=8gb
-#PBS -lwalltime=00:30:00
-## Local/Server paraview versions must be compatible
-## Ensure paraview/5.6.1 is installed in the local computer
-## Prefer precompiled binary
-module load paraview/5.6.1
-mpiexec pvserver --reverse-connection --client-host=${SSH_CLIENT%% *}
-
