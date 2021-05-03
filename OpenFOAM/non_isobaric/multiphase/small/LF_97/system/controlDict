@@ -186,8 +186,8 @@ functions
         libs            ("libfieldFunctionObjects.so");
         log             true;
         writeControl    adjustableRunTime;
-	writeInterval	0.1;
-	writeFields	false;
+        writeInterval	0.1;
+        writeFields	false;
         regionType      all;
         operation       weightedVolIntegrate;
 
@@ -206,8 +206,8 @@ functions
         libs            ("libfieldFunctionObjects.so");
         log             true;
         writeControl    adjustableRunTime;
-	writeInterval	0.1;
-	writeFields	false;
+        writeInterval	0.1;
+        writeFields	false;
         regionType      all;
         operation       weightedVolAverage;
 
@@ -239,6 +239,30 @@ functions
     writeInterval	0.1;
  
    }
-    
+
+   probes
+    {
+        // Where to load it from
+        libs            (sampling);
+
+        type            probes;
+
+        // Name of the directory for probe data
+        name            probes;
+
+        // Write at same frequency as fields
+        writeControl    adjustableRunTime;
+        writeInterval   0.1;
+
+        // Fields to be probed
+        fields          (p T.gas);
+
+        probeLocations
+        (
+            (0.401 0 3.844)        // just above the interface
+            (0.401 0 3.959)        // at tank roof
+        );
+    }
+
    }
 // ************************************************************************* // 

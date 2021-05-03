@@ -237,8 +237,32 @@ functions
     log             true;
     writeControl    adjustableRunTime;
     writeInterval	0.1;
- 
    }
+
+    probes
+    {
+        // Where to load it from
+        libs            (sampling);
+
+        type            probes;
+
+        // Name of the directory for probe data
+        name            probes;
+
+        // Write at same frequency as fields
+        writeControl    adjustableRunTime;
+        writeInterval   0.1;
+
+        // Fields to be probed
+        fields          (p T.gas);
+
+        probeLocations
+        (
+            (0.401 0 1.8815)        // just above the interface
+            (0.401 0 3.959)        // at tank roof
+        );
+    }
+
     
    }
 // ************************************************************************* // 
