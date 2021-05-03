@@ -26,3 +26,6 @@ processor*/
 *.code-workspace
 **/__pycache__/
 OpenFOAM/solvers/buoyantBoussinesqPvapFoam/Make/linux*/*
+
+## Compiling
+*linux64GccDPInt32Opt/
