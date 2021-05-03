@@ -59,24 +59,18 @@ boundaryField
         nucleationSiteModel
         {
             type        PowerLaw;
-	    n		2.5e4;
+	    n		5.5e5;
 	    m		0.925;
-	    // type	Kirichenko;
-	    // n		6.25e-6;
-	    // m		3;
         }
         departureDiamModel
         {
             type        KimKim;
 	    n	0.1649;
 	    Ja_pow	0.7;
-
-	    // type TolubinskiKostanchuk;
-	    // dRef 3e-4;
         }
         departureFreqModel
         {
-            type        Cole;
+            type        McFadden;
         }
 
         value           uniform 1e-8; //

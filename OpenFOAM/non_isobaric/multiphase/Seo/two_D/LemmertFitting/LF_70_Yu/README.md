@@ -1,4 +1,5 @@
-Convection limit of interfacial heat transfer
+### LF_70_Yu
 
-Nu = 22.137 using combined conduction and convection
-evaluated at a high liquid velocity 
+Xiaboin et al. (2015) power law fitting for the active
+nucleation site density. This has been used to execute
+most of the simulations.
