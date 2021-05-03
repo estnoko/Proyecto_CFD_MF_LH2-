@@ -23,7 +23,7 @@ boundaryField
     // Insulated bottom
     bottom
     {
-        type            zeroGradient;
+        type    zeroGradient;
     }
 
     // T(int) = T_sat(P_vap)
@@ -106,7 +106,7 @@ boundaryField
             // Wall thermal diffusivity
             const fvPatchField<double>& alphaEffWall = alphaEff.boundaryField()[tankWall];
             const fvPatchField<double>& rhoWall = rho.boundaryField()[tankWall];
-            scalar U_L = readScalar(transport.lookup("U_L"));
+
             // Adjust liquid heat transfer coefficient based on liquid volume
             const volScalarField& V_vap = this->db().objectRegistry::lookupObject<volScalarField>("V_vap");
             // Retrieve V_tankfield
@@ -114,9 +114,9 @@ boundaryField
             // Read initial liquid filling LF
             const scalar LF = readScalar(transport.lookup("LF"));
             // Adjust U_L to reflect the varying liquid area as the evpaoration progresses
+            scalar U_L = readScalar(transport.lookup("U_L"));
             U_L *= (V_tank[1] - V_vap[1])/(V_tank[1]*(LF));
-
-
+            Info << " U_L_corrected = " << U_L << " W m^-2 K^-1 " << endl;
             const scalar T_air = readScalar(transport.lookup("T_air"));
 	        const scalar eta_evap = readScalar(transport.lookup("eta_evap"));  
             const scalarField k_eff = alphaEffWall*rhoWall*Cp;
@@ -125,6 +125,7 @@ boundaryField
 
             if(debug)
             {
+            Info << " Factor = " <<  (V_tank[1] - V_vap[1])/(V_tank[1]*(LF)) << endl;
             Info << "alpha =" << nu[0]/Pr << endl;
             Info << "alphaEff =" << alphaEffWall[0] << endl;
             Info << "rhoWall =" << rhoWall << endl;
@@ -135,7 +136,6 @@ boundaryField
             Info << Pr << endl;
             Info << "U_L = " << U_L << endl;
             Info << "T_air = " << T_air << endl;
-            Info << " U_L_corrected = " << U_L << " W m^-2 K^-1 " << endl;
             }
 
             // Update boundary conditions

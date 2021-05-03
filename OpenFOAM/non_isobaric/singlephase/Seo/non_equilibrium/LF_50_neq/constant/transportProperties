@@ -51,7 +51,7 @@ rho_L 		804.906;
 k_L		0.145; 
 
 // Overall heat transfer coefficient for the vapour phase
-U_dry 		0.001;
+U_dry 		0.0024;
 
 // Overall heat transfer coefficient for the liquid phase
 U_L         	0.0768;
@@ -69,12 +69,12 @@ T_air  		298.15; // K
 vapourHeatTransferModel		4;
 h_VL		0.1;
 r_q		0.99; // Temperature profile
-eta_evap	0.19; // Heat partitioning calculation 	
+eta_evap	0.166; // Heat partitioning calculation 	
 
 // Analytical solutions parameters
 k_V 	 0.00717; // Wm^-2 K^-1
 k_V_roof 	 0.00717;
-U_roof 	 0.001;
+U_roof 	 0.0031;
 gradT_roof 	0;
 
 // Liquid density coefficients
