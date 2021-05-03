@@ -29,7 +29,7 @@ deltaT          1e-4;
 
 writeControl    adjustableRunTime;
 
-writeInterval   30;
+writeInterval   10;
 
 purgeWrite      0;
 
