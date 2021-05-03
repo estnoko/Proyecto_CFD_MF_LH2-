@@ -11,7 +11,7 @@ k_V_roof = k_V;
 
 Info << "T_v_avg_analytical = " << T_vap << " K " << endl;
 // Debug prints
-if(debug == true)
-{
-    Info << " k_V =" << k_V << " W/mK " << endl; 
-}
+// if(debug == true)
+// {
+//    Info << " k_V =" << k_V << " W/mK " << endl; 
+// }
