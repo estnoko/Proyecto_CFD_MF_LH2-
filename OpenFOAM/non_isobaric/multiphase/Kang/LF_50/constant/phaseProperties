@@ -173,7 +173,8 @@ heatTransfer.gas
 
     (liquid in gas)
     {
-        type RanzMarshall; //Wolfert;
+        type constantNu;
+	Nu	24.59;
         residualAlpha 1e-4;
     }
 
@@ -183,7 +184,8 @@ heatTransfer.liquid
 (
     (gas in liquid)
     {
-        type RanzMarshall; //Wolfert;
+        type constantNu;
+	Nu	24.59;
         residualAlpha 1e-4;
     }
 
