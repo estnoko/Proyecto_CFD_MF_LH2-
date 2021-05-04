@@ -168,13 +168,14 @@ heatTransfer.gas
     (gas in liquid)
     {
         type spherical;
-        residualAlpha 1e-3;
+        residualAlpha 1e-4;
     }
 
     (liquid in gas)
     {
-        type Wolfert;
-        residualAlpha 1e-3;
+        type constantNu;
+	Nu	24.59;
+        residualAlpha 1e-4;
     }
 
 );
@@ -183,14 +184,15 @@ heatTransfer.liquid
 (
     (gas in liquid)
     {
-        type Wolfert;
-        residualAlpha 1e-3;
+        type constantNu;
+	Nu	24.59;
+        residualAlpha 1e-4;
     }
 
     (liquid in gas)
     {
         type spherical;
-        residualAlpha 1e-3;
+        residualAlpha 1e-4;
     }
 );
 
