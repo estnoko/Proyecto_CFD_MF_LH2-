@@ -31,7 +31,7 @@ gas
     }
     Sct              0.9;
 
-    residualAlpha   1e-4;
+    residualAlpha   1e-3;
 }
 
 liquid
@@ -44,7 +44,7 @@ liquid
     }
     Sct              0.9;
 
-    residualAlpha   1e-4;
+    residualAlpha   1e-3;
 }
 
 blending
@@ -53,20 +53,20 @@ blending
     {
         type            linear;
         continuousPhase liquid;
-        minFullyContinuousAlpha.gas 0.9;
-        minPartlyContinuousAlpha.gas 0.1;
-        minFullyContinuousAlpha.liquid 0.9;
-        minPartlyContinuousAlpha.liquid 0.1;
+        minFullyContinuousAlpha.gas 0.7;
+        minPartlyContinuousAlpha.gas 0.5;
+        minFullyContinuousAlpha.liquid 0.7;
+        minPartlyContinuousAlpha.liquid 0.5;
     }
 
     heatTransfer
     {
         type            linear;
         continuousPhase liquid;
-        minFullyContinuousAlpha.gas 0.9;
-        minPartlyContinuousAlpha.gas 0.1;
-        minFullyContinuousAlpha.liquid 0.9;
-        minPartlyContinuousAlpha.liquid 0.1;
+        minFullyContinuousAlpha.gas 0.7;
+        minPartlyContinuousAlpha.gas 0.5;
+        minFullyContinuousAlpha.liquid 0.7;
+        minPartlyContinuousAlpha.liquid 0.5;
     }
 
     massTransfer
@@ -168,14 +168,14 @@ heatTransfer.gas
     (gas in liquid)
     {
         type spherical;
-        residualAlpha 1e-4;
+        residualAlpha 1e-6;
     }
 
     (liquid in gas)
     {
         type constantNu;
 	Nu	24.59;
-        residualAlpha 1e-4;
+        residualAlpha 1e-6;
     }
 
 );
@@ -186,13 +186,13 @@ heatTransfer.liquid
     {
         type constantNu;
 	Nu	24.59;
-        residualAlpha 1e-4;
+        residualAlpha 1e-6;
     }
 
     (liquid in gas)
     {
         type spherical;
-        residualAlpha 1e-4;
+        residualAlpha 1e-6;
     }
 );
 
