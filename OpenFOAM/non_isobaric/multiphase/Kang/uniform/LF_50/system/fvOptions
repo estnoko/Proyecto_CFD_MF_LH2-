@@ -39,4 +39,15 @@ limitTemperature
     phase gas; 
 } 
 
+limitLiquidTemperature
+{
+    type limitTemperature;
+    active true;
+    selectionMode all;
+    min 77.6;
+    max 298.15;
+    phase liquid; 
+}
+
+
 //************************************************************************* //
