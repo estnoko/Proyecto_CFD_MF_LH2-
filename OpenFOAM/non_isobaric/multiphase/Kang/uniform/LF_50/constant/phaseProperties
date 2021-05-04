@@ -53,10 +53,10 @@ blending
     {
         type            linear;
         continuousPhase liquid;
-        minFullyContinuousAlpha.gas 0.9;
-        minPartlyContinuousAlpha.gas 0.1;
-        minFullyContinuousAlpha.liquid 0.9;
-        minPartlyContinuousAlpha.liquid 0.1;
+        minFullyContinuousAlpha.gas 0.99;
+        minPartlyContinuousAlpha.gas 0.01;
+        minFullyContinuousAlpha.liquid 0.99;
+        minPartlyContinuousAlpha.liquid 0.01;
     }
 
     heatTransfer
@@ -168,13 +168,13 @@ heatTransfer.gas
     (gas in liquid)
     {
         type spherical;
-        residualAlpha 1e-4;
+        residualAlpha 1e-3;
     }
 
     (liquid in gas)
     {
-        type RanzMarshall; //Wolfert;
-        residualAlpha 1e-4;
+        type Wolfert;
+        residualAlpha 1e-3;
     }
 
 );
@@ -183,14 +183,14 @@ heatTransfer.liquid
 (
     (gas in liquid)
     {
-        type RanzMarshall; //Wolfert;
-        residualAlpha 1e-4;
+        type Wolfert;
+        residualAlpha 1e-3;
     }
 
     (liquid in gas)
     {
         type spherical;
-        residualAlpha 1e-4;
+        residualAlpha 1e-3;
     }
 );
 
@@ -223,7 +223,7 @@ turbulentDispersion
         type                Burns;
         sigma               0.7;
         Ctd                 1.0;
-        residualAlpha       1e-8;
+        residualAlpha       1e-6;
     }
 );
 

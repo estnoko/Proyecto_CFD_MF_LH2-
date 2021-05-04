@@ -40,6 +40,29 @@ expressions
 			  + 50.1678
         #};
     }
+    Tl
+    {
+        field       T.liquid;
+        dimensions  [0 0 0 1 0 0 0];
+
+        constants
+        {
+	    // Initial liquid filling
+            interface_height (0.05 0 0.2274);
+        }
+
+        condition
+        #{
+	      (pos().z() > $[(vector).constants.interface_height].z())
+        #};
+
+        expression
+        #{
+			  6.6396 * sqr(pos().z())
+			  + 128.92 * (pos().z()) 
+			  + 50.1678
+        #};
+    }
 );
 
 

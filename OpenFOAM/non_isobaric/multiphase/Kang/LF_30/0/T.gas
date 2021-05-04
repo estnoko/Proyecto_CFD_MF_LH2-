@@ -56994,7 +56994,81 @@ boundaryField
     }
     bottom
     {
-        type            zeroGradient;
+        type            codedFixedValue;
+        value           uniform 77.622;
+        name            vapourMultiphaseConvectionConduction;
+        codeInclude     #{
+            #include "fvCFD.H"
+            #include "fvPatchFieldMapper.H"
+            #include "addToRunTimeSelectionTable.H"
+            #include "phaseSystem.H"
+            #include "compressibleTurbulenceModel.H"
+            #include "ThermalDiffusivity.H"
+            #include "PhaseCompressibleTurbulenceModel.H"
+        #};
+        code            #{
+            // Read thermophysical properties
+            // Tank properties are stored in liquid thermophysical properties
+            const auto thermoPhys = this->db().objectRegistry::lookupObject<IOdictionary>("thermophysicalProperties.liquid");
+            // Input output
+            // const auto thermoPhys = this->db().objectRegistry::lookupObject<IOdictionary>("thermophysicalProperties");
+            const scalar U = readScalar(thermoPhys.subDict("tank").lookup("U_V"));
+            const scalar T_air = readScalar(thermoPhys.subDict("tank").lookup("T_air"));
+           // Turn this on to look the debug flags
+           
+            const phaseSystem& fluid = this->db().objectRegistry::lookupObject<phaseSystem>("phaseProperties");
+            
+            const phaseModel& phase = fluid.phases()[0]; // 0 gas 1 liquid
+            const phaseModel& liquid = fluid.phases()[1];
+                const fluidThermo& thermo = phase.thermo();
+
+            const fluidThermo& thermo_liquid = liquid.thermo(); 
+
+                const fvPatchScalarField& T = 
+                    thermo.T().boundaryField()[patch().index()];
+            
+            fvPatchScalarField T_wall (T);
+    
+            const fvPatchScalarField& T_liquid =
+            thermo_liquid.T().boundaryField()[patch().index()];
+
+            const scalarField kappaEff (phase.kappaEff(patch().index()));
+
+            // Overall heat transfer calculation
+
+            // Define vapour properties
+            const volScalarField& alpha_gas = this->db().objectRegistry::lookupObject<volScalarField>("alpha.gas");
+
+            const dimensionedScalar U_corr = U; // U based on the internal radius
+		
+	    // Use convection conduction boundary condition in the whole boundary
+
+	    T_wall =  (U_corr.value()*T_air + T.patchInternalField()*kappaEff*patch().deltaCoeffs())/(U_corr.value() + kappaEff*patch().deltaCoeffs());
+	
+	    // Correct wall temperature in the cells where wall boiling is happening,
+	    // to make it equal to T.liquid.
+	    forAll(T_wall, i)
+		{
+		    if (alpha_gas[i] < 0.5){T_wall[i] = T_liquid[i];}
+		} 	    
+	   // Update BC
+	operator==(T_wall);
+	  #};
+        codeOptions     #{
+            -I$(LIB_SRC)/meshTools/lnInclude \
+            -I$(LIB_SRC)/finiteVolume/lnInclude \
+            -I$(LIB_SRC)/sampling/lnInclude \
+            -I$(LIB_SRC)/phaseSystemModels/reactingEulerFoam/reactingTwoPhaseEulerFoam/twoPhaseSystem/lnInclude \
+            -I$(LIB_SRC)/phaseSystemModels/reactingEulerFoam/interfacialCompositionModels/lnInclude \
+            -I$(LIB_SRC)/phaseSystemModels/reactingEulerFoam/phaseSystems/lnInclude \
+            -I$(LIB_SRC)/phaseSystemModels/reactingEulerFoam/interfacialModels/lnInclude \
+            -I$(LIB_SRC)/phaseSystemModels/reactingEulerFoam/reactingTwoPhaseEulerFoam/twoPhaseCompressibleTurbulenceModels/lnInclude \
+            -I$(LIB_SRC)/thermophysicalModels/basic/lnInclude \
+            -I$(LIB_SRC)/transportModels/compressible/lnInclude \
+            -I$(LIB_SRC)/TurbulenceModels/turbulenceModels/lnInclude \
+            -I$(LIB_SRC)/TurbulenceModels/compressible/lnInclude \
+            -I$(LIB_SRC)/TurbulenceModels/phaseCompressible/lnInclude
+        #};
     }
     top
     {
@@ -57018,24 +57092,24 @@ boundaryField
             // const auto thermoPhys = this->db().objectRegistry::lookupObject<IOdictionary>("thermophysicalProperties");
             const scalar U = readScalar(thermoPhys.subDict("tank").lookup("U_roof"));
             const scalar T_air = readScalar(thermoPhys.subDict("tank").lookup("T_air"));
-           // Turn this on to look the debug flags
-           
-           const phaseSystem& fluid = this->db().objectRegistry::lookupObject<phaseSystem>("phaseProperties");
+            // Turn this on to look the debug flags
+            
+            const phaseSystem& fluid = this->db().objectRegistry::lookupObject<phaseSystem>("phaseProperties");
             const phaseModel& phase = fluid.phases()[0]; // 0 gas 1 liquid
-	    const fluidThermo& thermo = phase.thermo();
+            const fluidThermo& thermo = phase.thermo();
 
-	    const fvPatchScalarField& T = 
-		thermo.T().boundaryField()[patch().index()];
-	    
-	    const scalarField kappaEff (phase.kappaEff(patch().index()));
+            const fvPatchScalarField& T = 
+            thermo.T().boundaryField()[patch().index()];
+            
+            const scalarField kappaEff (phase.kappaEff(patch().index()));
 
-	    // Define vapour properties
-	    const volScalarField& alpha_gas = this->db().objectRegistry::lookupObject<volScalarField>("alpha.gas");
+            // Define vapour properties
+            const volScalarField& alpha_gas = this->db().objectRegistry::lookupObject<volScalarField>("alpha.gas");
 
-	    const dimensionedScalar U_corr = U; // U based on the internal radius
+            const dimensionedScalar U_corr = U; // U based on the internal radius
 
-	   operator==( (U_corr.value()*T_air + T.patchInternalField()*kappaEff*patch().deltaCoeffs())/(U_corr.value() + kappaEff*patch().deltaCoeffs()));
-        #};
+        operator==( (U_corr.value()*T_air + T.patchInternalField()*kappaEff*patch().deltaCoeffs())/(U_corr.value() + kappaEff*patch().deltaCoeffs()));
+            #};
         codeOptions     #{
             -I$(LIB_SRC)/meshTools/lnInclude \
             -I$(LIB_SRC)/finiteVolume/lnInclude \
