@@ -33,9 +33,10 @@ divSchemes
     div(phi,T)      Gauss upwind;
     div(phi,k)      Gauss upwind;
     div(phi,epsilon) Gauss upwind;
+    div(phi,epsilon) Gauss omega;
     div(phi,R)      Gauss upwind;
     div(R)          Gauss linear;
-    //div(R)          Gauss upwind;
+    div(phi,omega)  Gauss LUST grad(omega);
     div((nuEff*dev2(T(grad(U))))) Gauss linear;
     //div((nuEff*dev2(T(grad(U))))) Gauss upwind;
 }
@@ -53,6 +54,11 @@ interpolationSchemes
 snGradSchemes
 {
     default         uncorrected;
+}
+
+wallDist
+{
+    method meshWave;
 }
 
 
