@@ -1,6 +1,6 @@
 // Wall evaporation
 scalar nvap_wall = 0;
-double relax = 0.1;
+double relax = 1;
 forAll(mesh.C(),i)
 {
    if(T[i] > T_sat.value())

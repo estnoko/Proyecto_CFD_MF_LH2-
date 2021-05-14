@@ -17,26 +17,26 @@ FoamFile
 
 dimensions      [0 2 -2 0 0 0 0];
 
-internalField   uniform 0.1;
+internalField   uniform 0;
 
 boundaryField
 {
     bottom
     {
         type            kqRWallFunction;
-        value           uniform 0.1;
+        value           uniform 0;
     }
 
     interphase
     {
         type            kqRWallFunction;
-        value           uniform 0.1;
+        value           uniform 0;
     }
 
     tank_wall
     {
         type            kqRWallFunction;
-        value           uniform 0.1;
+        value           uniform 0;
     }
 
     wedge0

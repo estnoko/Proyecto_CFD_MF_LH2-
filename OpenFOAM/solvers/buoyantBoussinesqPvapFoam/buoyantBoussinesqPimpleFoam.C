@@ -361,7 +361,7 @@ int main(int argc, char *argv[])
         Q_VL = - qL_int_flux;
         // Calculate wall boiling. Update U_L to reflect the change in vapour volume
         Q_L_wb = eta_evap * U_L.value() * 
-        (V_tank - V_vap)/(V_tank*(LF))
+        (V_tank - V_vap)/(V_tank*(LF)) 
         * A_wet.value() * (T_air.value() - T_sat.value());
         Info << "Q_L_wb = " << Q_L_wb.value() << endl;
 
