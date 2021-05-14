@@ -51,11 +51,11 @@ rho_L 		804.906;
 k_L		0.145; 
 
 // Overall heat transfer coefficient for the vapour phase
-U_dry 		0.005;
+U_dry 		0.00718;
 
 // Overall heat transfer coefficient for the liquid phase
-U_L         0.40011;
-U_bot	    2.74996;
+U_L         0.3841;
+U_bot	    2.75;
 // Storage tank properties
 d_i		    0.1296;
 d_o 		0.13;
@@ -68,13 +68,13 @@ T_air  298.15; // K
 // 1: equilibrium, 2: fixed r_q, 3: convection coefficient, 4: analytical solutions
 vapourHeatTransferModel		4;
 h_VL		0.1;
-r_q		0.99; // Equilibrium model
-eta_evap	0.5; // Heat partitioning considering bottom boiling 	
+r_q		0.99; 
+eta_evap	0.6; // Side wall heat flux partitioning 	
 
 // Analytical solutions parameters
 k_V 	 0.00717; // Wm^-2 K^-1
 k_V_roof 	 0.00717;
-U_roof 	 0.005;
+U_roof 	 0.00718;
 gradT_roof 	0;
 
 // Liquid density coefficients
