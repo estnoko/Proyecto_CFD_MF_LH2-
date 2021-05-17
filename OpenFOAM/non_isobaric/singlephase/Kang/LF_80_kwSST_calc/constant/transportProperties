@@ -59,7 +59,7 @@ U_bot	    3.11776;
 // Storage tank properties
 d_i		    0.1296;
 d_o 		0.13;
-tank_height	0.758;
+tank_height	0.75805;
 // Initial liquid filling
 LF		0.8; 
 T_air  298.15; // K
