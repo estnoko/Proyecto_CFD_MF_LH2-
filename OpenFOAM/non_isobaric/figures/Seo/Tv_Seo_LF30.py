@@ -113,20 +113,51 @@ for i in range(len(Tlz_arr)):
     )
 
 # Plot single phase results
-# To plot the single phase results, a tank object must be created
-# And the appropriate parameters must be given to recreate the
-# temperature profiles
-# for i in range(len(Tlz_arr)):
-#    plt.plot(
-#        Tlz_arr[i],
-#        z_arr[i],
-#        color=colors[i],
-#        ls="--",
-#        label="SP",
-#        marker="v",
-#        markevery=8,
-#        fillstyle="none",
-#    )
+
+from analytical_Tvz_OF import analytical_Tvz  # ,  dataprep_Tvz
+from analytical_solutions import Tank, cryogens_init, Q_VL, Tv_avg, Tv_plot
+
+Tvz_fname = results_path + fnames_mod[0] + "/postProcessing/analytical_base.csv"
+# dataprep_Tvz(Tvz_fname)
+df_an = pd.read_csv(results_path + fnames_mod[0] + "/postProcessing/analytical_Tvz.csv")
+# Define LF = 0.30 storage tank
+d_i = 0.201  # [m]
+d_o = 0.203  # [m]
+V_tank = 6.75e-3  # [m^3]
+tank = Tank(d_i, d_o, V_tank)
+# Set initial liquid filling from experimental data
+tank.LF = 0.278
+T_air = 298.15  # [K]
+# Use heat transfer coefficients from MATLAB fitting
+U_V = 0.0012
+# No bottom heat ingress
+U_L = 0  # 0.1165
+# Initialize heat transfer properties
+tank.set_HeatTransProps(U_L, U_V, T_air)
+# Set Robin Boundary conditions
+tank.roof_BC = "Robin"
+tank.U_roof = 0.0012
+# Initialize nitrogen and modify T_sat to be consistent with Antoine Eqn.
+nitrogen = cryogens_init.nitrogen_init()
+nitrogen.T_sat = 77.622
+# Set the cryogenic liquid into the storage tank
+tank.cryogen = nitrogen
+tank.k_V_roof = tank.cryogen.k_V
+z_an_arr, tempv_an_arr = analytical_Tvz(df_an, tank)
+
+# Plot single phase results
+# Excluding the results at t=0 at the moment
+for i in range(1, len(tempv_an_arr)):
+    plt.plot(
+        tempv_an_arr[i],
+        z_an_arr[i],
+        color=colors[i - 1],
+        ls="--",
+        label="SP",
+        marker="v",
+        markevery=8,
+        fillstyle="none",
+    )
 
 
 for i in range(len(T_arr_1D)):

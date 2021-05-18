@@ -1,6 +1,7 @@
 """ T_Seo
 Compare temperature profiles between 1D and CFD model
-against Seo et al (2010) experimental results. 
+against Kang et al (2018) experimental results. 
+
 
 Felipe Huerta and Velisa Vesovic - May 2021 
 """
@@ -61,8 +62,8 @@ df = pd.read_csv(exp_path + "LF_30_Tvz.csv")
 # Include phase column to facilitate plotting
 height = 0.758054
 LF = 0.3
-df["phase"] = 'liquid'
-df["phase"][df.loc[:, 'z']/height > LF] = 'vapour'
+df["phase"] = "liquid"
+df["phase"][df.loc[:, "z"] / height > LF] = "vapour"
 
 
 z_exp = df.loc[df["phase"] == "liquid"].iloc[:, 1].values
@@ -82,7 +83,9 @@ TL_arr_1D = []
 
 # Source MATLAB 1D/1D results
 # Correct with eta = 0.55
-temp_1d = pd.read_csv(results_path + "non_equilibrium_1D/Kang/LF_30/results_eta_065.csv")
+temp_1d = pd.read_csv(
+    results_path + "non_equilibrium_1D/Kang/LF_30/results_eta_065.csv"
+)
 
 for time in temp_times:
     df = temp_1d[temp_1d["Time"] == time]
@@ -105,8 +108,7 @@ for time in temp_times:
 # Plotting
 plt.figure(figsize=[6, 6])
 
-height_labels = ["t = 20 min", "t = 40 min",
- "t = 60 min", "t = 80 min", "t = 87 min"]
+height_labels = ["t = 20 min", "t = 40 min", "t = 60 min", "t = 80 min", "t = 87 min"]
 
 # Plot experimental data
 for i in range(len(Tlz_arr)):
@@ -136,8 +138,8 @@ for i in range(len(Tlz_arr)):
 for i in range(len(TL_arr_1D)):
     plt.plot(TL_arr_1D[i], z_arr_1D[i] * z_arr[0][-1], color=colors[i], label="1-D")
 
-#plt.xlim([78, 95])
-#plt.ylim([0, height*LF*1.02])
+# plt.xlim([78, 95])
+# plt.ylim([0, height*LF*1.02])
 plt.ylabel("Liquid height / m", size=13)
 plt.xlabel("Temperature / K", size=13)
 plt.tick_params(labelsize=12)
