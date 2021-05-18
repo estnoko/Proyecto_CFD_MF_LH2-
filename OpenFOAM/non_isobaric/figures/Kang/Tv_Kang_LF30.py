@@ -1,6 +1,12 @@
-""" T_Seo
+""" Tv_Kang_LF30
 Compare vapour temperature profiles between 1D and CFD model
-against Seo et al (2010) experimental results. 
+against Kang et al (2018) experimental results for 30% initial
+liquid filling.
+
+The temperature profile corresponding to the single-phase 
+CFD simulation corresponds to the analytical solutions of
+Huerta and Vesovic (2019) setting the advective term
+to zero, v_z = 0.
 
 Felipe Huerta and Velisa Vesovic - May 2021 
 """
@@ -133,7 +139,7 @@ d_o = 0.1306  # [m]
 V_tank = 1e-2  # [m^3]
 tank = Tank(d_i, d_o, V_tank)
 # Set initial liquid filling from experimental data
-tank.LF = 0.8
+tank.LF = 0.30
 T_air = 298.15  # [K]
 # Use heat transfer coefficients from MATLAB fitting
 U_V = 0.00718
@@ -174,6 +180,7 @@ for i in range(len(T_arr_1D)):
     )
 
 # plt.ylim([-0.02, 0.06])
+plt.xlim([75, 170])
 plt.ylabel("Vapour height / m", size=13)
 plt.xlabel("Temperature / K", size=13)
 plt.tick_params(labelsize=12)

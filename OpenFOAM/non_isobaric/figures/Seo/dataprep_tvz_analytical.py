@@ -34,3 +34,12 @@ dataprep_Tvz(
     results_path + "singlephase/Kang/LF_30_kwSST_fit/postProcessing/" + filename
 )
 
+# LF = 0.50
+dataprep_Tvz(
+    results_path + "singlephase/Kang/LF_50_kwSST_fit/postProcessing/" + filename
+)
+
+# LF = 0.80
+dataprep_Tvz(
+    results_path + "singlephase/Kang/LF_80_kwSST_fit/postProcessing/" + filename
+)
