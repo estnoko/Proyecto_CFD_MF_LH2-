@@ -69,7 +69,7 @@ T_air  298.15; // K
 vapourHeatTransferModel		4;
 h_VL		0.1;
 r_q		0.99; // Equilibrium model
-eta_evap	0.1825; // Heat partitioning calculation 	
+eta_evap	0.20; // Heat partitioning calculation 	
 
 // Analytical solutions parameters
 k_V 	 0.00717; // Wm^-2 K^-1
