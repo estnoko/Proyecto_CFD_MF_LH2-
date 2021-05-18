@@ -17,7 +17,7 @@ FoamFile
 dimensions      [0 0 0 0 1 0 0];
 
 // The initial condition of the vapour pressure is the atmospheric pressure
-internalField   uniform 0.7550446;
+internalField   uniform 0.71976514;
 
 boundaryField
 {
