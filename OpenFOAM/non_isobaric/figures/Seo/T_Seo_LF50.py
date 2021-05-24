@@ -127,4 +127,10 @@ plt.xlabel("Temperature / K", size=13)
 plt.tick_params(labelsize=12)
 plt.legend(ncol=3, loc="lower right", fontsize=11, bbox_to_anchor=(0.9, -0.32))
 
+fig_path = results_path + "figures/Seo/"
+plt.savefig(fname=fig_path + "TL_LF50_1.2W_Seo.svg", bbox_inches="tight")
+plt.savefig(fname=fig_path + "TL_LF50_1.2W_Seo.pdf", bbox_inches="tight")
+plt.savefig(fname=fig_path + "TL_LF50_1.2W_Seo.png", bbox_inches="tight", dpi=550)
+
+
 plt.show()
