@@ -47,7 +47,7 @@ runTimeModifiable yes;
 
 adjustTimeStep  yes;
 
-maxCo           0.5;
+maxCo           0.25;
 
 maxDeltaT       5e-3;
 
@@ -84,7 +84,7 @@ functions
 	executeControl	timeStep;
 	executeInterval 1;
         writeControl    adjustableRunTime;
-	writeInterval	0.1;
+	writeInterval	1;
         writeFields     false;
 	regionType      all;
         operation       volAverage;
@@ -105,7 +105,7 @@ functions
         executeControl  timeStep;
         executeInterval 1;
         writeControl    adjustableRunTime;
-        writeInterval   0.1;
+        writeInterval   1;
         writeFields     false;
 
         // regionType      all;
@@ -127,7 +127,7 @@ functions
         executeControl  timeStep;
         executeInterval 1;
         writeControl    adjustableRunTime;
-        writeInterval   0.1;
+        writeInterval   1;
         writeFields     false;
 
         // regionType      all;
@@ -147,7 +147,7 @@ functions
 
         log             true;
         writeControl    adjustableRunTime;
-	writeInterval	0.1;
+	writeInterval	1;
 	writeFields	false;
         regionType      all;
         operation       volAverage;
@@ -167,7 +167,7 @@ functions
         libs            ("libfieldFunctionObjects.so");
         log             true;
         writeControl    adjustableRunTime;
-	writeInterval	0.1;
+	writeInterval	1;
 	writeFields	false;
         regionType      all;
         operation       weightedVolIntegrate;
@@ -186,7 +186,7 @@ functions
         libs            ("libfieldFunctionObjects.so");
         log             true;
         writeControl    adjustableRunTime;
-        writeInterval	0.1;
+        writeInterval	1;
         writeFields	false;
         regionType      all;
         operation       weightedVolIntegrate;
@@ -206,7 +206,7 @@ functions
         libs            ("libfieldFunctionObjects.so");
         log             true;
         writeControl    adjustableRunTime;
-        writeInterval	0.1;
+        writeInterval	1;
         writeFields	false;
         regionType      all;
         operation       weightedVolAverage;
@@ -236,7 +236,7 @@ functions
     enabled         true;
     log             true;
     writeControl    adjustableRunTime;
-    writeInterval	0.1;
+    writeInterval	1;
  
    }
 
@@ -252,7 +252,7 @@ functions
 
         // Write at same frequency as fields
         writeControl    adjustableRunTime;
-        writeInterval   0.1;
+        writeInterval   1;
 
         // Fields to be probed
         fields          (p T.gas);
