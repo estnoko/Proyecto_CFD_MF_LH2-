@@ -51,10 +51,10 @@ rho_L 		804.906;
 k_L		0.145; 
 
 // Overall heat transfer coefficient for the vapour phase
-U_dry 		0.0018;
+U_dry 		0.0012;
 
 // Overall heat transfer coefficient for the liquid phase
-U_L         0.120182;
+U_L         0.1165;
 
 // Storage tank properties
 d_i		    0.201;
@@ -74,7 +74,7 @@ eta_evap	0.36; // Heat partitioning calculation
 // Analytical solutions parameters
 k_V 	 0.00717; // Wm^-2 K^-1
 k_V_roof 	 0.00717;
-U_roof 	 0.0031;
+U_roof 	 0.0012;
 gradT_roof 	0;
 
 // Liquid density coefficients
