@@ -29,6 +29,7 @@ dataprep_Tvz(results_path + "singlephase/Seo/LF_50_neq_fit/postProcessing/" + fi
 dataprep_Tvz(results_path + "singlephase/Seo/LF_70_neq_fit/postProcessing/" + filename)
 
 ## Kang et al. tanks
+
 # LF = 0.30
 dataprep_Tvz(
     results_path + "singlephase/Kang/LF_30_kwSST_fit/postProcessing/" + filename
@@ -42,4 +43,16 @@ dataprep_Tvz(
 # LF = 0.80
 dataprep_Tvz(
     results_path + "singlephase/Kang/LF_80_kwSST_fit/postProcessing/" + filename
+)
+
+# Small tank, LF = 0.97
+
+LF = 0.30
+dataprep_Tvz(
+    results_path + "singlephase/small/LF_30/postProcessing/" + filename
+)
+
+# LF = 0.97
+dataprep_Tvz(
+    results_path + "singlephase/small/LF_97/postProcessing/" + filename
 )
