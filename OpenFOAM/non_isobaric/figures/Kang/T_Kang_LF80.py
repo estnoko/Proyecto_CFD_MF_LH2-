@@ -61,8 +61,8 @@ df = pd.read_csv(exp_path + "LF_80_Tvz.csv")
 # Include phase column to facilitate plotting
 height = 0.758054
 LF = 0.8
-df["phase"] = 'liquid'
-df["phase"][df.loc[:, 'z']/height > LF] = 'vapour'
+df["phase"] = "liquid"
+df["phase"][df.loc[:, "z"] / height > LF] = "vapour"
 
 
 z_exp = df.loc[df["phase"] == "liquid"].iloc[:, 1].values
@@ -81,7 +81,9 @@ z_arr_1D = []
 TL_arr_1D = []
 
 # Source MATLAB 1D/1D results
-temp_1d = pd.read_csv(results_path + "non_equilibrium_1D/Kang/LF_80/results_eta_020.csv")
+temp_1d = pd.read_csv(
+    results_path + "non_equilibrium_1D/Kang/LF_80/results_eta_020.csv"
+)
 
 for time in temp_times:
     df = temp_1d[temp_1d["Time"] == time]
@@ -104,8 +106,7 @@ for time in temp_times:
 # Plotting
 plt.figure(figsize=[6, 6])
 
-height_labels = ["t = 20 min", "t = 40 min",
- "t = 60 min", "t = 80 min", "t = 87 min"]
+height_labels = ["t = 20 min", "t = 40 min", "t = 60 min", "t = 80 min", "t = 87 min"]
 
 # Plot experimental data
 for i in range(len(Tlz_arr)):
@@ -136,10 +137,17 @@ for i in range(len(TL_arr_1D)):
     plt.plot(TL_arr_1D[i], z_arr_1D[i] * z_arr[0][-1], color=colors[i], label="1-D")
 
 plt.xlim([78, 95])
-plt.ylim([0, height*LF*1.02])
+plt.ylim([0, height * LF * 1.02])
 plt.ylabel("Liquid height / m", size=13)
 plt.xlabel("Temperature / K", size=13)
 plt.tick_params(labelsize=12)
 plt.legend(ncol=3, loc="lower right", fontsize=11, bbox_to_anchor=(0.9, -0.4))
 
+# Save figure
+fig_path = results_path + "figures/Kang/"
+fname_out = "TL_LF80_Kang"
+
+plt.savefig(fname=fig_path + fname_out + ".svg", bbox_inches="tight")
+plt.savefig(fname=fig_path + fname_out + ".pdf", bbox_inches="tight")
+plt.savefig(fname=fig_path + fname_out + ".png", bbox_inches="tight", dpi=550)
 plt.show()

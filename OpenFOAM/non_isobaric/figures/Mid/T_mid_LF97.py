@@ -37,7 +37,7 @@ if not os.path.exists(results_path):
     results_path = "/mnt/d/Dropbox/weathering/results/non_isobaric/"
 
 
-# Load vertical liquid temperature profile at 
+# Load vertical liquid temperature profile at
 # r = R_T / 2
 
 
@@ -64,6 +64,53 @@ for name in temp_names:
     z_arr.append(Tlz_half.iloc[:, 0].values)
     Tlz_arr.append(Tlz_half.iloc[:, 1].values)
 
+# Source multiphase data
+# Define sourcing function
+def source_temp_mp(postproc_path, times, height=3.95919, LF=0.97):
+    z_int = height * LF
+
+    # Initialize vapour and liquid location arrays
+    zv_arr = []
+    zl_arr = []
+    # Initialize vapour and liquid temperature arrays
+    Tv_arr = []
+    Tl_arr = []
+    # Source vapour and liquid temperature profiles
+    for time in times:
+        df_v = pd.read_csv(
+            postproc_path + "postProcessing/singleGraph/" + time + "/line_T.gas.xy",
+            sep="\t",
+            header=None,
+        )
+        df_l = pd.read_csv(
+            postproc_path + "postProcessing/singleGraph/" + time + "/line_T.liquid.xy",
+            sep="\t",
+            header=None,
+        )
+        # Vapour subsetting
+        zv = df_v.iloc[:, 0]
+        Tv = df_v.iloc[:, 1]
+        # Threshold, confirm interface location with 1-D results
+        vap_idx = zv > z_int
+        zv = zv[vap_idx]
+        Tv = Tv[vap_idx]
+        zv_arr.append(zv)
+        Tv_arr.append(Tv)
+        # Liquid subsetting
+        zl = df_l.iloc[:, 0]
+        Tl = df_l.iloc[:, 1]
+        liq_idx = zl < 1.1 * z_int
+        zl = zl[liq_idx]
+        Tl = Tl[liq_idx]
+        zl_arr.append(zl)
+        Tl_arr.append(Tl)
+    return zv_arr, zl_arr, Tv_arr, Tl_arr
+
+
+postproc_path = results_path + "multiphase/Mid/LF_97/"
+# List of times where singleGraph was executed
+times = ["1200", "2400", "3600", "4800", "6000", "7200"]
+zv_MP, zl_MP, Tv_MP, Tl_MP = source_temp_mp(postproc_path, times, height, LF)
 
 # Load MATLAB results
 # Build z,T_L MATLAB arrays for plotting
@@ -93,14 +140,72 @@ for time in temp_times:
 ## Temperature profiles plot
 
 # Plotting
-plt.figure(figsize=[6, 6])
+fig, ax = plt.subplots(2, 1, figsize=[6, 9], gridspec_kw={"height_ratios": [3, 1.5]})
 
-height_labels = ["t = 20 min", "t = 40 min",
- "t = 60 min", "t = 80 min", "t = 100 min", "t = 120 min"]
+# plt.figure(figsize=[6, 6])
+
+height_labels = [
+    "t = 20 min",
+    "t = 40 min",
+    "t = 60 min",
+    "t = 80 min",
+    "t = 100 min",
+    "t = 120 min",
+]
+
+# Plot multiphase results
+for i in [1, 3, 5]:  # range(0, len(Tl_MP), 2):
+    ax[0].plot(
+        Tl_MP[i],
+        zl_MP[i],
+        color=colors[i],
+        ls="-.",
+        label=height_labels[i] + ", MP",
+        marker="o",
+        markevery=8,
+    )
 
 # Plot single phase results
-for i in range(len(Tlz_arr)):
-    plt.plot(
+for i in [1, 3, 5]:
+    ax[0].plot(
+        Tlz_arr[i],
+        z_arr[i],
+        color=colors[i],
+        ls="--",
+        label="SP",
+        marker="v",
+        markevery=8,
+        fillstyle="none",
+    )
+
+# Plot 1-D results
+
+for i in [1, 3, 5]:
+    ax[0].plot(TL_arr_1D[i], z_arr_1D[i] * z_arr[0][-1], color=colors[i], label="1-D")
+
+ax[0].set_xlim([77.62, 77.76])
+ax[0].set_ylim([0, height * LF * 0.99])
+ax[0].set_ylabel("Liquid height / m", size=13)
+ax[0].set_xlabel("Temperature / K", size=13)
+ax[0].tick_params(labelsize=12)
+ax[0].legend(ncol=3, loc="lower right", fontsize=11, bbox_to_anchor=(0.9, -0.4))
+
+# Thermaly stratified layer plot
+
+for i in [1, 3, 5]:  # range(0, len(Tl_MP), 2):
+    ax[1].plot(
+        Tl_MP[i],
+        zl_MP[i],
+        color=colors[i],
+        ls="-.",
+        label=height_labels[i] + ", MP",
+        marker="o",
+        markevery=8,
+    )
+
+# Plot single phase results
+for i in [1, 3, 5]:
+    ax[1].plot(
         Tlz_arr[i],
         z_arr[i],
         color=colors[i],
@@ -112,44 +217,23 @@ for i in range(len(Tlz_arr)):
     )
 # Plot 1-D results
 
-for i in range(len(TL_arr_1D)):
-    plt.plot(TL_arr_1D[i], z_arr_1D[i] * z_arr[0][-1], color=colors[i], label="1-D")
+for i in [1, 3, 5]:
+    ax[1].plot(TL_arr_1D[i], z_arr_1D[i] * z_arr[0][-1], color=colors[i], label="1-D")
 
-plt.xlim([77.62,77.74])
-plt.ylim([0, height*LF*1.02])
-plt.ylabel("Liquid height / m", size=13)
-plt.xlabel("Temperature / K", size=13)
-plt.tick_params(labelsize=12)
-plt.legend(ncol=3, loc="lower right", fontsize=11, bbox_to_anchor=(0.9, -0.4))
+ax[1].set_xlim([77.62, max(TL_arr_1D[-1])])
+ax[1].set_ylim([3, 1.001 * max(z_arr[-1])])
+ax[1].set_ylabel("Liquid height / m", size=13)
+ax[1].set_xlabel("Temperature / K", size=13)
+ax[1].tick_params(labelsize=12)
+ax[1].legend(ncol=3, loc="lower right", fontsize=11, bbox_to_anchor=(0.9, -0.7))
 
-plt.show()
 
-# Boundary layer plot
-plt.figure(figsize=[6, 3])
-# Plot single phase results
-for i in range(len(Tlz_arr)):
-    plt.plot(
-        Tlz_arr[i],
-        z_arr[i],
-        color=colors[i],
-        ls="--",
-        label="SP",
-        marker="v",
-        markevery=8,
-        fillstyle="none",
-    )
-# Plot 1-D results
+# Save figure
+fig_path = results_path + "figures/Mid/"
+fname_out = "Tl_LF97_Mid"
 
-for i in range(len(TL_arr_1D)):
-    plt.plot(TL_arr_1D[i], z_arr_1D[i] * z_arr[0][-1], color=colors[i], label="1-D")
-
-# plt.xlim([77.62,77.74])
-
-plt.ylim([height*LF*0.95, height*LF * 1.001])
-plt.ylabel("Liquid height / m", size=13)
-plt.xlabel("Temperature / K", size=13)
-plt.tick_params(labelsize=12)
-plt.legend(ncol=3, loc="lower right", fontsize=11, bbox_to_anchor=(0.9, -0.4))
-
+plt.savefig(fname=fig_path + fname_out + ".svg", bbox_inches="tight")
+plt.savefig(fname=fig_path + fname_out + ".pdf", bbox_inches="tight")
+plt.savefig(fname=fig_path + fname_out + ".png", bbox_inches="tight", dpi=550)
 plt.show()
 

@@ -83,7 +83,7 @@ p_1d_nowb = pd.read_csv(
 )
 p_0d = pd.read_csv(results_path + "equilibrium_0D/Kang/LF_80/results.csv")
 
-fig_path = results_path + "figures/Kang"
+fig_path = results_path + "figures/Kang/"
 suffix = "postProcessing/p_average/0/volFieldValue_0.dat"
 # Singlephase pressure profile with calculated evaporative fraction
 p_sp_eta_calc = concat_of_fobjs(
@@ -101,15 +101,15 @@ plt.figure(figsize=[6, 6])
 # Plot experimental results
 plt.plot(t, p * p_scale, "o", label="Exp.", color=colors[0], markersize=8, zorder=10)
 # Plot single phase results, calc
-plt.plot(
-    p_sp_eta_calc["Time"].values,
-    p_sp_eta_calc["p_average"].values * p_scale,
-    ls="--",
-    label=r"CFD, SP, $\eta_{e,calc} = 0.16$",
-    color=colors[1],
-    marker="x",
-    markevery=200,
-)
+# plt.plot(
+#    p_sp_eta_calc["Time"].values,
+#    p_sp_eta_calc["p_average"].values * p_scale,
+#    ls="--",
+#    label=r"CFD, SP, $\eta_{e,calc} = 0.16$",
+#    color=colors[1],
+#    marker="x",
+#    markevery=200,
+# )
 # Plot single phase results, fit
 plt.plot(
     p_sp_eta_fit["Time"].values,
@@ -146,7 +146,7 @@ plt.ylabel("Pressure / kPa", size=13)
 plt.xlabel("Time / s", size=13)
 plt.legend()
 # Save figure
-# plt.savefig(fname=fig_path + fname_out + ".svg", bbox_inches="tight")
-# plt.savefig(fname=fig_path + fname_out + ".pdf", bbox_inches="tight")
-# plt.savefig(fname=fig_path + fname_out + ".png", bbox_inches="tight", dpi=550)
+plt.savefig(fname=fig_path + fname_out + ".svg", bbox_inches="tight")
+plt.savefig(fname=fig_path + fname_out + ".pdf", bbox_inches="tight")
+plt.savefig(fname=fig_path + fname_out + ".png", bbox_inches="tight", dpi=550)
 plt.show()

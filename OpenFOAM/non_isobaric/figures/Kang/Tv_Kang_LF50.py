@@ -173,10 +173,20 @@ for i in range(len(Tv_arr_1D)):
     )
 
 plt.xlim([84, 170])
-plt.ylim([-0.01, height*LF])
+plt.ylim([-0.01, height * LF])
 plt.ylabel("Vapour height / m", size=13)
 plt.xlabel("Temperature / K", size=13)
 plt.tick_params(labelsize=12)
 plt.legend(ncol=3, loc="lower right", fontsize=11, bbox_to_anchor=(0.9, -0.4))
+
+# Save figure
+fig_path = results_path + "figures/Kang/"
+fname_out = "Tv_LF50_Kang"
+
+plt.savefig(fname=fig_path + fname_out + ".svg", bbox_inches="tight")
+plt.savefig(fname=fig_path + fname_out + ".pdf", bbox_inches="tight")
+plt.savefig(fname=fig_path + fname_out + ".png", bbox_inches="tight", dpi=550)
+plt.show()
+
 
 plt.show()

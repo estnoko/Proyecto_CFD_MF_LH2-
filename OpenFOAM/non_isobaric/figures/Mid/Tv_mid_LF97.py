@@ -54,9 +54,7 @@ z_arr_1D = []
 Tv_arr_1D = []
 
 # Source MATLAB 1D/1D results
-temp_1d = pd.read_csv(
-    results_path + "non_equilibrium_1D/Mid/LF_97/results_eta_0.csv"
-)
+temp_1d = pd.read_csv(results_path + "non_equilibrium_1D/Mid/LF_97/results_eta_0.csv")
 
 for time in temp_times:
     df = temp_1d[temp_1d["Time"] == time]
@@ -74,13 +72,76 @@ for time in temp_times:
     Tv_arr_1D.append(T_V)
     z_arr_1D.append(z_V)
 
+
+def source_temp_mp(postproc_path, times, height=3.95919, LF=0.97):
+    z_int = height * LF
+
+    # Initialize vapour and liquid location arrays
+    zv_arr = []
+    zl_arr = []
+    # Initialize vapour and liquid temperature arrays
+    Tv_arr = []
+    Tl_arr = []
+    # Source vapour and liquid temperature profiles
+    for time in times:
+        df_v = pd.read_csv(
+            postproc_path + "postProcessing/singleGraph/" + time + "/line_T.gas.xy",
+            sep="\t",
+            header=None,
+        )
+        df_l = pd.read_csv(
+            postproc_path + "postProcessing/singleGraph/" + time + "/line_T.liquid.xy",
+            sep="\t",
+            header=None,
+        )
+        # Vapour subsetting
+        zv = df_v.iloc[:, 0].values
+        Tv = df_v.iloc[:, 1].values
+
+        # Interpolate interface temperature
+        T_plus = Tv[zv > z_int][0]
+        T_minus = Tv[zv < z_int][-1]
+        z_plus = zv[zv > z_int][0]
+        z_minus = zv[zv < z_int][-1]
+        T_int = T_minus + (T_plus - T_minus) / (z_plus - z_minus) * (z_int - z_minus)
+        # Threshold, confirm interface location with 1-D results
+        vap_idx = zv > z_int
+        # Add a dummy point following zero gradient at the tank roof
+        zv = zv[vap_idx]
+        Tv = Tv[vap_idx]
+        # Add the interface position and temperature
+        zv = np.append(z_int, zv)
+        Tv = np.append(T_int, Tv)
+
+        zv_arr.append(zv)
+        Tv_arr.append(Tv)
+        # Liquid subsetting
+        zl = df_l.iloc[:, 0]
+        Tl = df_l.iloc[:, 1]
+        liq_idx = zl < z_int
+        zl = zl[liq_idx]
+        Tl = Tl[liq_idx]
+        zl_arr.append(zl)
+        Tl_arr.append(Tl)
+    return zv_arr, zl_arr, Tv_arr, Tl_arr
+
+
+postproc_path = results_path + "multiphase/Mid/LF_97/"
+# List of times where singleGraph was executed
+times = ["1200", "2400", "3600", "4800", "6000", "7200"]
+zv_MP, zl_MP, Tv_MP, Tl_MP = source_temp_mp(postproc_path, times, height, LF)
+# Displace vapour liquid interface
 ## Temperature profiles plot
 
-# Plotting
-plt.figure(figsize=[6, 6])
 
-height_labels = ["t = 20 min", "t = 40 min", "t = 60 min", "t = 80 min", 
-"t = 100 min", "t = 120 min"]
+height_labels = [
+    "t = 20 min",
+    "t = 40 min",
+    "t = 60 min",
+    "t = 80 min",
+    "t = 100 min",
+    "t = 120 min",
+]
 
 # Plot single phase results
 
@@ -92,7 +153,7 @@ Tvz_fname = results_path + fnames_mod[1] + "/postProcessing/analytical_base.csv"
 df_an = pd.read_csv(results_path + fnames_mod[1] + "/postProcessing/analytical_Tvz.csv")
 # Define LF = 0.30 storage tank
 d_i = 0.802 * 2  # [m]
-d_o = 0.815 * 2 # [m]
+d_o = 0.815 * 2  # [m]
 V_tank = 8  # [m^3]
 tank = Tank(d_i, d_o, V_tank)
 # Set initial liquid filling from experimental data
@@ -115,13 +176,28 @@ tank.cryogen = nitrogen
 tank.k_V_roof = tank.cryogen.k_V
 z_an_arr, tempv_an_arr = analytical_Tvz(df_an, tank)
 
+# Plotting
+fig, ax = plt.subplots(2, 1, figsize=[6, 9], gridspec_kw={"height_ratios": [3, 1.5]})
+
+
+# Plot multiphase results
+for i in [1, 3, 5]:  # range(0, len(Tl_MP), 2):
+    ax[0].plot(
+        Tv_MP[i],
+        zv_MP[i] - height * (LF),  # Displace vapour liquid interface
+        color=colors[i],
+        ls="-.",
+        label=height_labels[i] + ", MP",
+        marker="o",
+        markevery=1,
+    )
 # Plot single phase results
 # Excluding the results at t=0 at the moment
-for i in range(1, len(tempv_an_arr)):
-    plt.plot(
+for i in [1, 3, 5]:
+    ax[0].plot(
         tempv_an_arr[i],
         z_an_arr[i],
-        color=colors[i - 1],
+        color=colors[i],
         ls="--",
         label="SP",
         marker="v",
@@ -130,16 +206,67 @@ for i in range(1, len(tempv_an_arr)):
     )
 
 
-for i in range(len(Tv_arr_1D)):
-    plt.plot(
+for i in [1, 3, 5]:
+    ax[0].plot(
         Tv_arr_1D[i], z_arr_1D[i] * (height * (1 - LF)), color=colors[i], label="1-D"
     )
 
-# plt.xlim([84, 152])
-plt.ylim([-0.001, height*(1-LF)])
-plt.ylabel("Vapour height / m", size=13)
-plt.xlabel("Temperature / K", size=13)
-plt.tick_params(labelsize=12)
-plt.legend(ncol=3, loc="lower right", fontsize=11, bbox_to_anchor=(0.9, -0.4))
+
+# ax[0].set_xlim([77.62, 100])
+ax[0].set_ylim([-0.001, height * (1 - LF)])
+ax[0].set_ylabel("Vapour height / m", size=13)
+ax[0].set_xlabel("Temperature / K", size=13)
+ax[0].tick_params(labelsize=12)
+
+# Boundary layer plot
+# Plot multiphase results
+for i in [1, 3, 5]:  # range(0, len(Tl_MP), 2):
+    ax[1].plot(
+        Tv_MP[i],
+        zv_MP[i] - zv_MP[i][0],  # Displace vapour liquid interface
+        color=colors[i],
+        ls="-.",
+        label=height_labels[i] + ", MP",
+        marker="o",
+        markevery=2,
+    )
+# Plot single phase results
+# Excluding the results at t=0 at the moment
+for i in [1, 3, 5]:
+    ax[1].plot(
+        tempv_an_arr[i],
+        z_an_arr[i],
+        color=colors[i],
+        ls="--",
+        label="SP",
+        marker="v",
+        markevery=2,
+        fillstyle="none",
+    )
+
+
+for i in [1, 3, 5]:
+    ax[1].plot(
+        Tv_arr_1D[i], z_arr_1D[i] * (height * (1 - LF)), color=colors[i], label="1-D"
+    )
+
+ax[1].set_xlim([77.62, 81])
+ax[1].set_ylim([-0.001, 0.025])
+ax[1].set_ylabel("Vapour height / m", size=13)
+ax[1].set_xlabel("Temperature / K", size=13)
+ax[1].tick_params(labelsize=12)
+ax[1].legend(ncol=3, loc="lower right", fontsize=11, bbox_to_anchor=(0.9, -0.7))
+
+
+# Save figure
+fig_path = results_path + "figures/Mid/"
+fname_out = "Tv_LF97_Mid"
+
+plt.savefig(fname=fig_path + fname_out + ".svg", bbox_inches="tight")
+plt.savefig(fname=fig_path + fname_out + ".pdf", bbox_inches="tight")
+plt.savefig(fname=fig_path + fname_out + ".png", bbox_inches="tight", dpi=550)
+plt.show()
+
 
 plt.show()
+
