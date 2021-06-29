@@ -33,7 +33,7 @@ edges
 
 blocks
 (
-     hex (0 4 1 0 3 5 2 3) (120 1 150) simpleGrading
+     hex (0 4 1 0 3 5 2 3) (120 1 324) simpleGrading
     (
 	// x-direction, local refinement close to the walls 
     (
