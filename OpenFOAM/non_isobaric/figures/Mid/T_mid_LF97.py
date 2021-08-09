@@ -162,7 +162,7 @@ for i in [1, 3, 5]:  # range(0, len(Tl_MP), 2):
         ls="-.",
         label=height_labels[i] + ", MP",
         marker="o",
-        markevery=8,
+        markevery=80,
     )
 
 # Plot single phase results
@@ -191,7 +191,7 @@ ax[0].tick_params(labelsize=12)
 ax[0].legend(ncol=3, loc="lower right", fontsize=11, bbox_to_anchor=(0.9, -0.4))
 
 # Thermaly stratified layer plot
-
+# Multiphase
 for i in [1, 3, 5]:  # range(0, len(Tl_MP), 2):
     ax[1].plot(
         Tl_MP[i],
@@ -200,7 +200,7 @@ for i in [1, 3, 5]:  # range(0, len(Tl_MP), 2):
         ls="-.",
         label=height_labels[i] + ", MP",
         marker="o",
-        markevery=8,
+        markevery=80,
     )
 
 # Plot single phase results

@@ -189,21 +189,21 @@ for i in [1, 3, 5]:  # range(0, len(Tl_MP), 2):
         ls="-.",
         label=height_labels[i] + ", MP",
         marker="o",
-        markevery=1,
+        markevery=2,
     )
 # Plot single phase results
 # Excluding the results at t=0 at the moment
-for i in [1, 3, 5]:
-    ax[0].plot(
-        tempv_an_arr[i],
-        z_an_arr[i],
-        color=colors[i],
-        ls="--",
-        label="SP",
-        marker="v",
-        markevery=8,
-        fillstyle="none",
-    )
+# for i in [1, 3, 5]:
+#    ax[0].plot(
+#        tempv_an_arr[i],
+#        z_an_arr[i],
+#        color=colors[i],
+#        ls="--",
+#        label="SP",
+#        marker="v",
+#        markevery=8,
+#        fillstyle="none",
+#    )
 
 
 for i in [1, 3, 5]:
@@ -232,17 +232,17 @@ for i in [1, 3, 5]:  # range(0, len(Tl_MP), 2):
     )
 # Plot single phase results
 # Excluding the results at t=0 at the moment
-for i in [1, 3, 5]:
-    ax[1].plot(
-        tempv_an_arr[i],
-        z_an_arr[i],
-        color=colors[i],
-        ls="--",
-        label="SP",
-        marker="v",
-        markevery=2,
-        fillstyle="none",
-    )
+# for i in [1, 3, 5]:
+#    ax[1].plot(
+#        tempv_an_arr[i],
+#        z_an_arr[i],
+#        color=colors[i],
+#        ls="--",
+#        label="SP",
+#        marker="v",
+#        markevery=2,
+#        fillstyle="none",
+#    )
 
 
 for i in [1, 3, 5]:
@@ -255,7 +255,7 @@ ax[1].set_ylim([-0.001, 0.025])
 ax[1].set_ylabel("Vapour height / m", size=13)
 ax[1].set_xlabel("Temperature / K", size=13)
 ax[1].tick_params(labelsize=12)
-ax[1].legend(ncol=3, loc="lower right", fontsize=11, bbox_to_anchor=(0.9, -0.7))
+ax[1].legend(ncol=2, loc="lower right", fontsize=11, bbox_to_anchor=(0.9, -0.7))
 
 
 # Save figure

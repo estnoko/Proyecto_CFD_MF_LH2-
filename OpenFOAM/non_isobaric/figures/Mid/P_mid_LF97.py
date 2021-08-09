@@ -42,15 +42,12 @@ if not os.path.exists(results_path):
 
 
 # Source MATLAB 1D/1D and equilibrium model results
-p_1d_nowb = pd.read_csv(
-    results_path + "non_equilibrium_1D/Mid/LF_97/results_eta_0.csv"
-)
+p_1d_nowb = pd.read_csv(results_path + "non_equilibrium_1D/Mid/LF_97/results_eta_0.csv")
 p_0d = pd.read_csv(results_path + "equilibrium_0D/Mid/LF_97/results.csv")
 # Source single phase pressure build-up
-p_sp = concat_of_fobjs(
-    results_path + "/singlephase/small/LF_97", fobj_name="p_average"
-)
+p_sp = concat_of_fobjs(results_path + "/singlephase/small/LF_97", fobj_name="p_average")
 # Source multiphase pressure build-up
+
 
 def source_probes(df):
     """
@@ -71,13 +68,15 @@ def source_probes(df):
         row_arr = row_str.split()
         time.append(float(row_arr[2]))
         p.append(float(row_arr[3]))
-    
+
     return np.array(time), np.array(p)
 
 
-MP_path = results_path + 'multiphase/Mid/LF_97'
-df_MP = pd.read_csv(MP_path+'/postProcessing/probes/0/p', sep='\n', skiprows = 3)
-t_MP, p_MP = source_probes(df_MP)
+MP_path = results_path + "multiphase/Mid/LF_97"
+df_MP = pd.read_csv(MP_path + "/postProcessing/p.csv")
+t_MP = df_MP["Time"].values
+p_MP = df_MP["Pressure"].values
+
 
 fig_path = results_path + "figures/Mid/"
 suffix = "postProcessing/p_average/0/volFieldValue_0.dat"
@@ -108,11 +107,7 @@ plt.plot(
 )
 # Plot multiphase results
 plt.plot(
-    t_MP,
-    p_MP * p_scale,
-    ls="-",
-    label=r"CFD, MP",
-    color=colors[2],
+    t_MP, p_MP * p_scale, ls="-", label=r"CFD, MP", color=colors[2],
 )
 
 # Plot equilibrium evaporation
