@@ -76,7 +76,7 @@ if not os.path.exists(results_path):
 
 # Source MATLAB 1D/1D and equilibrium model results
 p_1d_fit = pd.read_csv(
-    results_path + "non_equilibrium_1D/Kang/LF_30/results_eta_065.csv"
+    results_path + "non_equilibrium_1D/Kang/LF_30/results_eta_057.csv"
 )
 p_1d_nowb = pd.read_csv(
     results_path + "non_equilibrium_1D/Kang/LF_30/results_eta_0.csv"
@@ -126,7 +126,7 @@ plt.plot(
     p_1d_fit["Time"] * 60,
     p_1d_fit["P"] * p_scale,
     color=colors[3],
-    label="1D, $\eta_{e,fit} = 0.65$",
+    label="1D, $\eta_{e,fit} = 0.57$",
     ls="-",
     linewidth=2,
 )

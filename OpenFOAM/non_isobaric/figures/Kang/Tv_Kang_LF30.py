@@ -158,20 +158,23 @@ tank.cryogen = nitrogen
 tank.k_V_roof = tank.cryogen.k_V
 z_an_arr, tempv_an_arr = analytical_Tvz(df_an, tank)
 
+
+# Exclude CFD temperature profile for low LF as pseudo-steady state
+# is not a good approximation
 # Plot single phase results
 # Excluding the results at t=0 at the moment
-for i in range(1, len(tempv_an_arr)):
-    print(i)
-    plt.plot(
-        tempv_an_arr[i],
-        z_an_arr[i],
-        color=colors[i - 1],
-        ls="--",
-        label="SP",
-        marker="v",
-        markevery=8,
-        fillstyle="none",
-    )
+# for i in range(1, len(tempv_an_arr)):
+#    print(i)
+#    plt.plot(
+#        tempv_an_arr[i],
+#        z_an_arr[i],
+#        color=colors[i - 1],
+#        ls="--",
+#        label="SP",
+#        marker="v",
+#        markevery=8,
+#        fillstyle="none",
+#    )
 
 
 for i in range(len(T_arr_1D)):
@@ -184,7 +187,7 @@ plt.xlim([75, 170])
 plt.ylabel("Vapour height / m", size=13)
 plt.xlabel("Temperature / K", size=13)
 plt.tick_params(labelsize=12)
-plt.legend(ncol=3, loc="lower right", fontsize=11, bbox_to_anchor=(0.9, -0.4))
+plt.legend(ncol=2, loc="lower right", fontsize=11, bbox_to_anchor=(0.78, -0.4))
 
 # Save figure
 fig_path = results_path + "figures/Kang/"
