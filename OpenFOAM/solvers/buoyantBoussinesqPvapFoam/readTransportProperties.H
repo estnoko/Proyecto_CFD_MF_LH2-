@@ -190,3 +190,18 @@ dimensionedScalar kV_a0("kV_a0", dimless, laminarTransport);
 dimensionedScalar kV_a1("kV_a1", dimless, laminarTransport);
 dimensionedScalar kV_a2("kV_a2", dimless, laminarTransport);
 dimensionedScalar kV_a3("kV_a3", dimless, laminarTransport);
+
+// Non-isobaric evaporation
+
+// Number of nodes in the vertical subdomain
+dimensionedScalar nz_V("nz_V", dimless, laminarTransport);
+const label nz_v = nz_V.value();
+// List initialisation
+// Template constructor: label n, value
+List<scalar> temp_vap_arr(nz_v);
+// Initialise vapor temperature at the saturation temperature
+// of the stored cryogen at the initial conditions
+for(label i=0; i <= temp_vap_arr.size(); i++)
+{
+    temp_vap_arr[i] = T_vap.value();
+}

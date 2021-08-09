@@ -396,6 +396,10 @@ int main(int argc, char *argv[])
         odeSolver->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), p_RK, dtEst);
         }
         
+        // Print vapour temperature
+        Info << "Tv profile " << temp_vap_arr << endl;
+
+
         // rho_gas calculation
         if (r_q.value() < 1){
             // Calculate evaporation rate for non-equilibrium evaporation
