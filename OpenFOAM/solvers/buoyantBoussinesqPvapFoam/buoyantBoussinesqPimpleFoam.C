@@ -239,16 +239,19 @@ public:
     double alpha_v = k_V.value() / (rho_gas.value() * Cp_V.value());
     // Advective velocity
     double v_z = dmdt.value() / (A_T.value() * rho_gas.value());
-    Info << "Vapour velocity "  << v_z << "m/s" << endl;
-    Info << "alpha_V  "  << alpha_v << "m^2/s" << endl;
+    // Info << "Vapour velocity "  << v_z << "m/s" << endl;
+    // Info << "alpha_V  "  << alpha_v << "m^2/s" << endl;
+
+
     dTv_dt[0] = 0;
+    // BC at the tank roof
     dTv_dt[temp_v.size()-1] = 0;
 
     // Wall heating, dependent on vapour temperature 
     dimensionedScalar S_wall;
     dimensionedScalar dtv_dt;
 
-    // Info << "Vapour temperature array " <<  temp_v << endl;
+    Info << "Vapour temperature array " <<  temp_v << endl;
 
     for(label i=1; i < temp_v.size() - 1; i++) 
     {
@@ -527,6 +530,9 @@ int main(int argc, char *argv[])
         odeSolver->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), p_RK, dtEst);
         }
 
+        // Vapour temperature profile 
+        // BC at the vapour liquid interface
+        temp_v[0] = T_sat.value();
         odeSolver_temp->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), temp_v, dtEst);
         
         // rho_gas calculation
