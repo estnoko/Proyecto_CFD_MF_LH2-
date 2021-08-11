@@ -241,17 +241,14 @@ public:
     double v_z = dmdt.value() / (A_T.value() * rho_gas.value());
     // Info << "Vapour velocity "  << v_z << "m/s" << endl;
     // Info << "alpha_V  "  << alpha_v << "m^2/s" << endl;
-
-
+    // Just for completeness, BC declared outside
     dTv_dt[0] = 0;
-    // BC at the tank roof
-    dTv_dt[temp_v.size()-1] = 0;
-
+    
     // Wall heating, dependent on vapour temperature 
     dimensionedScalar S_wall;
     dimensionedScalar dtv_dt;
 
-    Info << "Vapour temperature array " <<  temp_v << endl;
+    // Info << "Vapour temperature array " <<  temp_v << endl;
 
     for(label i=1; i < temp_v.size() - 1; i++) 
     {
@@ -275,6 +272,9 @@ public:
             Info << "S_wall term = " << alpha_v/k_V.value() * S_wall << "K/s" << endl;
             } 
     }
+
+    dTv_dt[temp_v.size()-1] = 1/3.0 * ( 4*dTv_dt[temp_v.size()-2] - dTv_dt[temp_v.size()-3]);
+
     }
 
     // No jacobian at the beginning
@@ -361,6 +361,14 @@ int main(int argc, char *argv[])
     autoPtr<ODESolver> odeSolver = ODESolver::New(ode,dict);
    
     Info << "Initialisiting ODE solver for temperature" << endl;
+    // Read vapour properties
+    const label nz_v = nz_V.value();
+    // Initialise mesh
+    scalar dz_v = (V_vap.value()/A_T.value()) / (nz_v);
+    // Vapour temperature 1-D array initialisation
+    // Template constructor: label n, value
+    scalarField temp_v(nz_v);
+
     #include "odetemp_init.H"
     Info << "Create temperature object" << endl;
      // Create ODE solver for temperature
@@ -533,8 +541,25 @@ int main(int argc, char *argv[])
         // Vapour temperature profile 
         // BC at the vapour liquid interface
         temp_v[0] = T_sat.value();
+
+        // Roof boundary condition
+        // Input: Choose: Neumann or Robin
+        // If Neumann, dT(roof) is calculated from
+        // an input parameter q_roof
+
+
+        word roof_bc = "Neumann";
+        if(true)//(roof_bc == "Neumann")
+        {
+           temp_v[nz_v-1] = 1.0/3.0 * (4 * dz_v * q_roof.value()/k_V.value() + 4 * temp_v[nz_v-2] - temp_v[nz_v-3]);
+        }
+
         odeSolver_temp->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), temp_v, dtEst);
         
+        // Q_VL calculation
+        scalar Q_VL_neq = k_V.value() * A_T.value() * (-3/2.0 * temp_v[0] + 2*temp_v[1] - 1/2.0*temp_v[2]) / dz_v;
+        Info << "Q_VL " << Q_VL_neq << "W" << endl;
+
         // rho_gas calculation
         if (r_q.value() < 1){
             // Calculate evaporation rate for non-equilibrium evaporation

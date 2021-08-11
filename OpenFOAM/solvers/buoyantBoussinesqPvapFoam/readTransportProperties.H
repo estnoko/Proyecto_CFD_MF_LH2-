@@ -175,8 +175,10 @@ dimensionedScalar U_roof("U_roof", dimless, laminarTransport);
 // Suggestion: use k_V = k_V(Tv_av) or less accurately k_V = k_V(Tsat)
 // If the profile is not known in advance
 dimensionedScalar k_V_roof("k_V_roof", dimless, laminarTransport);
-
+// Heat transfer from the roof
 dimensionedScalar Q_roof =  U_roof * A_T * (T_air.value()-T_vap);
+// q_roof for Neumann BC
+dimensionedScalar q_roof("q_roof", dimless, laminarTransport);
 
 // Density polynomial, the input should be in kg / m^3 but
 // in internal calculation mol / m^3 are used.
