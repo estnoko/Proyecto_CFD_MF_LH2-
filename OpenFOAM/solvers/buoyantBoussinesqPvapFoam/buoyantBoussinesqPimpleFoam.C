@@ -110,7 +110,6 @@ public:
         scalarField& dpdt
     ) const
     {
-
         if (r_q.value() < 1) { 
             // The vapour is allowed to be superheated, and the
             // vapour to liquid heat ingress is controlled by
@@ -168,6 +167,126 @@ public:
     }
 };
 
+class tempv_ODE
+:
+    public ODESystem
+{
+
+public:
+
+    // Empty constructor
+    tempv_ODE()
+    {}
+
+    label nEqns() const
+    {
+        return 100;
+    }
+
+    // Define public variables that can be accessed
+    // In the ODE system
+    dimensionedScalar r_q;
+    dimensionedScalar Q_V;
+    dimensionedScalar Q_VL;
+    dimensionedScalar T_sat;
+    dimensionedScalar deltaH;
+    dimensionedScalar Cv;
+    dimensionedScalar Cp_V;
+    dimensionedScalar rho_L;
+    dimensionedScalar V_vap;
+    dimensionedScalar T_vap;
+    dimensionedScalar rho_gas;
+    dimensionedScalar n_evaporated;
+    dimensionedScalar qL_int_flux;
+    dimensionedScalar p_new;
+    dimensionedScalar vapourHeatTransferModel;
+    dimensionedScalar A_T;
+    dimensionedScalar h_VL;
+    dimensionedScalar dmdt_wall;
+    dimensionedScalar Q_VI;
+    dimensionedScalar Q_L_wb;
+    dimensionedScalar eta_evap;
+    // Grid spacing in the vertical direction, uniform mesh
+    dimensionedScalar dz_v;
+    // Vapour phase thermal conductivity
+    dimensionedScalar k_V;
+    // Vapour phase heat transfer coefficient
+    dimensionedScalar U_dry;
+    // Tank internal and external diameters
+    dimensionedScalar d_o;
+    dimensionedScalar d_i;
+    // Temperature of the surroundings
+    dimensionedScalar T_air;
+    dimensionedScalar dmdt;
+    bool debug;
+
+    void derivatives
+    (
+        //const scalar t,
+        //const List<scalar>& temp_v,
+        //List<scalar>& dTv_dt
+        const scalar t,
+        const scalarField& temp_v,
+        scalarField& dTv_dt
+    ) const
+    {
+    // Huerta and Vesovic (2019) vapour phase 1-D model extended with evaporation
+    // and condensation switches
+    // Vapour thermal conductivity
+    // Initial vertical spacing
+    // Info << "deltaz_v = " << dz_v << "m" << endl; 
+    // Finite difference coefficients
+    double alpha_v = k_V.value() / (rho_gas.value() * Cp_V.value());
+    // Advective velocity
+    double v_z = dmdt.value() / (A_T.value() * rho_gas.value());
+    Info << "Vapour velocity "  << v_z << "m/s" << endl;
+    Info << "alpha_V  "  << alpha_v << "m^2/s" << endl;
+    dTv_dt[0] = 0;
+    dTv_dt[temp_v.size()-1] = 0;
+
+    // Wall heating, dependent on vapour temperature 
+    dimensionedScalar S_wall;
+    dimensionedScalar dtv_dt;
+
+    // Info << "Vapour temperature array " <<  temp_v << endl;
+
+    for(label i=1; i < temp_v.size() - 1; i++) 
+    {
+        S_wall = 4 * U_dry.value() * d_o.value() / pow(d_i.value(),2) *
+        (T_air.value()-temp_v[i]);
+        // Heat diffusion
+        dtv_dt = alpha_v * (temp_v[i+1] - 2*temp_v[i] + temp_v[i-1]) / pow(dz_v,2)
+        // Advection
+        - v_z * (temp_v[i+1] - temp_v[i-1]) / (2*dz_v) +
+        // Source term
+        alpha_v/k_V.value() * S_wall;
+                // Info << "dtv_dt" << dtv_dt << "K/s" << endl;
+        dTv_dt[i] = dtv_dt.value();
+
+        if(debug)
+            {
+            Info << "Diffusion term = " << alpha_v * (temp_v[i+1] - 2*temp_v[i] + temp_v[i-1]) / pow(dz_v,2) 
+            << "K/s" << endl; 
+            Info << "Advection term = " << v_z * (temp_v[i+1] - temp_v[i-1]) / (2*dz_v) <<
+            " K/s " << endl;
+            Info << "S_wall term = " << alpha_v/k_V.value() * S_wall << "K/s" << endl;
+            } 
+    }
+    }
+
+    // No jacobian at the beginning
+    void jacobian
+    (
+        const scalar x,
+        const scalarField& y,
+        scalarField& dfdx,
+        scalarSquareMatrix& dfdy
+    ) const
+    {
+
+    }
+};
+
 int main(int argc, char *argv[])
 {
     #include "postProcess.H"
@@ -207,7 +326,10 @@ int main(int argc, char *argv[])
     
     Info << " Vapour heat transfer model = " << vapourHeatTransferModel << endl;
 
+    // Pressure ODE
     pvODE ode;
+    // Temperature ODE system
+    tempv_ODE ode_temp;
 
     // Create ODEsystem
     ode.Q_V = Q_V;
@@ -229,14 +351,25 @@ int main(int argc, char *argv[])
     ode.vapourHeatTransferModel = vapourHeatTransferModel;
 
 
+
     dictionary dict;
     dict.add("solver", "RKF45");
-    // Create the selected ODE system ODESolver
+    // Create ODE solver for pressure
     autoPtr<ODESolver> odeSolver = ODESolver::New(ode,dict);
+   
+    Info << "Initialisiting ODE solver for temperature" << endl;
+    #include "odetemp_init.H"
+    Info << "Create temperature object" << endl;
+     // Create ODE solver for temperature
+    autoPtr<ODESolver> odeSolver_temp = ODESolver::New(ode_temp,dict);
 
-    scalarField dpdt(ode.nEqns());
+    // Vapour temperature derivative
+    scalarField dTv_dt(ode_temp.nEqns());
+    // Pressure and pressure derivative
     scalarField p_RK(ode.nEqns()); // Initialize Runge Kutta integration
+    scalarField dpdt(ode.nEqns());
     // Initial pressure
+
     p_RK[0] = pvap[1];
     // Initialize temperature
     if (r_q.value() < 1){
@@ -310,9 +443,6 @@ int main(int argc, char *argv[])
         // Get the areas of each face in the interphase boundary
         const scalarField magInterfaceAreas (mesh.magSf().boundaryField()[interface]);
         
-
-
-
         // Add the heat flux along all the sides of the interface
 
         dimensionedScalar qL_int_flux = 0;
@@ -371,6 +501,7 @@ int main(int argc, char *argv[])
         dimensionedScalar V_old = V_vap;
         // Update vapour volume
         bool debug = false;
+
         // --- Solve ODE system ---
         // Update ODE coefficients
         ode.Q_V = Q_V;
@@ -395,11 +526,9 @@ int main(int argc, char *argv[])
         {
         odeSolver->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), p_RK, dtEst);
         }
+
+        odeSolver_temp->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), temp_v, dtEst);
         
-        // Print vapour temperature
-        Info << "Tv profile " << temp_vap_arr << endl;
-
-
         // rho_gas calculation
         if (r_q.value() < 1){
             // Calculate evaporation rate for non-equilibrium evaporation
