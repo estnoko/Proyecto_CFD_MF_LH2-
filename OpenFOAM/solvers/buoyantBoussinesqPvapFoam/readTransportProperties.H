@@ -193,24 +193,19 @@ dimensionedScalar kV_a1("kV_a1", dimless, laminarTransport);
 dimensionedScalar kV_a2("kV_a2", dimless, laminarTransport);
 dimensionedScalar kV_a3("kV_a3", dimless, laminarTransport);
 
-// Non-isobaric evaporation
-
 // Number of nodes in the vertical subdomain
 dimensionedScalar nz_V("nz_V", dimless, laminarTransport);
 
-// #include "scalarList.H"
-// #include "pointIOField.H"
-// #include "scalarIOField.H"
-
-// scalarIOField vapourTemperature
-// (
-//     IOobject
-//     (
-//         "vapourTemperature",
-//         runTime.timeName(),
-//         mesh,
-//         IOobject::NO_READ,
-//         IOobject::AUTO_WRITE
-//     ), 
-//     100
-// );
+IOdictionary transportProperties
+(
+        IOobject
+        (
+            "transportProperties",  //name of what to read
+            runTime.constant(), //where to read it from 
+            mesh,               //what objectRegistry it is a part of (mesh)
+            IOobject::MUST_READ, //Does it read? (yes)
+            IOobject::NO_WRITE   //Does it write? (no)
+        )
+);
+// Non-isobaric evaporation
+word roof_bc = word(transportProperties.lookup("roof_BC"));

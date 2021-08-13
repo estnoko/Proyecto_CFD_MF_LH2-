@@ -325,6 +325,7 @@ int main(int argc, char *argv[])
     Info << "rho_L = " << rho_L.value() << endl;
     
     Info << " Vapour heat transfer model = " << vapourHeatTransferModel << endl;
+    Info << "Roof boundary condition: " << roof_bc << endl;
 
     // Pressure ODE
     pvODE ode;
@@ -544,12 +545,16 @@ int main(int argc, char *argv[])
         // If Neumann, dT(roof) is calculated from
         // an input parameter q_roof
 
-
-        word roof_bc = "Neumann";
-        if(true)//(roof_bc == "Neumann")
+        if(roof_bc == "Neumann")
         {
            temp_v[nz_v-1] = 1.0/3.0 * (4 * dz_v * q_roof.value()/k_V.value() + 4 * temp_v[nz_v-2] - temp_v[nz_v-3]);
         }
+        else if (roof_bc == "Robin")
+        {
+           temp_v[nz_v-1] = (U_roof.value()/k_V.value() * 2.0 * dz_v * T_air.value() + 2.0 * temp_v[nz_v-2] - 1.0/2.0 * temp_v[nz_v-3]) /
+           (3.0/2.0 + U_roof.value()/k_V.value() * 2.0 * dz_v);
+        }
+        
 
         odeSolver_temp->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), temp_v, dtEst);
         
@@ -680,6 +685,7 @@ int main(int argc, char *argv[])
         // Write vapour temperature
         // If data must be read in this time-step, based on 
         // writeinterval...
+
         if(runTime.outputTime())
         {
             // Define a fileName for the vapour tempreature object
