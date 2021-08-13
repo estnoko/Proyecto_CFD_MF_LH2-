@@ -222,9 +222,6 @@ public:
 
     void derivatives
     (
-        //const scalar t,
-        //const List<scalar>& temp_v,
-        //List<scalar>& dTv_dt
         const scalar t,
         const scalarField& temp_v,
         scalarField& dTv_dt
@@ -366,9 +363,9 @@ int main(int argc, char *argv[])
     // Initialise mesh
     scalar dz_v = (V_vap.value()/A_T.value()) / (nz_v);
     // Vapour temperature 1-D array initialisation
-    // Template constructor: label n, value
     scalarField temp_v(nz_v);
-
+    // Create dimensionless vapour mesh with the initial vapour volume
+    scalarField vapour_mesh(nz_v);
     #include "odetemp_init.H"
     Info << "Create temperature object" << endl;
      // Create ODE solver for temperature
@@ -679,6 +676,22 @@ int main(int argc, char *argv[])
         }
 
         runTime.write();
+
+        // Write vapour temperature
+        // If data must be read in this time-step, based on 
+        // writeinterval...
+        if(runTime.outputTime())
+        {
+            // Define a fileName for the vapour tempreature object
+            fileName outDir(runTime.path()/runTime.timeName());
+            // Create OFstream
+            OFstream os(outDir/"vap_temp.csv");
+            // Write the array to os
+            os << "Vapour Temperature" << temp_v << endl;
+            // Mesh
+            OFstream os2(outDir/"vap_mesh.csv");
+            os2 << "Vapour mesh" << (vapour_mesh*V_vap.value()) << endl;
+        }        
         runTime.printExecutionTime(Info);
     }
 
@@ -686,6 +699,5 @@ int main(int argc, char *argv[])
 
     return 0;
 }
-
 
 // ************************************************************************* //

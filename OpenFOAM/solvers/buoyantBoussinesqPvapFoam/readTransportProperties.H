@@ -197,3 +197,20 @@ dimensionedScalar kV_a3("kV_a3", dimless, laminarTransport);
 
 // Number of nodes in the vertical subdomain
 dimensionedScalar nz_V("nz_V", dimless, laminarTransport);
+
+// #include "scalarList.H"
+// #include "pointIOField.H"
+// #include "scalarIOField.H"
+
+// scalarIOField vapourTemperature
+// (
+//     IOobject
+//     (
+//         "vapourTemperature",
+//         runTime.timeName(),
+//         mesh,
+//         IOobject::NO_READ,
+//         IOobject::AUTO_WRITE
+//     ), 
+//     100
+// );

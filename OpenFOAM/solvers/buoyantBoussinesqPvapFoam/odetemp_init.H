@@ -29,3 +29,8 @@
         temp_v[i] = T_vap.value();
     }
     ode_temp.dz_v = dz_v;
+    // Initialise dimensionless mesh
+    for(label i=0; i < nz_v; i++)
+    {
+        vapour_mesh[i] = 1.0/(nz_v-1) * i;
+    }
