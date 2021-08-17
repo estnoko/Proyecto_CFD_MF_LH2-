@@ -56,6 +56,7 @@ Description
 #include "pimpleControl.H"
 #include "ODESystem.H"
 #include "ODESolver.H"
+#include "trapezoidal.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -180,11 +181,14 @@ public:
 
     label nEqns() const
     {
-        return 100;
+        return nz_v;
     }
 
     // Define public variables that can be accessed
     // In the ODE system
+    // Number of nodes
+    label nz_v;
+    // Heat flux ratio
     dimensionedScalar r_q;
     dimensionedScalar Q_V;
     dimensionedScalar Q_VL;
@@ -301,7 +305,6 @@ int main(int argc, char *argv[])
     #include "CourantNo.H"
     #include "setInitialDeltaT.H"
     #include "initContinuityErrs.H"
-
     turbulence->validate();
 
     // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -351,13 +354,10 @@ int main(int argc, char *argv[])
     ode.A_T = A_T;
     ode.vapourHeatTransferModel = vapourHeatTransferModel;
 
-
-
     dictionary dict;
     dict.add("solver", "RKF45");
     // Create ODE solver for pressure
     autoPtr<ODESolver> odeSolver = ODESolver::New(ode,dict);
-   
     Info << "Initialisiting ODE solver for temperature" << endl;
     // Read vapour properties
     const label nz_v = nz_V.value();
@@ -369,11 +369,11 @@ int main(int argc, char *argv[])
     scalarField vapour_mesh(nz_v);
     #include "odetemp_init.H"
     Info << "Create temperature object" << endl;
-     // Create ODE solver for temperature
+    // Create ODE solver for temperature
     autoPtr<ODESolver> odeSolver_temp = ODESolver::New(ode_temp,dict);
-
     // Vapour temperature derivative
     scalarField dTv_dt(ode_temp.nEqns());
+
     // Pressure and pressure derivative
     scalarField p_RK(ode.nEqns()); // Initialize Runge Kutta integration
     scalarField dpdt(ode.nEqns());
@@ -387,22 +387,23 @@ int main(int argc, char *argv[])
         T_vap = p_RK[0] / (8.314 * rho_gas);
     }
 
-    T_old = T_vap;
-    scalar err = 1;
-    while (err > 1e-4) {
-        #include "analytical_pss.H"
-        #include "analytical_T_vap.H"
-        err = T_vap.value() - T_old.value();
+    // If the analytical solutions are being used, initialise the temperature
+    // to the pseudo-steady state value for vapour temperature
+    if(vapourHeatTransferModel.value() == 4)
+    {
         T_old = T_vap;
+        scalar err = 1;
+        while (err > 1e-4) {
+            #include "analytical_pss.H"
+            #include "analytical_T_vap.H"
+            err = T_vap.value() - T_old.value();
+            T_old = T_vap;
+        }
     }
-    // #include "analytical_pss.H"
-    // #include "analytical_T_vap.H"
-
     rho_gas = pvap[1] / (8.314 * T_vap);
     // Update n_evaporated to provide consistent
     // initial Pressure
     n_evaporated = V_vap * rho_gas;
-
     Info << "p0 = " << p_RK[0] << "Pa" << endl;
     Info << "T_vap_0 " << T_vap.value() << endl;
     // Initialize liquid temperature
@@ -470,11 +471,18 @@ int main(int argc, char *argv[])
         T_sat = B_ant / (A_ant - Foam::log10(p_RK[0]/1e5)) - C_ant;
         // Construct vapour temperature polynomials
         #include "analytical_pss.H"
+
+        // Calculate roof temperature
         if (vapourHeatTransferModel.value() == 4)
         {
             // Calculate roof temperature
             #include "analytical_Tv_roof.H"
-        };
+        }
+        else if (vapourHeatTransferModel.value() == 5)
+        {
+            // Set roof temperature as the vapour temperature of the last node
+            Tv_roof = temp_v[nz_v-1];
+        }
         
         #include "calcEvapMol.H" // Calculate evaporated moles
         T_new = T_sat;
@@ -526,12 +534,13 @@ int main(int argc, char *argv[])
 
         // Estimate a delta t estimate
         scalar dtEst = 0.1 * runTime.deltaTValue();
-        // Solve ODE; p_RK is automatically updated
-        if (vapourHeatTransferModel.value() == 4)
+        // Calculate saturation pressure form average density and vapour temperature
+        if (vapourHeatTransferModel.value() == 4 ||vapourHeatTransferModel.value() == 5)
             {
                 p_RK[0] = rho_gas.value() * 8.314 * T_vap.value();
             }
         else
+        // Solve ODE; p_RK is automatically updated
         {
         odeSolver->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), p_RK, dtEst);
         }
@@ -558,10 +567,6 @@ int main(int argc, char *argv[])
 
         odeSolver_temp->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), temp_v, dtEst);
         
-        // Q_VL calculation
-        scalar Q_VL_neq = k_V.value() * A_T.value() * (-3/2.0 * temp_v[0] + 2*temp_v[1] - 1/2.0*temp_v[2]) / dz_v;
-        Info << "Q_VL " << Q_VL_neq << "W" << endl;
-
         // rho_gas calculation
         if (r_q.value() < 1){
             // Calculate evaporation rate for non-equilibrium evaporation
@@ -590,6 +595,16 @@ int main(int argc, char *argv[])
                 // Calculate T_vap using Huerta and Vesovic (2019) analytical
                 // solutions setting v_z = 0
                 #include "analytical_T_vap.H"
+            }
+            // Vapour 1-D model
+            else if (vapourHeatTransferModel.value() == 5)
+            {
+                // Calculate average vapour temperature
+                T_vap = trapezoidalRule(temp_v, dz_v);
+                // Vapour to liquid heat transfer rate
+                Q_VI = k_V.value() * A_T.value() * (-3/2.0 * temp_v[0] + 2*temp_v[1] - 1/2.0*temp_v[2]) / dz_v;
+                // Info << "Q_VL " << Q_VL_neq << "W" << endl;
+                // Info << "Average vapour temperature using trapz = " << temp_average <<  " K " << endl;
             }
 
             // Add phase change through wall boiling and local superheating
@@ -659,16 +674,12 @@ int main(int argc, char *argv[])
         Info << "T_new - T_old = " << T_new.value() - T_old.value() << endl;
         Info << "n_evaporated = " << n_evaporated.value() << endl;
 
-
-        // Thermal expansion calculations
-
-
-
         // Trial, delete this asap: update vapour volume dodgily
         // V_vap = V_V_exp;
  
         // Set the vapour pressure at the new pressure in all nodes
         volScalarField& pv = pvap;
+        // This is the average vapour temperature
         volScalarField& Tv = Tvap;
         volScalarField& nvap = n_evap;
 
