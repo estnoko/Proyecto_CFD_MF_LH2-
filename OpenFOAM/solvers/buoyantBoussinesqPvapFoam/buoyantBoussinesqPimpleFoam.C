@@ -707,7 +707,7 @@ int main(int argc, char *argv[])
             os << "Vapour Temperature" << temp_v << endl;
             // Mesh
             OFstream os2(outDir/"vap_mesh.csv");
-            os2 << "Vapour mesh" << (vapour_mesh*V_vap.value()) << endl;
+            os2 << "Vapour mesh" << (vapour_mesh* V_vap.value()/A_T.value()) << endl;
         }        
         runTime.printExecutionTime(Info);
     }
