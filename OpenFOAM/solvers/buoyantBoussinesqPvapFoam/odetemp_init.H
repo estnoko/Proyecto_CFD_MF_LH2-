@@ -21,6 +21,7 @@
     ode_temp.dmdt = dmdt;
     ode_temp.T_air = T_air.value();
     ode_temp.nz_v = nz_v;
+    ode_temp.f_c = f_c;
     ode_temp.debug = false;
 
     // Initialise vapor temperature at the saturation temperature
