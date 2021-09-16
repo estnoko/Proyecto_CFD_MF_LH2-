@@ -207,5 +207,12 @@ IOdictionary transportProperties
             IOobject::NO_WRITE   //Does it write? (no)
         )
 );
+
 // Non-isobaric evaporation
 word roof_bc = word(transportProperties.lookup("roof_BC"));
+
+// Coefficients for bulk phase change based in non-eq. thermodynamics
+// Condensation coefficient
+scalar f_c = readScalar(transportProperties.lookup("f_c"));
+// Evaporation coefficient
+scalar f_e = readScalar(transportProperties.lookup("f_e"));
