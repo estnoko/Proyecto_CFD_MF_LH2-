@@ -129,7 +129,7 @@ public:
                 Info << "Q_VI convection = " << Q_VI.value() << endl;
             }
   
-            dimensionedScalar LHS =  (Q_V - Q_VI) + (Q_VI + qL_int_flux + dmdt_wall*deltaH + Q_L_wb)*Cp_V*T_sat/(deltaH);
+            dimensionedScalar LHS =  (Q_V - Q_VI) + (Q_VI + qL_int_flux + dmdt_wall * deltaH + Q_L_wb)*Cp_V*T_sat/(deltaH);
 
             // Info << " LHS = " << LHS.value() << endl;
             // Info << " Q_VI = " << Q_VI.value() << endl;
@@ -222,6 +222,9 @@ public:
     // Temperature of the surroundings
     dimensionedScalar T_air;
     dimensionedScalar dmdt;
+    // Bulk evaporation and condesation coefficients
+    scalar f_e;
+    scalar f_c;
     bool debug;
 
     void derivatives
@@ -248,11 +251,20 @@ public:
     // Wall heating, dependent on vapour temperature 
     dimensionedScalar S_wall;
     dimensionedScalar dtv_dt;
+    // Bulk condensation
+    dimensionedScalar S_c(0);
 
     // Info << "Vapour temperature array " <<  temp_v << endl;
 
     for(label i=1; i < temp_v.size() - 1; i++) 
     {
+        // Bulk condensation source term
+        if(temp_v[i] < temp_v[0]){
+            S_c = f_c * (temp_v[0]- temp_v[1]);
+        } else {
+            S_c = 0;
+        }
+
         S_wall = 4 * U_dry.value() * d_o.value() / pow(d_i.value(),2) *
         (T_air.value()-temp_v[i]);
         // Heat diffusion
@@ -260,7 +272,7 @@ public:
         // Advection
         - v_z * (temp_v[i+1] - temp_v[i-1]) / (2*dz_v) +
         // Source term
-        alpha_v/k_V.value() * S_wall;
+        alpha_v/k_V.value() * S_wall - S_c;
                 // Info << "dtv_dt" << dtv_dt << "K/s" << endl;
         dTv_dt[i] = dtv_dt.value();
 
@@ -329,6 +341,10 @@ int main(int argc, char *argv[])
     
     Info << " Vapour heat transfer model = " << vapourHeatTransferModel << endl;
     Info << "Roof boundary condition: " << roof_bc << endl;
+    // Non-equilibrium model prints
+    Info << "f_e = " << f_e << endl;
+    Info << "f_c = " << f_c << endl;
+
 
     // Pressure ODE
     pvODE ode;
@@ -603,6 +619,11 @@ int main(int argc, char *argv[])
                 T_vap = trapezoidalRule(temp_v, dz_v);
                 // Vapour to liquid heat transfer rate
                 Q_VI = k_V.value() * A_T.value() * (-3/2.0 * temp_v[0] + 2*temp_v[1] - 1/2.0*temp_v[2]) / dz_v;
+                // Update vapour thermal conductivity
+                // Update cryogen vapour thermal conductivity
+                k_V = kV_a0 + kV_a1 * T_vap + kV_a2 * pow(T_vap, 2) + 
+                kV_a3 * pow(T_vap, 3);
+                k_V_roof = k_V;
                 // Info << "Q_VL " << Q_VL_neq << "W" << endl;
                 // Info << "Average vapour temperature using trapz = " << temp_average <<  " K " << endl;
             }
