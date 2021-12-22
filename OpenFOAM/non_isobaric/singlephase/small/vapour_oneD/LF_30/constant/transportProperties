@@ -36,7 +36,7 @@ Prt             0.85;
 // Specific heat
 cp              64.614; // J mol ^-1 K ^ -1 , Liquid
 Cv              20.813; // J mol ^-1 K ^ -1, vapour
-Cp_V		31.4624; // J mol^-1 K ^ -1, vapour
+Cp_V		    31.4624; // J mol^-1 K ^ -1, vapour
 
 // Latent heat of vaporization
 deltaH          5517.7; //J/mol
@@ -63,8 +63,8 @@ d_i		    1.604;
 d_o 		1.630;
 tank_height	3.95919;
 // Initial liquid filling
-LF		0.30; 
-T_air  298.15; // K
+LF		    0.30; 
+T_air       298.15; // K
 // Vapour to liquid to total vapour heat ingress ratio
 
 // 1: equilibrium, 2: fixed r_q, 3: convection coefficient
@@ -79,13 +79,18 @@ nz_V		100; // Number of nodes in the vapour vertical discretisation
 // Analytical solutions parameters
 k_V 	 	0.00717; // Wm^-2 K^-1
 k_V_roof 	0.00717;
-U_roof 	 	0.019;
+// Insulated roof
+U_roof      0;
 gradT_roof 	0;
 q_roof		0;
 roof_BC		Neumann;
 // Evaporation and condensation coefficients
-f_c		0.01;
-f_e		0.01;
+f_c		0.1;
+f_e		0.1;
+
+// Vapour heat capacity coefficient
+Cp_V_coeffs (3.417e3    -8.669e1    1.364   -1.185e-2
+             6.103e-5   -1.8582e-7  3.0937e-10  -2.172e-13);
 
 // Vapour thermal conductivity coefficients
 // for liquid nitrogen

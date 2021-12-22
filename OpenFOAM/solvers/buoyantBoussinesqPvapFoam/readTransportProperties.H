@@ -28,7 +28,7 @@ dimensionedScalar Cv("Cv", dimless, laminarTransport);
 
 // Vapour heat capacity at constant pressure
 dimensionedScalar Cp_V("Cp_V", dimless, laminarTransport);
-dimensionedTensor Cp_V_coeffs("Cp_V_coeffs", dimless, laminarTransport);
+// dimensionedTensor Cp_V_coeffs("Cp_V_coeffs", dimless, laminarTransport);
 // Latent heat of vaporization
 dimensionedScalar deltaH("deltaH", dimless, laminarTransport);
 

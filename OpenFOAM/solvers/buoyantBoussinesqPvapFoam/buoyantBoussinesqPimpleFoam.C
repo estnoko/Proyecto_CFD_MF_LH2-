@@ -270,7 +270,8 @@ public:
         // Heat diffusion
         dtv_dt = alpha_v * (temp_v[i+1] - 2*temp_v[i] + temp_v[i-1]) / pow(dz_v,2)
         // Advection
-        - v_z * (temp_v[i+1] - temp_v[i-1]) / (2*dz_v) +
+        // - v_z * (temp_v[i+1] - temp_v[i-1]) / (2*dz_v) +
+        + 
         // Source term
         alpha_v/k_V.value() * S_wall - S_c;
                 // Info << "dtv_dt" << dtv_dt << "K/s" << endl;
@@ -619,14 +620,15 @@ int main(int argc, char *argv[])
                 T_vap = trapezoidalRule(temp_v, dz_v);
                 // Vapour to liquid heat transfer rate
                 Q_VI = k_V.value() * A_T.value() * (-3/2.0 * temp_v[0] + 2*temp_v[1] - 1/2.0*temp_v[2]) / dz_v;
-                // Update vapour thermal conductivity
-                // Update cryogen vapour thermal conductivity
-                k_V = kV_a0 + kV_a1 * T_vap + kV_a2 * pow(T_vap, 2) + 
-                kV_a3 * pow(T_vap, 3);
+                // Update vapour thermal conductivity and density
+                k_V = kV_a0 + kV_a1 * T_vap + kV_a2 * pow(T_vap, 2) + kV_a3 * pow(T_vap, 3);
                 k_V_roof = k_V;
+                ode_temp.k_V = k_V;
+                Info << "ode_temp_rho" << ode_temp.rho_gas.value() << endl;
                 // Info << "Q_VL " << Q_VL_neq << "W" << endl;
                 // Info << "Average vapour temperature using trapz = " << temp_average <<  " K " << endl;
             }
+
 
             // Add phase change through wall boiling and local superheating
             dmdt = (Q_VI + qL_int_flux + Q_L_wb)/deltaH + nvap_wall/runTime.deltaTValue();
@@ -717,7 +719,7 @@ int main(int argc, char *argv[])
         // Write vapour temperature
         // If data must be read in this time-step, based on 
         // writeinterval...
-
+        
         if(runTime.outputTime())
         {
             // Define a fileName for the vapour tempreature object
