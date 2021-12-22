@@ -88,6 +88,10 @@ kV_a1   1.12716e-4;
 kV_a2   -9.13665e-8;
 kV_a3   5.17227e-11;
 
+// Vapour heat capacity coefficient
+Cp_V_coeffs (3.417e3    -8.669e1    1.364   -1.185e-2
+             6.103e-5   -1.8582e-7  3.0937e-10  -2.172e-13);
+
 // Liquid density coefficients
 rhoL_a0 1161.58;
 rhoL_a1 -4.595;
