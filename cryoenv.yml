@@ -10,3 +10,4 @@ dependencies:
   - numpy
   - jupyter
   - pandas
+  - scipy
