@@ -28,7 +28,7 @@ dimensionedScalar Cv("Cv", dimless, laminarTransport);
 
 // Vapour heat capacity at constant pressure
 dimensionedScalar Cp_V("Cp_V", dimless, laminarTransport);
-
+// dimensionedTensor Cp_V_coeffs("Cp_V_coeffs", dimless, laminarTransport);
 // Latent heat of vaporization
 dimensionedScalar deltaH("deltaH", dimless, laminarTransport);
 
@@ -175,8 +175,10 @@ dimensionedScalar U_roof("U_roof", dimless, laminarTransport);
 // Suggestion: use k_V = k_V(Tv_av) or less accurately k_V = k_V(Tsat)
 // If the profile is not known in advance
 dimensionedScalar k_V_roof("k_V_roof", dimless, laminarTransport);
-
+// Heat transfer from the roof
 dimensionedScalar Q_roof =  U_roof * A_T * (T_air.value()-T_vap);
+// q_roof for Neumann BC
+dimensionedScalar q_roof("q_roof", dimless, laminarTransport);
 
 // Density polynomial, the input should be in kg / m^3 but
 // in internal calculation mol / m^3 are used.
@@ -190,3 +192,27 @@ dimensionedScalar kV_a0("kV_a0", dimless, laminarTransport);
 dimensionedScalar kV_a1("kV_a1", dimless, laminarTransport);
 dimensionedScalar kV_a2("kV_a2", dimless, laminarTransport);
 dimensionedScalar kV_a3("kV_a3", dimless, laminarTransport);
+
+// Number of nodes in the vertical subdomain
+dimensionedScalar nz_V("nz_V", dimless, laminarTransport);
+
+IOdictionary transportProperties
+(
+        IOobject
+        (
+            "transportProperties",  //name of what to read
+            runTime.constant(), //where to read it from 
+            mesh,               //what objectRegistry it is a part of (mesh)
+            IOobject::MUST_READ, //Does it read? (yes)
+            IOobject::NO_WRITE   //Does it write? (no)
+        )
+);
+
+// Non-isobaric evaporation
+word roof_bc = word(transportProperties.lookup("roof_BC"));
+
+// Coefficients for bulk phase change based in non-eq. thermodynamics
+// Condensation coefficient
+scalar f_c = readScalar(transportProperties.lookup("f_c"));
+// Evaporation coefficient
+scalar f_e = readScalar(transportProperties.lookup("f_e"));

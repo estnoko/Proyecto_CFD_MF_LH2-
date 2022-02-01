@@ -21,7 +21,7 @@ valve_r = radius*0.03;
 dr = 1e-2;
 dz = 1e-2;
 r = 1; //mesh refinement
-vr = 4; //valve_refinement
+vr = 6; //valve_refinement
 r_bump = 1;
 z_bump = 1;
 
