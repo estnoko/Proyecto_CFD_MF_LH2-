@@ -73,7 +73,7 @@ T_air       298.15; // K
 vapourHeatTransferModel		5;
 h_VL		0.1;
 r_q		0.99; // Equilibrium model
-eta_evap	0; // Heat partitioning calculation 	
+eta_evap	0.99; // Heat partitioning calculation 	
 nz_V		100; // Number of nodes in the vapour vertical discretisation
 
 // Analytical solutions parameters

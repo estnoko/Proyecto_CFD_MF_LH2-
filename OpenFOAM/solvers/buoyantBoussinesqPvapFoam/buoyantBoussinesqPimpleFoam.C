@@ -265,7 +265,7 @@ public:
             S_c = 0;
         }
 
-        S_wall = 4 * U_dry.value() * d_o.value() / pow(d_i.value(),2) *
+        S_wall = 4 * U_dry.value() * (1-eta_evap) * d_o.value() / pow(d_i.value(),2) *
         (T_air.value()-temp_v[i]);
         // Heat diffusion
         dtv_dt = alpha_v * (temp_v[i+1] - 2*temp_v[i] + temp_v[i-1]) / pow(dz_v,2)
@@ -515,20 +515,20 @@ int main(int argc, char *argv[])
         Info << "A_dry = " << A_dry.value() << " m2 " << endl;
         Info << "A_wet = " << A_wet.value() << " m2 " << endl;
 
-        // Wall contribution
-        Q_V = U_dry * A_dry*(T_air.value()-T_vap.value()) + 
-            U_roof * A_T * (T_air.value() - Tv_roof.value());
+        // Vapor heat ingress through the roof and bottom
+        Q_V = U_dry * A_dry * (1-eta_evap) * (T_air.value()-T_vap.value()) + 
+            U_roof * A_T * (1-eta_evap) * (T_air.value() - Tv_roof.value());
 
         Info << "Tv_roof = " << Tv_roof.value() << " K " << endl;
         Info << "Q_roof = " << U_roof * A_T * (T_air.value() - Tv_roof.value()) << "W" << endl;
 
         Q_VL = - qL_int_flux;
-        // Calculate wall boiling. Update U_L to reflect the change in vapour volume
-        Q_L_wb = eta_evap * U_L.value() * 
-        (V_tank - V_vap)/(V_tank*(LF)) 
-        * A_wet.value() * (T_air.value() - T_sat.value());
-        Info << "Q_L_wb = " << Q_L_wb.value() << endl;
 
+        // Calculate wall boiling assuming that a eta_evap fraction
+        // of the vapour heat ingress is transferred directly
+        // to the interface as latent heat.
+        Q_L_wb = eta_evap * U_dry.value() * A_dry.value() * (T_air.value() - T_sat.value());
+        Info << "Q_L_wb = " << Q_L_wb.value() << endl;
 
         // Store old density and volume
         dimensionedScalar rho_old = rho_gas;
