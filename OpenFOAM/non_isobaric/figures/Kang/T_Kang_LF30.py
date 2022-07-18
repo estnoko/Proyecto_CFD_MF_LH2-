@@ -68,11 +68,13 @@ df["phase"][df.loc[:, "z"] / height > LF] = "vapour"
 
 z_exp = df.loc[df["phase"] == "liquid"].iloc[:, 1].values
 # Initialize array with experimental vertical temperature profile
+
 Tl_exp = []
 # Extract only the columns with temperature
 for col_name in df.columns:
     if "T" in col_name:
         Tl_exp.append(df.loc[df["phase"] == "liquid"].loc[:, col_name].values)
+
 # Drop first column
 Tl_exp = Tl_exp[1:]
 # Load MATLAB results
