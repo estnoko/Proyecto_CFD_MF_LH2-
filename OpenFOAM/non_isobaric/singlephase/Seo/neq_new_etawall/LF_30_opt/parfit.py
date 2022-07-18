@@ -1,4 +1,5 @@
 # Import modules
+from tkinter import NS
 import pandas as pd
 import os
 import sys
@@ -6,6 +7,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import re
 import scipy
+import pickle
 
 # Source CRYODIR
 sys.path.append(os.environ["CRYODIR"])
@@ -25,11 +27,8 @@ def source_p_exp(
 
 import subprocess
 
-return_code = subprocess.call("ls")
-print(return_code)
-
 # Source exp data
-t_exp, p_exp = source_p_exp("Seo_LF70_2.5W_exp.csv")
+t_exp, p_exp = source_p_exp("Seo_LF30_1.0W_exp.csv")
 
 # Source model data
 
@@ -83,7 +82,13 @@ def eta_u_fobj(x):
     new_U_lines = []
     # Update overall heat transfer coefficients
     for idx, U_line in enumerate(U_lines):
-        new_U_lines.append(U_line.replace(subs_U[idx], str(x[1]) + ";"))
+        # Adapt heat transfer coefficient based in external area to its proper
+        # value for internal area
+
+        if U_names[idx] == "U_dry" or U_names[idx] == "U_roof":
+            new_U_lines.append(U_line.replace(subs_U[idx], str(1.0597 * x[1]) + ";"))
+        else:
+            new_U_lines.append(U_line.replace(subs_U[idx], str(x[1]) + ";"))
 
     print(new_eta_line)
     print(new_U_lines)
@@ -109,7 +114,9 @@ def eta_u_fobj(x):
 
     # Create liquid temperature files
     with open("tl.log", "w") as outfile:
-        subprocess.run(["postProcess", "-func", "singleGraph"], stdout=outfile)
+        subprocess.run(
+            ["postProcess", "-func", "singleGraph", "-time", "3600"], stdout=outfile
+        )
 
     # Read pressure function object
     df = concat_of_fobjs(cwd, fobj_name="p_average")
@@ -119,18 +126,22 @@ def eta_u_fobj(x):
     p_mod = df["p_average"].values
 
     p_mod_int = np.interp(t_exp, t_mod, p_mod)
+
+    # Compute pressure residual
+    p_res = p_mod_int - p_exp
+
     RMSE_p = np.mean(np.sqrt((p_mod_int - p_exp) ** 2))
     print("Pressure RMSE = %.1f Pa" % RMSE_p)
 
     # Get temperature
     # Plot and rescale z on the basis of CFD mesh
     height = 0.213  # m
-    LF = 0.717
+    LF = 0.3
 
     exp_path = os.environ["CRYODIR"] + "/validation/non_isobaric/Seo_2010_LN2/exp_data/"
 
     # Source experimental data
-    df = pd.read_csv(exp_path + "LF70_2.5W_Tz.csv")
+    df = pd.read_csv(exp_path + "LF30_1.0W_Tz.csv")
 
     T_exp = []
     for i in range(3, 6):
@@ -150,9 +161,16 @@ def eta_u_fobj(x):
     z_df = pd.read_csv(cwd + "/3600/vap_mesh.csv", skiprows=2, nrows=100)
 
     z = z_df.iloc[:, 0].values
+
     temp_mod = temp_df.iloc[:, 0].values
 
-    RMSE_tv = np.sqrt(np.mean((np.interp(z_exp, z, temp_mod) - T_exp[1]) ** 2))
+    # Compute vapour temperature residual
+
+    # Assign T(t=2400) as the optimal
+    temp_v_exp = T_exp[2]
+    temp_v_res = np.interp(z_exp, z, temp_mod) - temp_v_exp
+
+    RMSE_tv = np.sqrt(np.mean((np.interp(z_exp, z, temp_mod) - T_exp[2]) ** 2))
     print("Vapour temperature RMSE = %.3f K " % RMSE_tv)
 
     tl_cfd_name = cwd + "/postProcessing/singleGraph/3600/line_T.xy"
@@ -160,28 +178,56 @@ def eta_u_fobj(x):
     zl_cfd = tl_cfd_half.iloc[:, 0].values
     tl_cfd = tl_cfd_half.iloc[:, 1].values
 
-    RMSE_tl = np.sqrt(np.mean((np.interp(zl_exp, zl_cfd, tl_cfd) - tl_exp[1]) ** 2))
+    # Compute liquid temperature residual
+    temp_l_res = np.interp(zl_exp, zl_cfd, tl_cfd) - tl_exp[2]
+
+    RMSE_tl = np.sqrt(np.mean((np.interp(zl_exp, zl_cfd, tl_cfd) - tl_exp[2]) ** 2))
     print("Liquid temperature RMSE = %.3f K " % RMSE_tl)
 
-    L = (
+    L = [p_res, temp_v_res, temp_l_res]
+    loss = (
         70 * RMSE_p / np.mean(p_exp)
         + 20 * RMSE_tv / np.mean(T_exp[1])
         + 10 * RMSE_tl / np.mean(tl_exp[1])
     )
-    print("Loss = %.3f, eta = %.3f, U = %.3f" % (L, x[0], x[1]))
 
-    return L
+    # print(L)
+    print("Loss = %.3f, eta = %.3f, U = %.3f" % (loss, x[0], x[1]))
+
+    return loss
 
 
 # U, eta
-eta_0 = 0.97
-U_0 = 0.087
+eta_0 = 0.98
+U_0 = 0.1
 x0 = [eta_0, U_0]
 
 # Lower and upper bounds for parameter fitting
-lb = [0.95, 0.07]
-ub = [1, 0.15]
+eta_range = (0.97, 0.98)
+U_range = (0.255, 0.275)
+# Number of mesh points to evaluate
+Ns = 3
 
-scipy.optimize.least_squares(eta_u_fobj, x0, bounds=(lb, ub), max_nfev=14)
+# Brute force global optimisation
+x0, fval, grid, Jout = scipy.optimize.brute(
+    eta_u_fobj, ranges=(eta_range, (0.09, 0.13)), Ns=Ns, finish=None, full_output=True,
+)
+
+# Save into dictionary
+opti_dict = {"x0": x0, "fval": fval, "grid": grid, "Jout": Jout}
+
+with open("optimal.pkl", "wb") as f:
+    pickle.dump(opti_dict, f)
+
+
+print(opti_dict)
+
 
 # eta_u_fobj([0.96, 0.087])
+
+# Dual annealing
+# res = scipy.optimize.dual_annealing(
+#    eta_u_fobj, x0=x0, bounds=((0.98, 1), (0.09, 0.12)), maxiter=16, maxfun=20,
+# )
+#
+# print(res)

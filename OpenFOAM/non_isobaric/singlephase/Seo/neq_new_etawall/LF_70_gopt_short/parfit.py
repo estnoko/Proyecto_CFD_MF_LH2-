@@ -185,7 +185,6 @@ def eta_u_fobj(x):
         + 10 * RMSE_tl / np.mean(tl_exp[1])
     )
 
-    # print(L)
     print("Loss = %.3f, eta = %.3f, U = %.3f" % (loss, x[0], x[1]))
 
     return loss
@@ -205,7 +204,7 @@ Ns = 4
 # Brute force global optimisation
 x0, fval, grid, Jout = scipy.optimize.brute(
     eta_u_fobj,
-    ranges=((0.985, 0.995), (0.09, 0.13)),
+    ranges=((0.97, 0.99), (0.06, 0.10)),
     Ns=3,
     finish=None,
     full_output=True,
@@ -217,15 +216,12 @@ opti_dict = {"x0": x0, "fval": fval, "grid": grid, "Jout": Jout}
 with open("optimal.pkl", "wb") as f:
     pickle.dump(opti_dict, f)
 
-
 print(opti_dict)
-
-
-# eta_u_fobj([0.96, 0.087])
 
 # Dual annealing
 # res = scipy.optimize.dual_annealing(
-#    eta_u_fobj, x0=x0, bounds=((0.98, 1), (0.09, 0.12)), maxiter=16, maxfun=20,
+#     eta_u_fobj, x0=x0, bounds=((0.96, 1), (0.06, 0.10)), maxiter=6, maxfun=20,
 # )
-#
 # print(res)
+
+# eta_u_fobj([0.96, 0.087])

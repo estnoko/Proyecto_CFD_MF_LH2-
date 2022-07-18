@@ -45,48 +45,45 @@ deltaH          5517.7; //J/mol
 MW              28.014;
 
 // rho_L # Liquid nitrogen density
-rho_L 		804.906;
+rho_L 		    804.906;
 
 // Liquid thermal conductivity;
-k_L		    0.145; 
+k_L		        0.145; 
 
 // Overall heat transfer coefficient for the vapour phase
-U_dry 		0.0839;
+U_dry 		    0.03567;
 
 // Overall heat transfer coefficient for the liquid phase
-U_L         0.0839;
-U_bot	    0.0839;
+U_L         	0.03366;
+U_bot           0.03366; // Tank bottom
 
 // Storage tank properties
 d_i		    0.201;
 d_o 		0.203;
 tank_height	0.212727;
-
 // Initial liquid filling
-LF		0.717; 
-T_air  298.15; // K
+LF		    0.5154; 
+T_air  		298.15; // K
 // Vapour to liquid to total vapour heat ingress ratio
 
 // 1: equilibrium, 2: fixed r_q, 3: convection coefficient
-// 4: Analytical solutions
-
 vapourHeatTransferModel		5;
 h_VL		0.1;
-r_q		0.99; // Equilibrium model
+r_q		0.99; // Temperature profile
 
-// Conjugate heat  transfer
-eta_evap	0.985; // Heat partitioning calculation 	
+// Conjuagate heat transfer
+eta_evap	0.97; // Heat partitioning calculation 	
 
 // Number of nodes in the vapour vertical direction
 nz_V        100;
 
 // Analytical solutions parameters
-k_V 	 0.00717; // Wm^-2 K^-1
-k_V_roof 	 0.00717;
-U_roof 	 0.0839;
+k_V 	    0.00717; // Wm^-2 K^-1
+k_V_roof 	0.00717;
+U_roof 	    0.03567;
 gradT_roof 	0;
-q_roof		0;
-roof_BC		Robin;
+q_roof      0;
+roof_BC     Robin;
 
 // 1-D model
 // Evaporation coefficient
@@ -94,18 +91,18 @@ f_e	0.01; // 17;
 // Condensation coefficient
 f_c	0.01; // 17;
 
+// Liquid density coefficients
+rhoL_a0 1161.58;
+rhoL_a1 -4.595;
+rhoL_a2 0;
+rhoL_a3 0;
+
 // Vapour thermal conductivity coefficients
 // for liquid nitrogen
 kV_a0   -1.02395e-3;
 kV_a1   1.12716e-4;
 kV_a2   -9.13665e-8;
 kV_a3   5.17227e-11;
-
-// Liquid density coefficients
-rhoL_a0 1161.58;
-rhoL_a1 -4.595;
-rhoL_a2 0;
-rhoL_a3 0;
 
 // Antoine coefficients
 // Based on  log10(P|bar)
@@ -117,8 +114,8 @@ C       -6.788;
 // Calcuates the initial vapour temperature profiles
 // from experimental data
 
-temp_v_a0   77.401;
-temp_v_a1   -1.7491;
-temp_v_a2   11.597;
-temp_v_a3   -3.5441;
-// ************************************************************************* //
+temp_v_a0   77.195;
+temp_v_a1   3.0773;
+temp_v_a2   4.3278;
+temp_v_a3   -9.773e-1;
+// ****************************************************** //

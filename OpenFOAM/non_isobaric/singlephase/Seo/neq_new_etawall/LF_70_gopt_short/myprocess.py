@@ -25,9 +25,6 @@ def source_p_exp(
 
 import subprocess
 
-return_code = subprocess.call("ls")
-print(return_code)
-
 # Source exp data
 t_exp, p_exp = source_p_exp("Seo_LF70_2.5W_exp.csv")
 
@@ -90,7 +87,7 @@ def eta_u_fobj(x):
     # print(subs_eta)
 
     # Writing to file
-    with open(cwd + "/constant/transportProperties2", "w") as file:
+    with open(cwd + "/constant/transportProperties", "w") as file:
         # Replace eta_evap
         f = f.replace(eta_line, new_eta_line)
         for idx, U_line in enumerate(U_lines):
@@ -98,11 +95,18 @@ def eta_u_fobj(x):
 
         file.write(f)
 
+        # Create liquid temperature files
+    with open("del.log", "w") as outfile:
+        subprocess.run(["rm", "-r", "postProcessing"], stdout=outfile)
+
     # Run OpenFOAM!
-    # result = subprocess.run("buoyantBoussinesqPvapFoam", capture_output=True)
 
     with open("simulation.log", "w") as outfile:
         subprocess.run("buoyantBoussinesqPvapFoam", stdout=outfile)
+
+    # Create liquid temperature files
+    with open("tl.log", "w") as outfile:
+        subprocess.run(["postProcess", "-func", "singleGraph"], stdout=outfile)
 
     # Read pressure function object
     df = concat_of_fobjs(cwd, fobj_name="p_average")
@@ -139,29 +143,30 @@ def eta_u_fobj(x):
     # Translate the profile to the itnerface
     z_exp = z_exp - height * LF
 
-    temp_df = pd.read_csv(cwd + "/10/vap_temp.csv", skiprows=2, nrows=100)
-    z_df = pd.read_csv(cwd + "/10/vap_mesh.csv", skiprows=2, nrows=100)
+    temp_df = pd.read_csv(cwd + "/2400/vap_temp.csv", skiprows=2, nrows=100)
+    z_df = pd.read_csv(cwd + "/2400/vap_mesh.csv", skiprows=2, nrows=100)
 
     z = z_df.iloc[:, 0].values
     temp_mod = temp_df.iloc[:, 0].values
 
-    RMSE_tv = np.sqrt(np.mean((np.interp(z_exp, z, temp_mod) - T_exp[0]) ** 2))
+    RMSE_tv = np.sqrt(np.mean((np.interp(z_exp, z, temp_mod) - T_exp[1]) ** 2))
     print("Vapour temperature RMSE = %.3f K " % RMSE_tv)
 
-    tl_cfd_name = cwd + "/postProcessing/singleGraph/10/line_T.xy"
+    tl_cfd_name = cwd + "/postProcessing/singleGraph/2400/line_T.xy"
     tl_cfd_half = pd.read_csv(tl_cfd_name, sep="\t", header=None)
     zl_cfd = tl_cfd_half.iloc[:, 0].values
     tl_cfd = tl_cfd_half.iloc[:, 1].values
 
-    RMSE_tl = np.sqrt(np.mean((np.interp(zl_exp, zl_cfd, tl_cfd) - tl_exp[0]) ** 2))
+    RMSE_tl = np.sqrt(np.mean((np.interp(zl_exp, zl_cfd, tl_cfd) - tl_exp[1]) ** 2))
     print("Liquid temperature RMSE = %.3f K " % RMSE_tl)
 
     L = (
-        RMSE_p / np.mean(p_exp)
-        + RMSE_tv / np.mean(T_exp[0])
-        + RMSE_tl / np.mean(tl_exp[0])
+        70 * RMSE_p / np.mean(p_exp)
+        + 20 * RMSE_tv / np.mean(T_exp[1])
+        + 10 * RMSE_tl / np.mean(tl_exp[1])
     )
-    print("Loss = %.3f", L)
+    print("Loss = %.3f, eta = %.3f, U = %.3f" % (L, x[0], x[1]))
+
     return L
 
 
@@ -171,8 +176,9 @@ U_0 = 0.087
 x0 = [eta_0, U_0]
 
 # Lower and upper bounds for parameter fitting
-lb = [0.9, 0.06]
-ub = [1, 0.2]
+lb = [0.95, 0.07]
+ub = [1, 0.15]
 
-scipy.optimize.least_squares(eta_u_fobj, x0, bounds=(lb, ub), max_nfev=10)
-eta_u_fobj([0.96, 0.087])
+scipy.optimize.least_squares(eta_u_fobj, x0, bounds=(lb, ub), max_nfev=14)
+
+# eta_u_fobj([0.96, 0.087])

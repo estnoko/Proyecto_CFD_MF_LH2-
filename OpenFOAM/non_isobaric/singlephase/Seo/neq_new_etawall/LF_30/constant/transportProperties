@@ -51,10 +51,12 @@ rho_L 		804.906;
 k_L		0.145; 
 
 // Overall heat transfer coefficient for the vapour phase
-U_dry 		0.0012;
+U_dry 		0.0270;
 
 // Overall heat transfer coefficient for the liquid phase
-U_L         0.1165;
+U_L         0.0255; // Tank walls
+U_bot       0.0255; // Tank bottom
+
 
 // Storage tank properties
 d_i		    0.201;
@@ -71,7 +73,7 @@ h_VL		0.1;
 r_q		0.99; // Set < 1 to ensure non-equilibrium evaporation
 
 // Conjugate heat transfer
-eta_evap	0.99; // Heat partitioning calculation 	
+eta_evap	0.95; // Heat partitioning calculation 	
 
 // Number of nodes in the vapour vertical direction
 nz_V        100;
@@ -79,16 +81,16 @@ nz_V        100;
 // Analytical solutions parameters
 k_V 	 0.00717; // Wm^-2 K^-1
 k_V_roof 	 0.00717;
-U_roof 	 0.0012;
+U_roof 	 0.027;
 gradT_roof 	0;
 q_roof		0;
-roof_BC		Neumann;
+roof_BC		Robin;
 
 // 1-D model
 // Evaporation coefficient
-f_e	0.01;
+f_e	0.01; // 17;
 // Condensation coefficient
-f_c	0.01;
+f_c	0.01; // 17;
 
 // Liquid density coefficients
 rhoL_a0 1161.58;
@@ -108,4 +110,14 @@ kV_a3   5.17227e-11;
 A       3.7362;
 B       264.651;
 C       -6.788;
+
+// Initial vapour temperature coefficients
+// Calcuates the initial vapour temperature profiles
+// from experimental data
+
+temp_v_a0   76.715;
+temp_v_a1   10.080;
+temp_v_a2   -3.4913;
+temp_v_a3   2.2839;
+
 // ************************************************************************* //

@@ -31,13 +31,23 @@ t_exp, p_exp = source_p_exp("Seo_LF70_2.5W_exp.csv")
 
 # Source model data
 
-# Get current working directory
-cwd = os.getcwd()
 
-# Read pressure function object
-df = concat_of_fobjs(cwd, fobj_name="p_average")
+def eta_u_fobj(x):
+    """
+    Objective function to minimize the error in
+    pressure, vapour temperature and liquid temperature
 
-# Extract time and pressure
-t_mod = df["Time"].values
-p_mod = df["p_average"].values
+    x: np.array
+        x[0]: evaporative fraction eta_w
+        x[1]: overall heat transfer coefficient U
+    """
+    # Get current working directory
+    cwd = os.getcwd()
+
+    # Read pressure function object
+    df = concat_of_fobjs(cwd, fobj_name="p_average")
+
+    # Extract time and pressure
+    t_mod = df["Time"].values
+    p_mod = df["p_average"].values
 
