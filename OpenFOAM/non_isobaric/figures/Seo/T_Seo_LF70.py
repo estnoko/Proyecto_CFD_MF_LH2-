@@ -35,9 +35,9 @@ temp_names = [
 ]
 
 fnames_mod = [
-    "singlephase/Seo/LF_30_neq_fit",
-    "singlephase/Seo/LF_50_neq_fit",
-    "singlephase/Seo/LF_70_neq_fit",
+    "singlephase/Seo/vap1d/LF_30",
+    "singlephase/Seo/vap1d/LF_50",
+    "singlephase/Seo/vap1d/LF_70",
 ]
 
 Tlz_arr = []

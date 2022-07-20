@@ -8,6 +8,15 @@ dimensionedScalar beta
     laminarTransport
 );
 
+// string vapourHeatTransferModel("vapourHeatTransferModel");
+dimensionedScalar vapourHeatTransferModel("vapourHeatTransferModel", dimless, laminarTransport);
+
+// Vapour temperature polynomial
+dimensionedScalar temp_v_a0("temp_v_a0", dimless, laminarTransport);
+dimensionedScalar temp_v_a1("temp_v_a1", dimless, laminarTransport);
+dimensionedScalar temp_v_a2("temp_v_a2", dimless, laminarTransport);
+dimensionedScalar temp_v_a3("temp_v_a3", dimless, laminarTransport);
+
 // Reference temperature [K]
 dimensionedScalar TRef("TRef", dimTemperature, laminarTransport);
 
@@ -66,6 +75,12 @@ dimensionedScalar T_vap(T_sat);
 if (r_q.value() < 1){
     T_vap = Tvap[1];
 } 
+
+// Calculate average vapour temperature
+if (vapourHeatTransferModel.value() == 5)
+{
+    T_vap = temp_v_a0 + temp_v_a1/2 + temp_v_a2/3 + temp_v_a3/4;
+}
 
 dimensionedScalar Tv_roof(T_vap);
 
@@ -134,18 +149,22 @@ volScalarField V_tankfield
 );
 
 // Defining number of moles evaporated
-// dimensionedScalar n_evaporated = pvap[1] * V_vap / (8.314 * T_sat); // Ideal gas
-dimensionedScalar n_evaporated = n_evap[1];
-dimensionedScalar nvap_dt = 0; // Number of moles evaporated at each time-step
+dimensionedScalar n_evaporated = pvap[1] * V_vap / (8.314 * T_sat);
+// dimensionedScalar n_evaporated = n_evap[1];
+// Number of moles evaporated at each time-step
+
+dimensionedScalar nvap_dt = 0; 
 dimensionedScalar A_dry = V_vap/A_T * constant::mathematical::pi * d_i;
+
 dimensionedScalar A_wet = (V_tank-V_vap)/A_T * constant::mathematical::pi * d_i;
+
 dimensionedScalar qL_int_flux = 0;
+
 dimensionedScalar Q_V = U_dry * A_dry*(T_air.value()-T_vap);// Vapour heat ingress
 // Heat transfer from the wall that produces evaporation
 // through wall boiling / W
 dimensionedScalar Q_L_wb(0);
-// string vapourHeatTransferModel("vapourHeatTransferModel");
-dimensionedScalar vapourHeatTransferModel("vapourHeatTransferModel", dimless, laminarTransport);
+
 // eta evap: heat transfer partitioning q = q_e/q_tot (add quenching in future models)
 dimensionedScalar eta_evap("eta_evap", dimless, laminarTransport); // Internal diameter [m]
 
@@ -192,6 +211,9 @@ dimensionedScalar kV_a0("kV_a0", dimless, laminarTransport);
 dimensionedScalar kV_a1("kV_a1", dimless, laminarTransport);
 dimensionedScalar kV_a2("kV_a2", dimless, laminarTransport);
 dimensionedScalar kV_a3("kV_a3", dimless, laminarTransport);
+
+
+
 
 // Number of nodes in the vertical subdomain
 dimensionedScalar nz_V("nz_V", dimless, laminarTransport);

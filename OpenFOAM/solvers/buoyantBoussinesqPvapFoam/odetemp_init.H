@@ -15,7 +15,9 @@
     ode_temp.r_q = r_q;
     ode_temp.h_VL = h_VL;
     ode_temp.A_T = A_T;
+    // Conjugate heat transfer
     ode_temp.U_dry = U_dry;
+    ode_temp.eta_evap = eta_evap;
     ode_temp.d_o = d_o;
     ode_temp.d_i = d_i;
     ode_temp.dmdt = dmdt;
@@ -26,13 +28,18 @@
 
     // Initialise vapor temperature at the saturation temperature
     // of the stored cryogen at the initial conditions
-    for(label i=0; i <= temp_v.size(); i++)
-    {
-        temp_v[i] = T_vap.value();
-    }
-    ode_temp.dz_v = dz_v;
+
     // Initialise dimensionless mesh
     for(label i=0; i < nz_v; i++)
     {
         vapour_mesh[i] = 1.0/(nz_v-1) * i;
     }
+
+    for(label i=0; i <= temp_v.size(); i++)
+    {
+        // temp_v[i] = T_vap.value();
+        temp_v[i] = temp_v_a0.value() + temp_v_a1.value() * vapour_mesh[i] +
+        temp_v_a2.value() * pow(vapour_mesh[i], 2) +
+        temp_v_a3.value() * pow(vapour_mesh[i], 3);
+    }
+    ode_temp.dz_v = dz_v;

@@ -118,7 +118,6 @@ boundaryField
             U_L *= (V_tank[1] - V_vap[1])/(V_tank[1]*(LF));
             Info << " U_L_corrected = " << U_L << " W m^-2 K^-1 " << endl;
             const scalar T_air = readScalar(transport.lookup("T_air"));
-	        const scalar eta_evap = readScalar(transport.lookup("eta_evap"));  
             const scalarField k_eff = alphaEffWall*rhoWall*Cp;
 
     		bool debug = false;
@@ -141,7 +140,7 @@ boundaryField
             // Update boundary conditions
             this->refValue() = T_air;
             this->refGrad() = 0;       // 0 for convection-conduction bc
-            this->valueFraction() = 1.0/(1.0 + k_eff/((1-eta_evap)*U_L*(1/deltaCoeffs)) ); // Robin BC
+            this->valueFraction() = 1.0/(1.0 + k_eff/(U_L*(1/deltaCoeffs)) ); // Robin BC
         #};
     }
 
