@@ -265,7 +265,7 @@ public:
             S_c = 0;
         }
 
-        S_wall = 4 * U_dry.value() * (1-eta_evap) * d_o.value() / pow(d_i.value(),2) *
+        S_wall = 4 * U_dry.value() * (1-eta_evap.value()) * d_o.value() / pow(d_i.value(),2) *
         (T_air.value()-temp_v[i]);
         // Heat diffusion
         dtv_dt = alpha_v * (temp_v[i+1] - 2*temp_v[i] + temp_v[i-1]) / pow(dz_v,2)
@@ -276,7 +276,7 @@ public:
         alpha_v/k_V.value() * S_wall - S_c;
                 // Info << "dtv_dt" << dtv_dt << "K/s" << endl;
         dTv_dt[i] = dtv_dt.value();
-
+        
         if(debug)
             {
             Info << "Diffusion term = " << alpha_v * (temp_v[i+1] - 2*temp_v[i] + temp_v[i-1]) / pow(dz_v,2) 
@@ -287,6 +287,7 @@ public:
             } 
     }
 
+    // Extrapolate temperature derivative, independent of Robin or Neumann BCs
     dTv_dt[temp_v.size()-1] = 1/3.0 * ( 4*dTv_dt[temp_v.size()-2] - dTv_dt[temp_v.size()-3]);
 
     }
@@ -398,9 +399,8 @@ int main(int argc, char *argv[])
 
     p_RK[0] = pvap[1];
     // Initialize temperature
-    if (r_q.value() < 1){
-        T_vap = Tvap[1];
-    } else {
+    if (r_q.value() == 1)
+    {
         T_vap = p_RK[0] / (8.314 * rho_gas);
     }
 
@@ -516,8 +516,8 @@ int main(int argc, char *argv[])
         Info << "A_wet = " << A_wet.value() << " m2 " << endl;
 
         // Vapor heat ingress through the roof and bottom
-        Q_V = U_dry * A_dry * (1-eta_evap) * (T_air.value()-T_vap.value()) + 
-            U_roof * A_T * (1-eta_evap) * (T_air.value() - Tv_roof.value());
+        Q_V = U_dry * A_dry * (1-eta_evap.value()) * (T_air.value()-T_vap.value()) + 
+            U_roof * A_T * (1-eta_evap.value()) * (T_air.value() - Tv_roof.value());
 
         Info << "Tv_roof = " << Tv_roof.value() << " K " << endl;
         Info << "Q_roof = " << U_roof * A_T * (T_air.value() - Tv_roof.value()) << "W" << endl;
@@ -527,7 +527,8 @@ int main(int argc, char *argv[])
         // Calculate wall boiling assuming that a eta_evap fraction
         // of the vapour heat ingress is transferred directly
         // to the interface as latent heat.
-        Q_L_wb = eta_evap * U_dry.value() * A_dry.value() * (T_air.value() - T_sat.value());
+        Q_L_wb = eta_evap * U_dry.value() * A_dry.value() * (T_air.value() - T_vap);
+
         Info << "Q_L_wb = " << Q_L_wb.value() << endl;
 
         // Store old density and volume
@@ -577,8 +578,9 @@ int main(int argc, char *argv[])
         }
         else if (roof_bc == "Robin")
         {
-           temp_v[nz_v-1] = (U_roof.value()/k_V.value() * 2.0 * dz_v * T_air.value() + 2.0 * temp_v[nz_v-2] - 1.0/2.0 * temp_v[nz_v-3]) /
-           (3.0/2.0 + U_roof.value()/k_V.value() * 2.0 * dz_v);
+           temp_v[nz_v-1] = (U_roof.value() * (1-eta_evap.value()) /k_V.value() * 2.0 * dz_v * T_air.value() +
+            2.0 * temp_v[nz_v-2] - 1.0/2.0 * temp_v[nz_v-3]) /
+           (3.0/2.0 + U_roof.value() * (1-eta_evap.value()) /k_V.value() * 2.0 * dz_v);
         }
         
 
