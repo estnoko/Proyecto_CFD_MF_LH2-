@@ -24,10 +24,10 @@ forAll(mesh.C(),i)
       // Set cell temperature to T_sat
       T[i] = T[i] + (T_sat_z.value()-T[i])*relax;
       // Debug prints
-      Info << " T[i] = " << T[i] << endl;
-      Info << "Mesh cell center " << mesh.C()[i].z() << endl;
-      Info << "P_rgh = " << prgh << " Pa " << endl;
-      Info << "T_sat = " << T_sat_z.value() << "K" << endl;
+      // Info << " T[i] = " << T[i] << endl;
+      // Info << "Mesh cell center " << mesh.C()[i].z() << endl;
+      // Info << "P_rgh = " << prgh << " Pa " << endl;
+      // Info << "T_sat = " << T_sat_z.value() << "K" << endl;
    }
 }
 // As calculations are made in the whole cylindrical tank, the cylinder
