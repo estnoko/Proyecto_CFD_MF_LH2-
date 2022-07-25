@@ -161,7 +161,8 @@ def source_tl_exp(filename, exp_path, height, LF):
 
     # Include phase column to facilitate plotting
     df["phase"] = "liquid"
-    print(df)
+    # debug print
+    # print(df)
     df["phase"][df.loc[:, "z"] / height > LF] = "vapour"
 
     # Create empty liquid temperature array
@@ -333,6 +334,7 @@ def of_update_dict(casedir, x):
     for idx, U_line in enumerate(U_lines):
         new_U_lines.append(U_line.replace(subs_U[idx], str(x[1]) + ";"))
 
+    # debut prints
     print(new_eta_line)
     print(new_U_lines)
     # print(subs_eta)

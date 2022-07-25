@@ -119,9 +119,15 @@ def compare_BOG(case_dir, results_path, tank, v_r=0.03, U_corr=False, title=None
     plt.plot(df_matlab.iloc[:, 0], evap_matlab, color="indigo", linestyle="--")
 
     # Save trends to file
-    bog_df = pd.DataFrame({'Time': time, 'BOG_cfd': bog_cfd,
-        'BOG_matlab': bog_matlab, 'vaprate_cfd':df_cfd["evap_rate"].values,
-        'vaprate_matlab': evap_matlab })
+    bog_df = pd.DataFrame(
+        {
+            "Time": time,
+            "BOG_cfd": bog_cfd,
+            "BOG_matlab": bog_matlab,
+            "vaprate_cfd": df_cfd["evap_rate"].values,
+            "vaprate_matlab": evap_matlab,
+        }
+    )
     bog_df.to_csv(results_path + "CFD/" + case_dir + "/bog_df.csv")
 
     # Plot analytical evaporation rate
@@ -495,3 +501,76 @@ def plot_fobj(df, xlabel=None, ylabel=None, title=None):
     plt.xlabel(xlabel, size=14)
     plt.ylabel(ylabel, size=14)
     plt.show()
+
+
+def plot_tvap(z_exp, Tv_exp, z_mod, temp_mod):
+    """
+    Plots experimental and predicted vapour temperature profiles
+    across several timesteps. The routine was generated to plot
+    Seo et al. (2010) and Kang et al. (2018) experimental results
+    for nitrogen evaporation in a vertically orientated vessel.
+
+    Inputs:
+        z_exp: experimental vapour height, z=0 is the interface / m
+        z_mod: model input for vapour height / m
+        Tv_exp: experimental vapour temperature matrix z = rows, t = columns
+        temp_mod: predicted vapour temperature matrix.
+
+    """
+    colors = ["#525252", "#ca0020", "#f4a582", "#92c5de", "#0571b0", "#0531b0"]
+    height_labels = [
+        "t = 0min",
+        "t = 20 min",
+        "t = 40 min",
+        "t = 60 min",
+        "t = 80 min",
+        "t = 87 min",
+    ]
+
+    for i in range(len(Tv_exp)):
+        # Plot experimental data
+        plt.plot(
+            Tv_exp[i],
+            z_exp,
+            color=colors[i],
+            ls="",
+            label=height_labels[i] + ", exp",
+            marker="o",
+        )
+    # Plot simulation results
+
+    # Add experimental initial conditions as a line
+    # in the model data to sort dimensional inconsistency
+    if len(temp_mod) != len(Tv_exp):
+        z_mod.insert(0, z_exp)
+        temp_mod.insert(0, Tv_exp[0])
+
+    for i in range(len(temp_mod)):
+        plt.plot(
+            temp_mod[i],
+            z_mod[i],
+            color=colors[i],
+            ls="-",
+            label=height_labels[i] + ", mod",
+        )
+
+    plt.ylabel("Vapour height / m", size=13)
+    plt.xlabel("Temperature / K", size=13)
+    plt.tick_params(labelsize=12)
+    plt.legend(ncol=2, loc="lower right", fontsize=11, bbox_to_anchor=(0.78, -0.4))
+
+    # Plot RMSE
+    rmse_av = 0
+    for i in range(len(temp_mod)):
+        # Drop nan values in the data before calculating RMSE
+        z_clean = z_exp[~np.isnan(Tv_exp[i])]
+        t_mod_int = np.interp(z_clean, z_mod[i], temp_mod[i])
+        temp_exp_clean = Tv_exp[i][~np.isnan(Tv_exp[i])]
+        rmse = np.mean(np.sqrt((t_mod_int - temp_exp_clean) ** 2))
+        rmse_av = rmse_av + rmse
+        print("time = " + height_labels[i])
+        print("RMSE = %.1f K" % rmse)
+    rmse_av = rmse_av / len(temp_mod)
+    print("Averaging RMSE across all timesteps")
+    print("RMSE = %.1f K" % rmse_av)
+    return

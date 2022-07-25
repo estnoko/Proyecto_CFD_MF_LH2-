@@ -9,6 +9,7 @@ from .plot import plot_qvl_time  # noqa
 from .plot import plot_temp_vap  # noqa
 from .plot import plot_drho_dt  # noqa
 from .plot import plot_temp_cfd  # noqa
+from .plot import plot_tvap  # noqa
 from .plot_valid_vout import plot_valid_vout  # noqa
 from .time_average import time_average  # noqa
 from .source_Tvz_CFD import source_Tvz_CFD  # noqa
