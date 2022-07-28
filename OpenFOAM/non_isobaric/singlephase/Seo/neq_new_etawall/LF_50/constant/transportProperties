@@ -51,11 +51,11 @@ rho_L 		    804.906;
 k_L		        0.145; 
 
 // Overall heat transfer coefficient for the vapour phase
-U_dry 		    0.03567;
+U_dry 		    0.036;
 
 // Overall heat transfer coefficient for the liquid phase
-U_L         	0.03366;
-U_bot           0.03366; // Tank bottom
+U_L         	0.036;
+U_bot           0.0001; // Tank bottom
 
 // Storage tank properties
 d_i		    0.201;
@@ -72,7 +72,7 @@ h_VL		0.1;
 r_q		0.99; // Temperature profile
 
 // Conjuagate heat transfer
-eta_evap	0.97; // Heat partitioning calculation 	
+eta_evap	0.9595; // Heat partitioning calculation 	
 
 // Number of nodes in the vapour vertical direction
 nz_V        100;
@@ -80,7 +80,7 @@ nz_V        100;
 // Analytical solutions parameters
 k_V 	    0.00717; // Wm^-2 K^-1
 k_V_roof 	0.00717;
-U_roof 	    0.03567;
+U_roof 	    0.036;
 gradT_roof 	0;
 q_roof      0;
 roof_BC     Robin;

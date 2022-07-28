@@ -51,7 +51,7 @@ rho_L 		804.906;
 k_L		    0.145; 
 
 // Overall heat transfer coefficient for the vapour phase
-U_dry 		0.1;
+U_dry 		0.08844;
 
 // Overall heat transfer coefficient for the liquid phase
 U_L         0.1;
@@ -75,7 +75,7 @@ h_VL		0.1;
 r_q		0.99; // Equilibrium model
 
 // Conjugate heat  transfer
-eta_evap	0.99; // Heat partitioning calculation 	
+eta_evap	0.9796; // Heat partitioning calculation 	
 
 // Number of nodes in the vapour vertical direction
 nz_V        100;
@@ -83,7 +83,7 @@ nz_V        100;
 // Analytical solutions parameters
 k_V 	 0.00717; // Wm^-2 K^-1
 k_V_roof 	 0.00717;
-U_roof 	 0.1;
+U_roof 	 0.08844;
 gradT_roof 	0;
 q_roof		0;
 roof_BC		Robin;

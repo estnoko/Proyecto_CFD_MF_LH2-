@@ -574,3 +574,46 @@ def plot_tvap(z_exp, Tv_exp, z_mod, temp_mod):
     print("Averaging RMSE across all timesteps")
     print("RMSE = %.1f K" % rmse_av)
     return
+
+def plot_tl(z_exp, Tl_exp, z_mod, temp_mod):
+    colors = ["#525252", "#ca0020", "#f4a582", "#92c5de", "#0571b0", "#0531b0"]
+    height_labels = ['t = 0min', 't = 20 min', 't = 40 min', 't = 60 min', 't = 80 min', 't = 87 min']
+
+    for i in range(len(Tl_exp)):
+        plt.plot(
+            Tl_exp[i],
+            z_exp,
+            color=colors[i],
+            ls="",
+            label=height_labels[i] + ", exp",
+            marker="o",
+        )
+    
+    if (len(temp_mod) != len(Tl_exp)):
+        z_mod.insert(0, z_exp) 
+        temp_mod.insert(0, Tl_exp[0])
+
+    for i in range(len(temp_mod)):
+        plt.plot(temp_mod[i], z_mod[i], color=colors[i], ls="-", label = height_labels[i] + ", mod")
+
+    
+    plt.ylabel("Liquid height / m", size=13)
+    plt.xlabel("Temperature / K", size=13)
+    plt.tick_params(labelsize=12)
+    plt.legend(ncol=2, loc="lower right", fontsize=11, bbox_to_anchor=(0.78, -0.4))
+
+    # Calculate RMS
+    rmse_av = 0
+    for i in range(len(temp_mod)):
+        z_clean = z_exp[~ np.isnan(Tl_exp[i])]
+        t_mod_int = np.interp(z_clean, z_mod[i], temp_mod[i])
+        # Drop NA to RMSE calculation
+        temp_exp_clean = Tl_exp[i][~ np.isnan(Tl_exp[i])] 
+        rmse = np.mean(np.sqrt((t_mod_int - temp_exp_clean)**2))
+        rmse_av = rmse_av + rmse
+        print('time = ' + height_labels[i])
+        print('RMSE = %.1f K' % rmse)
+    rmse_av = rmse_av/len(temp_mod)
+    print('Averaging RMSE across all timesteps')
+    print('RMSE = %.1f K' % rmse_av)
+    # plt.plot(temp_mod, z_mod, 'r-', label = 'mod')

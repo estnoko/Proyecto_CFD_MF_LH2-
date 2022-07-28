@@ -17,13 +17,13 @@ FoamFile
 
 application     buoyantBoussinesqPvapFoam;
 
-startFrom       latestTime;
+startFrom       startTime;
 
 startTime       0;
 
 stopAt          endTime;
 
-endTime         2600;
+endTime         3600;
 
 deltaT          1e-3;
 
