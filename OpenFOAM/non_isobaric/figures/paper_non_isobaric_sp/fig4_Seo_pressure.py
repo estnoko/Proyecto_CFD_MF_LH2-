@@ -1,34 +1,58 @@
 """
-Fig 4. Compares pressure build-up predicted by the SP
+Fig. 4: compares pressure build-up predicted by the SP
 model and experiments for three different liquid fillings
 """
 import pandas as pd  # data handling
 import numpy as np  # interpolation
 import matplotlib.pyplot as plt
+from matplotlib import cm
 
-# Source data
-df_exp = pd.read_csv("LF_70_exp.csv")
-df_mod = pd.read_csv("LF_70_mod.csv")
+cividis = cm.get_cmap("cividis", 8)
 
-# Unpack
-t_exp = df_exp["Time / s"]
-p_exp = df_exp["Pressure / Pa"] / 1e3
-t_mod = df_mod["Time / s"]
-p_mod = df_mod["Pressure / Pa"] / 1e3
+# Unpack: create empty lists
+t_exp = []
+t_mod = []
+p_exp = []
+p_mod = []
 
-# Debug prints
-# print("df_exp", df_exp.head())
-# print("df_mod", df_mod.head())
+# Source and transform
+fnames = ["LF_70", "LF_50", "LF_30"]
+for name in fnames:
+    df_exp = pd.read_csv(name + "_exp.csv")
+    df_mod = pd.read_csv(name + "_mod.csv")
+    # Unpack time
+    t_exp.append(df_exp["Time / s"])
+    t_mod.append(df_mod["Time / s"])
+    # Unpack pressure and transform to kPa
+    p_exp.append(df_exp["Pressure / Pa"] / 1e3)
+    p_mod.append(df_mod["Pressure / Pa"] / 1e3)
 
-# Plot
-plt.plot(t_exp, p_exp, "bo", label="LF = 0.7, Exp.")
-plt.plot(t_mod, p_mod, "b-", label="CFD")
+
+# Option 2: Viridis
+colours = [cividis(1 / 4), cividis(2 / 4), cividis(3 / 4)]
+
+# colours = ["#525252", "#ca0020", "#f4a582", "#92c5de", "#0571b0"]
+labels = [
+    name.split("_")[0] + " = " + str(int(name.split("_")[1]) / 100) for name in fnames
+]
+plt.figure(figsize=[6, 6])
+for i in range(len(fnames)):
+    plt.plot(t_exp[i], p_exp[i], "o", label=labels[i] + " Exp.", color=colours[i])
+
+for i in range(len(fnames)):
+    plt.plot(t_mod[i], p_mod[i], "-", label=" CFD", color=colours[i])
+
+# Aesthetics
+# Set minimum and maximum
+plt.xlim([0, max([max(t) for t in t_exp]) * 1.02])
+plt.ylim([0.98 * min([min(p) for p in p_exp]), max([max(p) for p in p_exp]) * 1.02])
 plt.tick_params(labelsize=12)
 plt.ylabel("Pressure / kPa", size=13)
 plt.xlabel("Time / s", size=13)
-plt.legend(ncol=2)
-plt.savefig("fig4_Seo_P.png", dpi=600)
+plt.legend(ncol=2, fontsize=12)
+plt.savefig("fig4_Seo_P.png", dpi=600, bbox_inches="tight")
 
-p_mod_int = np.interp(t_exp, t_mod, p_mod)
-rmse = np.mean(np.sqrt((p_mod_int - p_exp) ** 2))
-print("RMSE = %.1f Pa" % rmse)
+savedir = "/mnt/d/GDrive/Research/cryogenic_storage/4_self-pressurization/figures/"
+plt.savefig(savedir + "fig4_Seo_P.png", dpi=600, bbox_inches="tight")
+plt.savefig(savedir + "fig4_Seo_P.svg", bbox_inches="tight")
+
