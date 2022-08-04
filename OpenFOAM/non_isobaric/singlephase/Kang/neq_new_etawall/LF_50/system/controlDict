@@ -23,7 +23,7 @@ startTime       0;
 
 stopAt          endTime;
 
-endTime         6540;
+endTime         8000;
 
 deltaT          1e-3;
 
