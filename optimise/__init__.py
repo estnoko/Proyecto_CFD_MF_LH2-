@@ -10,4 +10,7 @@ from .data_source import source_tv_mod
 from .data_source import source_tl_mod
 from .data_source import of_update_dict
 
+
+
 from .fit_non_isobaric import run_openfoam
+from .fit_non_isobaric import update_eta_U

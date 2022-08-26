@@ -165,3 +165,50 @@ def eta_u_fobj(
         subprocess.run(["rm", "-r", "postProcessing"], stdout=outfile)
 
     return loss
+
+def update_eta_U(zv_exp, zv_mod, tv_exp, tv_mod, t_exp, t_mod, p_exp, p_mod, eta_1, U_1, method='integral'):
+    '''
+    Parameter fitting iteration for evaporative fraction (eta)
+    and overall heat transfer coefficient U
+    from buoyantBoussinesqPimpleFoam simulations.
+    '''
+    # Clean vapour height data
+    zv_clean_i = zv_exp[~ np.isnan(tv_exp[0])]
+    zv_clean_f = zv_exp[~ np.isnan(tv_exp[-1])]
+    
+    # Interpolate modelled results to the experimental grid
+    tv_int_i = np.interp(zv_clean_i, zv_mod[0], tv_mod[0])
+    tv_int_f = np.interp(zv_clean_f, zv_mod[-1], tv_mod[-1])
+    
+    if method == 'integral':
+        # Calculate average increase in temperature
+        dT_exp = tv_exp[-1][~ np.isnan(tv_exp[-1])] - tv_exp[0][~ np.isnan(tv_exp[0])]
+        dT_mod = tv_int_f - tv_int_i
+        # Calculates r_q = q_exp/q_mod ~ dT_exp/dT_mod
+        r_q = np.mean(dT_exp)/np.mean(dT_mod)
+    elif method == 'gradient':
+        # Compare slops at steady state
+        dT_exp = np.mean(np.diff(tv_exp[-1][~ np.isnan(tv_exp[-1])])/np.diff(zv_clean_f))
+        dT_mod = np.mean(np.diff(tv_int_f)/np.diff(zv_clean_f))
+        r_q = dT_exp/dT_mod
+    else:
+        r_q = 1
+    print("r_q = %.3f" % r_q)
+
+    # To modify the wall boiling term q_wb, we postulate
+    # dPdt ~ q_evap
+    # Hence r_wb = dPdt_exp/dPdt_mod ~ q_wb_new/q_wb_old
+    P_mod_av = np.mean(np.interp(t_exp,t_mod,p_mod))
+    P_exp_av = np.mean(p_exp)
+    r_wb = P_exp_av/P_mod_av
+    print('r_wb = %.3f ' % r_wb)
+    
+    # Finally, with these quantities we update the new values for the
+    # evaporative fraction (eta) and the overall wall heat transfer
+    # coefficient U
+
+    K = r_wb/r_q * eta_1/(1-eta_1)
+    eta_2 = K/(K+1)
+    U_2 = (r_wb) * U_1 * eta_1/eta_2
+    print('U_2 = %.4f, eta_2 = %.4f' % (U_2, eta_2))
+    return eta_2, U_2
