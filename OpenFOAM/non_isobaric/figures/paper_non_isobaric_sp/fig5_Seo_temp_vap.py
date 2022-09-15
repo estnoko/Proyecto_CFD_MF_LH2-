@@ -38,6 +38,7 @@ for name in fnames:
 # Plot experimental temperature for each timestep and
 
 n_plots = len(fnames)
+print(n_plots)
 fig, axs = plt.subplots(1, n_plots, figsize=[5 * n_plots, 5])
 
 for i in range(n_plots):
@@ -113,4 +114,4 @@ plt.savefig(savedir + "fig5_Seo_temp_vap.svg", bbox_inches="tight")
 plt.savefig(savedir + "fig5_Seo_temp_vap.png", dpi=600, bbox_inches="tight")
 
 # Note: instead of using legends, annotations on top of data will be used
-# as this increase intrepretability and is more inclusive
+# as this increase intrepretability and it is more inclusive

@@ -1,10 +1,9 @@
 """
-Fig. 5: compares experimental and CFD vapour temperature profiles 
+Fig. 8: compares experimental and CFD vapour temperature profiles 
 for several timesteps for LN2 evaporation in Kang et al (2018) experiments.
 
 The figure contains three subfigures for low (LF = 0.3), medium (LF = 0.5)
-and high (LF = 0.7) liquid fillings.
-
+and high (LF = 0.8) liquid fillings.
 """
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -18,7 +17,7 @@ df_mod = []
 
 # Source experimental and cfd dataset for each liquid filling
 #fnames = ["LF_30", "LF_50", "LF_80"]
-fnames = ["Kang_LF_30_t1"]
+fnames = ["Kang_LF_30", "Kang_LF_50", "Kang_LF_80"]
 subfig_labels = ["a) LF = 0.30", "b) LF = 0.50", "c) LF = 0.80"]
 unit = "cm"
 
@@ -108,7 +107,7 @@ for i in range(n_plots):
 
     # plt.legend(ncol=2, loc="lower right", fontsize=11, bbox_to_anchor=(0.78, -0.4))
 
-plt.savefig("fig5_Seo_temp_vap.png", dpi=600, bbox_inches="tight")
+plt.savefig("fig8_Seo_temp_vap.png", dpi=600, bbox_inches="tight")
 
 # MSI
 # savedir = "/mnt/d/GDrive/Research/cryogenic_storage/4_self-pressurization/figures/"
