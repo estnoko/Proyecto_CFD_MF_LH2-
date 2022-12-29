@@ -91,8 +91,7 @@ for i in range(n_plots):
         axs[i].set_ylim([-max(df_exp[i]["z"]) * 0.02, max(df_exp[i]["z"]) * 1.02])
         axs[i].set_xlim(
             [
-                0.995 * min([min(df_exp[i][col]) for col in df_exp[i].columns[1:]]),
-                max([max(df_exp[i][col]) for col in df_exp[i].columns[1:]]) * 1.01,
+                77, 160
             ]
         )
         axs[0].set_ylabel("Vapour height / " + unit, size=13)

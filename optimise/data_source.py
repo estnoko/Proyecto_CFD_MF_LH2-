@@ -8,7 +8,7 @@ import os
 import sys
 import subprocess
 import re
-
+import numpy as np
 sys.path.append(os.environ["CRYODIR"])
 
 # User defined functions
@@ -112,24 +112,42 @@ def source_tv_exp(filename, exp_path, height, LF):
     # Source experimental data
     df = pd.read_csv(exp_path + filename)
 
-    # Include column separated
-    df["phase"] = "liquid"
-    df["phase"][df.loc[:, "z"] / height > LF] = "vapour"
-
-    z_exp = df.loc[df["phase"] == "vapour"].loc[:, "z"]
-    # Change vertical coordinate to put 0 at the origin.
-    # This is equivalent to displacing the interface.
-    z_exp = z_exp - height * LF
 
     # Initialize array with experimental vertical temperature profile
     Tv_exp = []
-
+    z_exp_arr = []
     # Extract only the columns with temperature and build a matrix.
+    
+    # Counter to move through the LF array
+    LF_count = 0
+
     for col_name in df.columns:
         if "T" in col_name:
+                # Include column separated
+            df["phase"] = "liquid"
+            
+            if type(LF) is float:
+                df["phase"][df.loc[:, "z"] / height > LF] = "vapour"
+            else:
+                df["phase"][df.loc[:, "z"] / height > LF[LF_count]] = "vapour"
+                
+            
+            z_exp = df.loc[df["phase"] == "vapour"].loc[:, "z"]
+            # Change vertical coordinate to put 0 at the origin.
+            # This is equivalent to displacing the interface.
+            if type(LF) is float:
+                z_exp = z_exp - height * LF
+                z_exp_arr = z_exp
+                
+            else:
+                # Append the experimental z-values array
+                z_exp = z_exp - height * LF[LF_count]
+                z_exp_arr.append(z_exp)
+                LF_count = LF_count+1
+            
             Tv_exp.append(df.loc[df["phase"] == "vapour"].loc[:, col_name].values)
 
-    return z_exp, Tv_exp
+    return z_exp_arr, Tv_exp
 
 
 def source_tl_exp(filename, exp_path, height, LF):
@@ -350,3 +368,38 @@ def of_update_dict(casedir, x):
         file.write(f)
 
     return
+
+def itv_mod(zv_exp, zv_mod, tv_exp):
+    '''
+    Find vapour temperature 2nd degree polynomial
+    interpolation for initial conditions
+
+    Inputs:
+        zv_exp (np.array): vertical position of the thermocouple
+        readings for non-isobaric evaporation
+
+        tv_exp (np.array): experimental vapour temperature
+
+        zv_mod (np.array): vapour mesh
+    
+    Returns:
+        p: 2nd degree polynomial coefficients used with numpy polyval.
+        note: np.flip(p) is required to obtain k_0, k_1 and k_2 for OpenFOAM
+        simulations
+
+        tv_interp: interpolated vapour temperature
+    '''
+    p = np.polyfit(zv_exp, tv_exp[0],2)
+    tv_interp = np.polyval(p, zv_mod[1])
+
+    # Dimensionless polynomial parameters
+    print("Dimensionless parameters")
+    # zv_exp = 0 at the vapour liquid interface. Hence the dimensionless length is
+    zeta_exp = zv_exp/(max(zv_exp))
+    p_dimless = np.polyfit(zeta_exp, tv_exp[0], 2)
+    # Print OpenFOAM coefficients
+    print("OpenFOAM dimensionless parameters")
+    for i in range(len(np.flip(p_dimless))):
+        print("k_%.0f = %.4f" % (i, np.round(np.flip(p_dimless)[i],4)))
+
+    return p, tv_interp

@@ -503,12 +503,19 @@ def plot_fobj(df, xlabel=None, ylabel=None, title=None):
     plt.show()
 
 
-def plot_tvap(z_exp, Tv_exp, z_mod, temp_mod):
+def plot_tvap(z_exp, Tv_exp, z_mod, temp_mod, z_type = "float"):
     """
     Plots experimental and predicted vapour temperature profiles
     across several timesteps. The routine was generated to plot
     Seo et al. (2010) and Kang et al. (2018) experimental results
     for nitrogen evaporation in a vertically orientated vessel.
+    
+    12-2022 Update:
+
+    In Kang et al experiments, the change of liquid level owing to
+    liquid thermal expansion was significant. This was fixed by calculating
+    the average liquid temperature and using a constant thermal expansion coefficient
+    to calculate the volume increment.
 
     Inputs:
         z_exp: experimental vapour height, z=0 is the interface / m
@@ -519,7 +526,7 @@ def plot_tvap(z_exp, Tv_exp, z_mod, temp_mod):
     """
     colors = ["#525252", "#ca0020", "#f4a582", "#92c5de", "#0571b0", "#0531b0"]
     height_labels = [
-        "t = 0min",
+        "t = 0 min",
         "t = 20 min",
         "t = 40 min",
         "t = 60 min",
@@ -529,21 +536,32 @@ def plot_tvap(z_exp, Tv_exp, z_mod, temp_mod):
 
     for i in range(len(Tv_exp)):
         # Plot experimental data
+
+        if z_type is not float:
+            z = z_exp[i]
+        else:
+            z = z_exp
+        
         plt.plot(
             Tv_exp[i],
-            z_exp,
+            z,
             color=colors[i],
             ls="",
             label=height_labels[i] + ", exp",
             marker="o",
         )
+        
     # Plot simulation results
 
     # Add experimental initial conditions as a line
     # in the model data to sort dimensional inconsistency
-    if len(temp_mod) != len(Tv_exp):
-        z_mod.insert(0, z_exp)
-        temp_mod.insert(0, Tv_exp[0])
+    #if len(temp_mod) != len(Tv_exp):
+    #    z_mod.insert(0, z_exp)
+    #    temp_mod.insert(0, Tv_exp[0])
+    # Add second degree interpolant polynomial to the temperature initial conditions
+    z_mod.insert(0, z_mod[0])
+
+    temp_mod.insert(0, np.polyval(np.polyfit(z_exp[0], Tv_exp[0], 2),z_mod[0]) )
 
     for i in range(len(temp_mod)):
         plt.plot(
@@ -562,8 +580,12 @@ def plot_tvap(z_exp, Tv_exp, z_mod, temp_mod):
     # Plot RMSE
     rmse_av = 0
     for i in range(len(temp_mod)):
+        if z_type is not 'float':
+            z = z_exp[i]
+        else:
+            z = z_exp
         # Drop nan values in the data before calculating RMSE
-        z_clean = z_exp[~np.isnan(Tv_exp[i])]
+        z_clean = z[~np.isnan(Tv_exp[i])]
         t_mod_int = np.interp(z_clean, z_mod[i], temp_mod[i])
         temp_exp_clean = Tv_exp[i][~np.isnan(Tv_exp[i])]
         rmse = np.mean(np.sqrt((t_mod_int - temp_exp_clean) ** 2))

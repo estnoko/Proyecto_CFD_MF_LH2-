@@ -9,6 +9,7 @@ and high (LF = 0.7) liquid fillings.
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib import cm
+import numpy as np
 
 cividis = cm.get_cmap("cividis", 8)
 
@@ -56,22 +57,20 @@ for i in range(n_plots):
                 df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j],
             )
         # plt.plot(df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j])
-    # Manually add initial conditions
-    # plt.plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
-    if (n_plots) == 1:
-        axs.plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
-    else:
-        axs[i].plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
+    
     # Plot model data. This does not include the initial timestep
 
     for j in range(len(df_mod[i].columns[1:])):
+        # print(df_mod[i].iloc[:,j+1])
         if (n_plots) == 1:
             axs.plot(
-                df_mod[i].iloc[:, j + 1], df_mod[i]["z"], "-", color=colours[j + 1],
+                df_mod[i].iloc[:, j + 1], df_mod[i]["z"], "-", color=colours[j],
             )
         else:
+            # Use dashed lines only for the initial timestep
+            ls = '--' if j == 0 else '-'
             axs[i].plot(
-                df_mod[i].iloc[:, j + 1], df_mod[i]["z"], "-", color=colours[j + 1],
+                df_mod[i].iloc[:, j + 1], df_mod[i]["z"], ls, color=colours[j],
             )
         # plt.plot(df_mod[i].iloc[:, j + 1], df_mod[i]["z"], "-", color=colours[j + 1])
 
@@ -90,12 +89,7 @@ for i in range(n_plots):
 
     if n_plots > 1:
         axs[i].set_ylim([-max(df_exp[i]["z"]) * 0.02, max(df_exp[i]["z"]) * 1.02])
-        axs[i].set_xlim(
-            [
-                0.995 * min([min(df_exp[i][col]) for col in df_exp[i].columns[1:]]),
-                max([max(df_exp[i][col]) for col in df_exp[i].columns[1:]]) * 1.01,
-            ]
-        )
+        axs[i].set_xlim([76, 88])
         axs[0].set_ylabel("Vapour height / " + unit, size=13)
         axs[i].set_xlabel("Temperature / K", size=13)
         axs[i].tick_params(labelsize=12)
@@ -109,7 +103,11 @@ for i in range(n_plots):
     # plt.legend(ncol=2, loc="lower right", fontsize=11, bbox_to_anchor=(0.78, -0.4))
 
 plt.savefig("fig5_Seo_temp_vap.png", dpi=600, bbox_inches="tight")
-savedir = "/mnt/d/GDrive/Research/cryogenic_storage/4_self-pressurization/figures/"
+
+# MSI
+# savedir = "/mnt/d/GDrive/Research/cryogenic_storage/4_self-pressurization/figures/"
+
+savedir = "/mnt/h/My Drive/Research/cryogenic_storage/4_self-pressurization/figures/"
 plt.savefig(savedir + "fig5_Seo_temp_vap.svg", bbox_inches="tight")
 plt.savefig(savedir + "fig5_Seo_temp_vap.png", dpi=600, bbox_inches="tight")
 

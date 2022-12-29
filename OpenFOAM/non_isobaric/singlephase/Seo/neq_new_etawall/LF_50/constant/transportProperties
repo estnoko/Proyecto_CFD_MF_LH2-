@@ -55,7 +55,7 @@ U_dry 		    0.035;
 
 // Overall heat transfer coefficient for the liquid phase
 U_L         	0.035;
-U_bot           1e-6; // Tank bottom
+U_bot           0.035; // Tank bottom
 
 // Storage tank properties
 d_i		    0.201;
@@ -114,8 +114,8 @@ C       -6.788;
 // Calcuates the initial vapour temperature profiles
 // from experimental data
 
-temp_v_a0   77.195;
-temp_v_a1   3.0773;
-temp_v_a2   4.3278;
-temp_v_a3   -9.773e-1;
+temp_v_a0   77.1713;
+temp_v_a1   3.6198;
+temp_v_a2   2.8616;
+temp_v_a3   0;
 // ****************************************************** //
