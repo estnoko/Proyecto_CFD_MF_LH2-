@@ -503,7 +503,7 @@ def plot_fobj(df, xlabel=None, ylabel=None, title=None):
     plt.show()
 
 
-def plot_tvap(z_exp, Tv_exp, z_mod, temp_mod, z_type = "float"):
+def plot_tvap(z_exp, Tv_exp, z_mod, temp_mod, z_type = float):
     """
     Plots experimental and predicted vapour temperature profiles
     across several timesteps. The routine was generated to plot
@@ -533,10 +533,10 @@ def plot_tvap(z_exp, Tv_exp, z_mod, temp_mod, z_type = "float"):
         "t = 80 min",
         "t = 87 min",
     ]
-
+    print(z_type)
     for i in range(len(Tv_exp)):
         # Plot experimental data
-
+        
         if z_type is not float:
             z = z_exp[i]
         else:
@@ -559,11 +559,17 @@ def plot_tvap(z_exp, Tv_exp, z_mod, temp_mod, z_type = "float"):
     #    z_mod.insert(0, z_exp)
     #    temp_mod.insert(0, Tv_exp[0])
     # Add second degree interpolant polynomial to the temperature initial conditions
+    
     z_mod.insert(0, z_mod[0])
 
-    temp_mod.insert(0, np.polyval(np.polyfit(z_exp[0], Tv_exp[0], 2),z_mod[0]) )
+    # Lazy fix considering z_exp as a list and not a list of lists
+    try:
+        temp_mod.insert(0, np.polyval(np.polyfit(z_exp[0], Tv_exp[0], 2),z_mod[0]) )
+    except:
+        temp_mod.insert(0, np.polyval(np.polyfit(z_exp, Tv_exp[0], 2),z_mod[0]) )
 
     for i in range(len(temp_mod)):
+        
         plt.plot(
             temp_mod[i],
             z_mod[i],
@@ -571,7 +577,7 @@ def plot_tvap(z_exp, Tv_exp, z_mod, temp_mod, z_type = "float"):
             ls="-",
             label=height_labels[i] + ", mod",
         )
-
+    print("SABE")
     plt.ylabel("Vapour height / m", size=13)
     plt.xlabel("Temperature / K", size=13)
     plt.tick_params(labelsize=12)
@@ -580,7 +586,7 @@ def plot_tvap(z_exp, Tv_exp, z_mod, temp_mod, z_type = "float"):
     # Plot RMSE
     rmse_av = 0
     for i in range(len(temp_mod)):
-        if z_type is not 'float':
+        if z_type is not float:
             z = z_exp[i]
         else:
             z = z_exp

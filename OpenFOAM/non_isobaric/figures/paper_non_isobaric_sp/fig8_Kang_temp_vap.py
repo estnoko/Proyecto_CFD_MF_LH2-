@@ -8,6 +8,7 @@ and high (LF = 0.8) liquid fillings.
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib import cm
+import pickle
 
 cividis = cm.get_cmap("cividis", 8)
 
@@ -35,6 +36,10 @@ for name in fnames:
     df_exp.append(dfe)
     df_mod.append(dfm)
 
+# Read pkl files
+fileo = open('Kang_LF_80_vap_temp_exp.pkl', 'rb')
+data = pickle.load(fileo)
+
 # Plot experimental temperature for each timestep and
 
 n_plots = len(fnames)
@@ -51,28 +56,31 @@ for i in range(n_plots):
                 df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j],
             )
         else:
-            axs[i].plot(
-                df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j],
-            )
+            # Use pkl for LF = 0.80
+            if(subfig_labels[i] == "c) LF = 0.80"):
+                plt.plot(data['tv_exp'][j], data['z_exp'][j] * size_factor[unit], 'o', color=colours[j])
+            else:
+                axs[i].plot(
+                    df_exp[i].iloc[:, j+1], df_exp[i]["z"], "o", color=colours[j],
+                )
         # plt.plot(df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j])
-    # Manually add initial conditions
-    # plt.plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
-    if (n_plots) == 1:
-        axs.plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
-    else:
-        axs[i].plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
+
     # Plot model data. This does not include the initial timestep
 
     for j in range(len(df_mod[i].columns[1:])):
         if (n_plots) == 1:
             axs.plot(
-                df_mod[i].iloc[:, j + 1], df_mod[i]["z"], "-", color=colours[j + 1],
+                df_mod[i].iloc[:, j], df_mod[i]["z"], "-", color=colours[j],
             )
         else:
+            if j == 0:
+                ls = '--'
+            else:
+                ls = '-'
+                
             axs[i].plot(
-                df_mod[i].iloc[:, j + 1], df_mod[i]["z"], "-", color=colours[j + 1],
+                df_mod[i].iloc[:, j + 1], df_mod[i]["z"], ls = ls, color=colours[j],
             )
-        # plt.plot(df_mod[i].iloc[:, j + 1], df_mod[i]["z"], "-", color=colours[j + 1])
 
     if n_plots == 1:
         # Aesthetics
