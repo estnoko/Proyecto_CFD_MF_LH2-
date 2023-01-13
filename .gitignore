@@ -3,6 +3,8 @@
 *.pyc
 .mypy*
 *.pdf
+# Processed data output that can be generated through code
+*.pkl
 ### Ignore OpenFOAM files created at runtime ###
 # Ignore dynamicCode as it depends on the coputer architecture 
 *dynamicCode/
