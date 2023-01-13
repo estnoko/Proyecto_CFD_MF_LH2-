@@ -9,7 +9,10 @@ and high (LF = 0.8) liquid fillings.
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib import cm
+import numpy as np
 
+# Hard coded initial liquid temperature
+T_0 = 77.622
 cividis = cm.get_cmap("cividis", 8)
 
 # Empty arrays and dataframes to store T vs z profiles
@@ -56,12 +59,17 @@ for i in range(n_plots):
                 df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j],
             )
         # plt.plot(df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j])
+        
     # Manually add initial conditions
     # plt.plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
     if (n_plots) == 1:
         axs.plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
     else:
-        axs[i].plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
+        # if j == 0:
+        # Initial liquid temperature as saturation T at 100 kPa, dashed line
+        tl_init = np.ones(len(df_mod[i]["z"])) * T_0
+        axs[i].plot(tl_init, df_mod[i]["z"], color=colours[0], ls="--")
+        # axs[i].plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
     # Plot model data. This does not include the initial timestep
 
     for j in range(len(df_mod[i].columns[1:])):
@@ -71,8 +79,7 @@ for i in range(n_plots):
             )
         else:
             axs[i].plot(
-                df_mod[i].iloc[:, j + 1], df_mod[i]["z"], "-", color=colours[j + 1],
-            )
+            df_mod[i].iloc[:, j + 1], df_mod[i]["z"], "-", color=colours[j + 1],)
         # plt.plot(df_mod[i].iloc[:, j + 1], df_mod[i]["z"], "-", color=colours[j + 1])
 
     if n_plots == 1:

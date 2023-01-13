@@ -36,9 +36,6 @@ for name in fnames:
     df_exp.append(dfe)
     df_mod.append(dfm)
 
-# Read pkl files
-fileo = open('Kang_LF_80_vap_temp_exp.pkl', 'rb')
-data = pickle.load(fileo)
 
 # Plot experimental temperature for each timestep and
 
@@ -46,6 +43,11 @@ n_plots = len(fnames)
 fig, axs = plt.subplots(1, n_plots, figsize=[5 * n_plots, 5])
 
 for i in range(n_plots):
+
+    # Read pkl files
+    fileo = open(fnames[i]+'_vap_temp_exp.pkl', 'rb')
+    data = pickle.load(fileo)
+
     # Define colour map from the number of timesteps
     n_t = len(df_exp[i].columns[1:])
     colours = [cividis((j) / n_t) for j in range(n_t)]
@@ -57,8 +59,9 @@ for i in range(n_plots):
             )
         else:
             # Use pkl for LF = 0.80
-            if(subfig_labels[i] == "c) LF = 0.80"):
-                plt.plot(data['tv_exp'][j], data['z_exp'][j] * size_factor[unit], 'o', color=colours[j])
+            #if(subfig_labels[i] == "c) LF = 0.80"):
+            if(1==1):
+                axs[i].plot(data['tv_exp'][j], data['z_exp'][j] * size_factor[unit], 'o', color=colours[j])
             else:
                 axs[i].plot(
                     df_exp[i].iloc[:, j+1], df_exp[i]["z"], "o", color=colours[j],
