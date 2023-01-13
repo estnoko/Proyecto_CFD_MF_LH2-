@@ -603,7 +603,7 @@ def plot_tvap(z_exp, Tv_exp, z_mod, temp_mod, z_type = float):
     print("RMSE = %.1f K" % rmse_av)
     return
 
-def plot_tl(z_exp, Tl_exp, z_mod, temp_mod):
+def plot_tl(z_exp, Tl_exp, z_mod, temp_mod, T_0 = 77.622):
     colors = ["#525252", "#ca0020", "#f4a582", "#92c5de", "#0571b0", "#0531b0"]
     height_labels = ['t = 0min', 't = 20 min', 't = 40 min', 't = 60 min', 't = 80 min', 't = 87 min']
 
@@ -622,7 +622,12 @@ def plot_tl(z_exp, Tl_exp, z_mod, temp_mod):
         temp_mod.insert(0, Tl_exp[0])
 
     for i in range(len(temp_mod)):
-        plt.plot(temp_mod[i], z_mod[i], color=colors[i], ls="-", label = height_labels[i] + ", mod")
+        if i == 0:
+            # Initial liquid temperature as saturation T at 100 kPa, dashed line
+            tl_init = np.ones(len(temp_mod[i])) * T_0
+            plt.plot(tl_init, z_mod[i], color=colors[i], ls="--", label = height_labels[i] + ", mod")
+        else:
+            plt.plot(temp_mod[i], z_mod[i], color=colors[i], ls="-", label = height_labels[i] + ", mod")
 
     
     plt.ylabel("Liquid height / m", size=13)
