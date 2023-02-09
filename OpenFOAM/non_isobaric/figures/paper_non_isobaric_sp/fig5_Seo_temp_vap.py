@@ -6,12 +6,20 @@ The figure contains three subfigures for low (LF = 0.3), medium (LF = 0.5)
 and high (LF = 0.7) liquid fillings.
 
 """
+
+# Module import
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib import cm
 import numpy as np
 
+# Control parameters
+# If true saves the figure to a specified directory
+OUTDIR = False
+
+# Define colour blind friendly colour palette
 cividis = cm.get_cmap("cividis", 8)
+
 
 # Empty arrays and dataframes to store T vs z profiles
 df_exp = []
@@ -43,20 +51,14 @@ print(n_plots)
 fig, axs = plt.subplots(1, n_plots, figsize=[5 * n_plots, 5])
 
 for i in range(n_plots):
+    
     # Define colour map from the number of timesteps
     n_t = len(df_exp[i].columns[1:])
     colours = [cividis((j) / n_t) for j in range(n_t)]
-    # Plot experimental data
-    for j in range(len(df_exp[i].columns[1:])):
-        if (n_plots) == 1:
-            axs.plot(
-                df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j],
-            )
-        else:
-            axs[i].plot(
-                df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j],
-            )
-        # plt.plot(df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j])
+    
+    # Collect time labels (s) from column names 
+    time_labels = df_mod[i].columns[1:]
+    time_labels = [("%.0f s, M" % int(time)) for time in time_labels]
     
     # Plot model data. This does not include the initial timestep
 
@@ -71,8 +73,22 @@ for i in range(n_plots):
             ls = '--' if j == 0 else '-'
             axs[i].plot(
                 df_mod[i].iloc[:, j + 1], df_mod[i]["z"], ls, color=colours[j],
+                label = time_labels[j]
             )
         # plt.plot(df_mod[i].iloc[:, j + 1], df_mod[i]["z"], "-", color=colours[j + 1])
+    
+    # Plot experimental data
+    for j in range(len(df_exp[i].columns[1:])):
+        if (n_plots) == 1:
+            axs.plot(
+                df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j],
+            )
+        else:
+            axs[i].plot(
+                df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j],
+                label = 'E'
+            )
+        # plt.plot(df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j])
 
     if n_plots == 1:
         # Aesthetics
@@ -99,17 +115,15 @@ for i in range(n_plots):
         axs[i].text(
             0.05, 0.925, subfig_labels[i], transform=axs[i].transAxes, fontsize=13,
         )
-
-    # plt.legend(ncol=2, loc="lower right", fontsize=11, bbox_to_anchor=(0.78, -0.4))
+        # Add legend
+        # axs[i].legend(ncol=2, loc="lower right", fontsize=11, bbox_to_anchor=(0.78, -0.4))
+        axs[i].legend(ncol=2, fontsize=9.5, columnspacing=0, loc="lower right")
 
 plt.savefig("fig5_Seo_temp_vap.png", dpi=600, bbox_inches="tight")
 
-# MSI
-# savedir = "/mnt/d/GDrive/Research/cryogenic_storage/4_self-pressurization/figures/"
-
-savedir = "/mnt/h/My Drive/Research/cryogenic_storage/4_self-pressurization/figures/"
-plt.savefig(savedir + "fig5_Seo_temp_vap.svg", bbox_inches="tight")
-plt.savefig(savedir + "fig5_Seo_temp_vap.png", dpi=600, bbox_inches="tight")
-
-# Note: instead of using legends, annotations on top of data will be used
-# as this increase intrepretability and it is more inclusive
+if OUTDIR is True:
+    # MSI
+    # savedir = "/mnt/d/GDrive/Research/cryogenic_storage/4_self-pressurization/figures/"
+    savedir = "/mnt/h/My Drive/Research/cryogenic_storage/4_self-pressurization/figures/"
+    plt.savefig(savedir + "fig5_Seo_temp_vap.svg", bbox_inches="tight")
+    plt.savefig(savedir + "fig5_Seo_temp_vap.png", dpi=600, bbox_inches="tight")
