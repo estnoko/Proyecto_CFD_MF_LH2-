@@ -13,6 +13,12 @@ import numpy as np
 
 # Hard coded initial liquid temperature
 T_0 = 77.622
+
+# Control parameters
+# If true saves the figure to a specified directory
+OUTDIR = False
+
+# Define colour blind friendly colour palette
 cividis = cm.get_cmap("cividis", 8)
 
 # Empty arrays and dataframes to store T vs z profiles
@@ -31,9 +37,18 @@ for name in fnames:
     # Read dataframe
     dfe = pd.read_csv(name + "_liq_temp_exp.csv")
     dfm = pd.read_csv(name + "_liq_temp_mod.csv")
+
     # Convert length units
     dfe["z"] = dfe["z"] * size_factor[unit]
     dfm["z"] = dfm["z"] * size_factor[unit]
+
+    # Add Tv_i_mod = LN2 T_sat(100 kPA) 
+    try:
+        dfm.insert(1,"0", 77.62)
+    except:
+        # If tv_mod(0) already exists replace its value
+        dfm["0"] = 77.62
+
     # Append to data frame
     df_exp.append(dfe)
     df_mod.append(dfm)
@@ -47,29 +62,16 @@ for i in range(n_plots):
     # Define colour map from the number of timesteps
     n_t = len(df_exp[i].columns[1:])
     colours = [cividis((j) / n_t) for j in range(n_t)]
-    # Plot experimental data
 
-    for j in range(len(df_exp[i].columns[1:])):
-        if (n_plots) == 1:
-            axs.plot(
-                df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j],
-            )
-        else:
-            axs[i].plot(
-                df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j],
-            )
-        # plt.plot(df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j])
-        
-    # Manually add initial conditions
-    # plt.plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
-    if (n_plots) == 1:
-        axs.plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
-    else:
-        # if j == 0:
-        # Initial liquid temperature as saturation T at 100 kPa, dashed line
-        tl_init = np.ones(len(df_mod[i]["z"])) * T_0
-        axs[i].plot(tl_init, df_mod[i]["z"], color=colours[0], ls="--")
-        # axs[i].plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
+    # Collect time labels (s) from column names 
+    time_labels = df_mod[i].columns[1:]
+
+    # Artificially add the label t = 0 in the position 0
+    time_labels.insert(0,'0')
+
+    time_labels = [("%.0f s, M" % int(time)) for time in time_labels]
+    
+
     # Plot model data. This does not include the initial timestep
 
     for j in range(len(df_mod[i].columns[1:])):
@@ -78,9 +80,49 @@ for i in range(n_plots):
                 df_mod[i].iloc[:, j + 1], df_mod[i]["z"], "-", color=colours[j + 1],
             )
         else:
+            if j == 0:
+                # Add dashed line to initial liquid temperature
+                ls = '--'
+            else:
+                ls = '-'
             axs[i].plot(
-            df_mod[i].iloc[:, j + 1], df_mod[i]["z"], "-", color=colours[j + 1],)
+            df_mod[i].iloc[:, j+1], df_mod[i]["z"], ls=ls, color=colours[j],
+            label = time_labels[j])
         # plt.plot(df_mod[i].iloc[:, j + 1], df_mod[i]["z"], "-", color=colours[j + 1])
+        
+        # Plot exp
+        if (n_plots) == 1:
+            axs.plot(
+                df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j],
+            )
+        else:
+            axs[i].plot(
+                df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j], label = 'E'
+            )
+    #Plot experimental data
+
+    # for j in range(len(df_exp[i].columns[1:])):
+    #     if (n_plots) == 1:
+    #         axs.plot(
+    #             df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j],
+    #         )
+    #     else:
+    #         axs[i].plot(
+    #             df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j], label = 'E'
+    #         )
+
+    # Manually add initial conditions
+    # plt.plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
+    #if (n_plots) == 1:
+    #    axs.plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
+    #else:
+        # if j == 0:
+        # Initial liquid temperature as saturation T at 100 kPa, dashed line
+    #    tl_init = np.ones(len(df_mod[i]["z"])) * T_0
+    #    axs[i].plot(tl_init, df_mod[i]["z"], color=colours[0], ls="--")
+        # axs[i].plot(df_exp[i]["0"], df_exp[i]["z"], "-", color=colours[0])
+    
+
 
     if n_plots == 1:
         # Aesthetics
@@ -97,12 +139,12 @@ for i in range(n_plots):
 
     if n_plots > 1:
         axs[i].set_ylim([-max(df_exp[i]["z"]) * 0.02, max(df_mod[i]["z"]) * 1.1])
-        axs[i].set_xlim(
-            [
-                0.995 * min([min(df_exp[i][col]) for col in df_exp[i].columns[1:]]),
-                max([max(df_exp[i][col]) for col in df_exp[i].columns[1:]]) * 1.01,
-            ]
-        )
+        #axs[i].set_xlim(
+        #    [
+        #        0.995 * min([min(df_exp[i][col]) for col in df_exp[i].columns[1:]]),
+        #        max([max(df_exp[i][col]) for col in df_exp[i].columns[1:]]) * 1.01,
+        #    ]
+        axs[i].set_xlim(77, 100)
         axs[0].set_ylabel("Liquid height / " + unit, size=13)
         axs[i].set_xlabel("Temperature / K", size=13)
         axs[i].tick_params(labelsize=12)
@@ -112,19 +154,16 @@ for i in range(n_plots):
         axs[i].text(
             0.05, 0.925, subfig_labels[i], transform=axs[i].transAxes, fontsize=13,
         )
+    # Different plotting labels to accomodate this fig in particular.
+    axs[i].legend(ncol=3, fontsize=10, columnspacing=0.8, loc="lower right", bbox_to_anchor=(1.05, -0.42))
 
-    # plt.legend(ncol=2, loc="lower right", fontsize=11, bbox_to_anchor=(0.78, -0.4))
+plt.savefig("fig9_Kang_temp_liq.png", dpi=600, bbox_inches="tight")
 
-plt.savefig("fig9_Seo_temp_liq.png", dpi=600, bbox_inches="tight")
-
-# MSI
-# savedir = "/mnt/d/GDrive/Research/cryogenic_storage/4_self-pressurization/figures/"
-# ASUS Desktop
-savedir = "/mnt/h/My Drive/Research/cryogenic_storage/4_self-pressurization/figures/"
-
-
-plt.savefig(savedir + "fig9_Seo_temp_liq.svg", bbox_inches="tight")
-plt.savefig(savedir + "fig9_Seo_temp_liq.png", dpi=600, bbox_inches="tight")
-
-# Note: instead of using legends, annotations on top of data will be used
-# as this increase intrepretability and is more inclusive
+# External export
+if OUTDIR is True: 
+    # MSI
+    # savedir = "/mnt/d/GDrive/Research/cryogenic_storage/4_self-pressurization/figures/"
+    # ASUS Desktop
+    savedir = "/mnt/h/My Drive/Research/cryogenic_storage/4_self-pressurization/figures/"
+    plt.savefig(savedir + "fig9_Seo_temp_liq.svg", bbox_inches="tight")
+    plt.savefig(savedir + "fig9_Seo_temp_liq.png", dpi=600, bbox_inches="tight")
