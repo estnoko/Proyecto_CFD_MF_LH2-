@@ -11,6 +11,9 @@ from matplotlib import cm
 
 cividis = cm.get_cmap("cividis", 8)
 
+# TRUE if output directory is specificed at the end of this file
+OUTDIR = False
+
 # Unpack: create empty lists
 t_exp = []
 t_mod = []
@@ -46,6 +49,20 @@ for i in range(len(fnames)):
 for i in range(len(fnames)):
     plt.plot(t_mod[i], p_mod[i], "-", label=" CFD", color=colours[i])
 
+# Average absolute deviation and maximum deviation calculation
+for i in range(len(fnames)):
+    p_mod_int = np.interp(t_exp[i], t_mod[i], p_mod[i])
+    rmse = np.mean(np.sqrt((p_mod_int - p_exp[i])**2))
+
+    
+    # Calculate mean percentage error
+    mpe = np.mean(np.sqrt((p_mod_int - p_exp[i])**2)/p_exp[i])
+    
+    # Calculate maximum deviation
+    md = np.max(np.sqrt((p_mod_int - p_exp[i])**2)/p_exp[i])
+
+    print(fnames[i] + " RMSE = %.1f kPa, MPE = %.1f %%, MD = %.1f %% " % (rmse, (100*mpe), (100*md)))
+
 # Aesthetics
 # Set minimum and maximum
 plt.xlim([0, max([max(t) for t in t_exp]) * 1.02])
@@ -56,7 +73,8 @@ plt.xlabel("Time / s", size=13)
 plt.legend(ncol=2, fontsize=12)
 plt.savefig("fig7_Kang_P.png", dpi=600, bbox_inches="tight")
 
-savedir = "/mnt/d/GDrive/Research/cryogenic_storage/4_self-pressurization/figures/"
-plt.savefig(savedir + "fig7_Kang_P.png", dpi=600, bbox_inches="tight")
-plt.savefig(savedir + "fig7_Kang_P.svg", bbox_inches="tight")
+if OUTDIR is True:
+    savedir = "/mnt/d/GDrive/Research/cryogenic_storage/4_self-pressurization/figures/"
+    plt.savefig(savedir + "fig7_Kang_P.png", dpi=600, bbox_inches="tight")
+    plt.savefig(savedir + "fig7_Kang_P.svg", bbox_inches="tight")
 
