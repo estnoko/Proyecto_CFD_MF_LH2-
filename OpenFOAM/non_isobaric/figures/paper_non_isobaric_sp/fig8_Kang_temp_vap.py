@@ -10,6 +10,11 @@ import matplotlib.pyplot as plt
 from matplotlib import cm
 import pickle
 
+# Control parameters
+# If true saves the figure to a specified directory
+OUTDIR = False
+
+# Define colour blind friendly colour palette
 cividis = cm.get_cmap("cividis", 8)
 
 # Empty arrays and dataframes to store T vs z profiles
@@ -29,9 +34,11 @@ for name in fnames:
     # Read dataframe
     dfe = pd.read_csv(name + "_vap_temp_exp.csv")
     dfm = pd.read_csv(name + "_vap_temp_mod.csv")
+
     # Convert length units
     dfe["z"] = dfe["z"] * size_factor[unit]
     dfm["z"] = dfm["z"] * size_factor[unit]
+
     # Append to data frame
     df_exp.append(dfe)
     df_mod.append(dfm)
@@ -51,25 +58,12 @@ for i in range(n_plots):
     # Define colour map from the number of timesteps
     n_t = len(df_exp[i].columns[1:])
     colours = [cividis((j) / n_t) for j in range(n_t)]
-    # Plot experimental data
-    for j in range(len(df_exp[i].columns[1:])):
-        if (n_plots) == 1:
-            axs.plot(
-                df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j],
-            )
-        else:
-            # Use pkl for LF = 0.80
-            #if(subfig_labels[i] == "c) LF = 0.80"):
-            if(1==1):
-                axs[i].plot(data['tv_exp'][j], data['z_exp'][j] * size_factor[unit], 'o', color=colours[j])
-            else:
-                axs[i].plot(
-                    df_exp[i].iloc[:, j+1], df_exp[i]["z"], "o", color=colours[j],
-                )
-        # plt.plot(df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j])
 
-    # Plot model data. This does not include the initial timestep
+    # Collect time labels (s) from column names 
+    time_labels = df_mod[i].columns[1:]
+    time_labels = [("%.0f s, M" % int(time)) for time in time_labels]
 
+    # Plot model data.
     for j in range(len(df_mod[i].columns[1:])):
         if (n_plots) == 1:
             axs.plot(
@@ -83,7 +77,27 @@ for i in range(n_plots):
                 
             axs[i].plot(
                 df_mod[i].iloc[:, j + 1], df_mod[i]["z"], ls = ls, color=colours[j],
+                label=time_labels[j]
             )
+
+    # Plot experimental data
+    for j in range(len(df_exp[i].columns[1:])):
+        if (n_plots) == 1:
+            axs.plot(
+                df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j],
+            )
+        else:
+            # Use pkl for LF = 0.80
+            #if(subfig_labels[i] == "c) LF = 0.80"):
+            if(1==1):
+                axs[i].plot(data['tv_exp'][j], data['z_exp'][j] * size_factor[unit], 'o', 
+                color=colours[j], label = 'E')
+            else:
+                axs[i].plot(
+                    df_exp[i].iloc[:, j+1], df_exp[i]["z"], "o", color=colours[j],
+                )
+        # plt.plot(df_exp[i].iloc[:, j + 1], df_exp[i]["z"], "o", color=colours[j])
+
 
     if n_plots == 1:
         # Aesthetics
@@ -102,7 +116,7 @@ for i in range(n_plots):
         axs[i].set_ylim([-max(df_exp[i]["z"]) * 0.02, max(df_exp[i]["z"]) * 1.02])
         axs[i].set_xlim(
             [
-                77, 160
+                75, 175
             ]
         )
         axs[0].set_ylabel("Vapour height / " + unit, size=13)
@@ -112,21 +126,19 @@ for i in range(n_plots):
         # Automatically annotate plots. Use (0,0) = lower left
         # and (1,1) = upper right instead of coordinate axis
         axs[i].text(
-            0.05, 0.925, subfig_labels[i], transform=axs[i].transAxes, fontsize=13,
+            0.02, 0.925, subfig_labels[i], transform=axs[i].transAxes, fontsize=13,
         )
+    axs[i].legend(ncol=2, fontsize=8, columnspacing=0, loc="lower right")
 
     # plt.legend(ncol=2, loc="lower right", fontsize=11, bbox_to_anchor=(0.78, -0.4))
 
-plt.savefig("fig8_Seo_temp_vap.png", dpi=600, bbox_inches="tight")
+plt.savefig("fig8_Kang_temp_vap.png", dpi=600, bbox_inches="tight")
 
-# MSI
-# savedir = "/mnt/d/GDrive/Research/cryogenic_storage/4_self-pressurization/figures/"
 
 # ASUS Desktop
-savedir = "/mnt/h/My Drive/Research/cryogenic_storage/4_self-pressurization/figures/"
-
-plt.savefig(savedir + "fig8_Kang_temp_vap.svg", bbox_inches="tight")
-plt.savefig(savedir + "fig8_Kang_temp_vap.png", dpi=600, bbox_inches="tight")
-
-# Note: instead of using legends, annotations on top of data will be used
-# as this increase intrepretability and is more inclusive
+if OUTDIR is True:
+    savedir = "/mnt/h/My Drive/Research/cryogenic_storage/4_self-pressurization/figures/"
+    # MSI
+    # savedir = "/mnt/d/GDrive/Research/cryogenic_storage/4_self-pressurization/figures/"
+    plt.savefig(savedir + "fig8_Kang_temp_vap.svg", bbox_inches="tight")
+    plt.savefig(savedir + "fig8_Kang_temp_vap.png", dpi=600, bbox_inches="tight")
