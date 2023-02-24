@@ -27,7 +27,7 @@ df_mod = []
 
 # Source experimental and cfd dataset for each liquid filling
 fnames = ["LF_30", "LF_50", "LF_70"]
-subfig_labels = ["a) LF = 0.30", "b) LF = 0.50", "c) LF = 0.70"]
+subfig_labels = ["a) LF = 0.3", "b) LF = 0.5", "c) LF = 0.7"]
 unit = "cm"
 
 # size factor: choose 1 for m, 10 for dm, 100 for cm, 1000 for mm
@@ -119,7 +119,9 @@ for i in range(n_plots):
         # axs[i].legend(ncol=2, loc="lower right", fontsize=11, bbox_to_anchor=(0.78, -0.4))
         axs[i].legend(ncol=2, fontsize=9.5, columnspacing=0, loc="lower right")
 
+# Save figure in png and svg (scalable) formats
 plt.savefig("fig5_Seo_temp_vap.png", dpi=600, bbox_inches="tight")
+plt.savefig("fig6_Seo_temp_liq.svg", dpi=600, bbox_inches="tight")
 
 if OUTDIR is True:
     # MSI

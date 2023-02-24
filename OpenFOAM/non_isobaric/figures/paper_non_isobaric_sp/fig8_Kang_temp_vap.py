@@ -24,7 +24,7 @@ df_mod = []
 # Source experimental and cfd dataset for each liquid filling
 #fnames = ["LF_30", "LF_50", "LF_80"]
 fnames = ["Kang_LF_30", "Kang_LF_50", "Kang_LF_80"]
-subfig_labels = ["a) LF = 0.30", "b) LF = 0.50", "c) LF = 0.80"]
+subfig_labels = ["a) LF = 0.3", "b) LF = 0.5", "c) LF = 0.8"]
 unit = "cm"
 
 # size factor: choose 1 for m, 10 for dm, 100 for cm, 1000 for mm
@@ -132,8 +132,9 @@ for i in range(n_plots):
 
     # plt.legend(ncol=2, loc="lower right", fontsize=11, bbox_to_anchor=(0.78, -0.4))
 
+# Save figure in png and svg (scalable) formats
 plt.savefig("fig8_Kang_temp_vap.png", dpi=600, bbox_inches="tight")
-
+plt.savefig("fig8_Kang_temp_vap.svg", dpi=600, bbox_inches="tight")
 
 # ASUS Desktop
 if OUTDIR is True:
