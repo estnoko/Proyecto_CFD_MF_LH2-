@@ -223,16 +223,21 @@ def source_tv_mod(casedir, height, LF, times=None):
 
         for time in times:
             temp_df = pd.read_csv(
-                casedir + "/" + time + "/vap_temp.csv", skiprows=2, nrows=100
-            )
+                casedir + "/" + time + "/vap_temp.csv", skiprows=2)
             z_df = pd.read_csv(
-                casedir + "/" + time + "/vap_mesh.csv", skiprows=2, nrows=100
-            )
-            z = z_df.iloc[:, 0].values
+                casedir + "/" + time + "/vap_mesh.csv", skiprows=2)
+
+            z = z_df.iloc[:-1, 0].values
+
+            # Remove last bracket
+            z = z.astype(np.float)
+
             # Append dimensionless height
+            print("z", z)
+            print("height", height)
             z_mod.append(z / max(z) * height * (1 - LF))
             # Append dimensionless temperature
-            temp_mod.append(temp_df.iloc[:, 0].values)
+            temp_mod.append(temp_df.iloc[:-1, 0].values.astype(np.float))
     else:
         last_time = get_lasttime(casedir)
         temp_df = pd.read_csv(
