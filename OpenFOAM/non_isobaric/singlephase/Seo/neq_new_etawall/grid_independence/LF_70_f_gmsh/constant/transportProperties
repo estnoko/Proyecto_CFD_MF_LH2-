@@ -78,7 +78,7 @@ r_q		0.99; // Equilibrium model
 eta_evap	0.976; // Heat partitioning calculation 	
 
 // Number of nodes in the vapour vertical direction
-nz_V        100;
+nz_V        150;
 
 // Analytical solutions parameters
 k_V 	 0.00717; // Wm^-2 K^-1
