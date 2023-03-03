@@ -1,6 +1,6 @@
 //Inputs by Felipe Huerta (2018)
 // Imperial College London
-radius = 0.105;
+radius = 0.10034;
 height = 0.213;
 LF = 0.717;
 
@@ -22,7 +22,7 @@ Line(8) = {4,1};
 
 // Calculate number of nodes in radial and axial directions
 n_r = Round((radius)/dr);
-n_z = Round((radius)/dr);
+n_z = Round((height*LF)/dz);
 
 // Make non-uniform mesh in R
 Transfinite Line{6} = n_r Using Bump 0.375;

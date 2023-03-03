@@ -1,6 +1,6 @@
 //Inputs by Felipe Huerta (2018)
 // Imperial College London
-radius = 0.105;
+radius = 0.10034;
 height = 0.213;
 gridsize = 0.01*radius;
 

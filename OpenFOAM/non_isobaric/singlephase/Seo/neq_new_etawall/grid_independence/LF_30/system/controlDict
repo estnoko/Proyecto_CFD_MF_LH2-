@@ -47,9 +47,9 @@ runTimeModifiable true;
 
 adjustTimeStep  yes;
 
-maxDeltaT	2e-1;
+maxDeltaT	5e-2;
 
-maxCo           0.75;
+maxCo           0.5;
 
 functions
 {

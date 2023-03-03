@@ -36,7 +36,7 @@ Prt             0.85;
 // Specific heat
 cp              64.614; // J mol ^-1 K ^ -1 , Liquid
 Cv              20.813; // J mol ^-1 K ^ -1, vapour
-Cp_V		31.4624; // J mol^-1 K ^ -1, vapour
+Cp_V		    31.4624; // J mol^-1 K ^ -1, vapour
 
 // Latent heat of vaporization
 deltaH          5517.7; //J/mol
@@ -76,7 +76,7 @@ r_q		    0.99; // Set < 1 to ensure non-equilibrium evaporation
 eta_evap	0.963; // Heat partitioning calculation 	
 
 // Number of nodes in the vapour vertical direction
-nz_V        100;
+nz_V        258;
 
 // Analytical solutions parameters
 k_V 	 0.00717; // Wm^-2 K^-1
