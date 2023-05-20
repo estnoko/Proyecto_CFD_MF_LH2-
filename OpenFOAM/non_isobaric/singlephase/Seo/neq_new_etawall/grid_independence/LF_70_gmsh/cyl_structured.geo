@@ -7,8 +7,8 @@ LF = 0.717;
 // Grid size parameters
 
 gridsize = radius*0.01;
-dr = 1e-3;
-dz = 1e-3;
+dr = 9e-4;
+dz = 9e-4;
 
 Point(1) = {0,0, height*LF/2};
 Point(2) = {0,0,-height*LF/2};
