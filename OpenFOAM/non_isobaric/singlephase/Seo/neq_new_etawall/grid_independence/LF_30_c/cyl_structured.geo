@@ -7,8 +7,8 @@ LF = 0.272;
 // Grid size parameters
 
 gridsize = radius*0.01;
-dr = 1.5e-3;
-dz = 1.5e-3;
+dr = 2.25e-3;
+dz = 2.25e-3;
 
 Point(1) = {0,0, height*LF/2};
 Point(2) = {0,0,-height*LF/2};
@@ -24,12 +24,13 @@ Line(8) = {4,1};
 n_r = Round((radius)/dr);
 n_z = Round((height*LF)/dz);
 
+ref = 0.5;
 // Make non-uniform mesh in R
-Transfinite Line{6} = n_r Using Bump 0.25;
-Transfinite Line{8} = n_r Using Bump 0.25;
+Transfinite Line{6} = n_r Using Bump ref;
+Transfinite Line{8} = n_r Using Bump ref;
 
-Transfinite Line{7} = n_z Using Bump 0.25;
-Transfinite Line{5} = n_z Using Bump 0.25;
+Transfinite Line{7} = n_z Using Bump ref;
+Transfinite Line{5} = n_z Using Bump ref;
 
 Line Loop(9) = {5:8};
 Plane Surface(10) = {9};

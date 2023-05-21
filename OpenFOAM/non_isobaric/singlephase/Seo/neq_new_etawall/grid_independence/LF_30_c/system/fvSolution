@@ -31,7 +31,7 @@ solvers
         relTol          0;
     }
 
-    "(U|T|k|epsilon|R)"
+    "(U|T|k|omega|R)"
     {
         solver          PBiCGStab;
         preconditioner  DILU;
@@ -39,7 +39,7 @@ solvers
         relTol          0.1;
     }
 
-    "(U|T|k|epsilon|R)Final"
+    "(U|T|k|omega|R)Final"
     {
         $U;
         relTol          0;

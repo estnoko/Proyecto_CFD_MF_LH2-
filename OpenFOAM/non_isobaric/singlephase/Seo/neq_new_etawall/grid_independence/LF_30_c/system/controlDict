@@ -17,7 +17,7 @@ FoamFile
 
 application     buoyantBoussinesqPvapFoam;
 
-startFrom       latestTime;
+startFrom       startTime;
 
 startTime       0;
 
@@ -25,7 +25,7 @@ stopAt          endTime;
 
 endTime         3600;
 
-deltaT          1e-3;
+deltaT          1e-5;
 
 writeControl    adjustableRunTime;
 
@@ -47,9 +47,9 @@ runTimeModifiable true;
 
 adjustTimeStep  yes;
 
-maxDeltaT	5e-2;
+maxDeltaT	1;
 
-maxCo           0.5;
+maxCo           0.7;
 
 functions
 {

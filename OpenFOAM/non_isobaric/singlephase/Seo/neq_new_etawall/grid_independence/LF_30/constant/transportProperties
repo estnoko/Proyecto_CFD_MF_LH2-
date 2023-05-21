@@ -76,7 +76,7 @@ r_q		    0.99; // Set < 1 to ensure non-equilibrium evaporation
 eta_evap	0.963; // Heat partitioning calculation 	
 
 // Number of nodes in the vapour vertical direction
-nz_V        258;
+nz_V        172;
 
 // Analytical solutions parameters
 k_V 	 0.00717; // Wm^-2 K^-1
