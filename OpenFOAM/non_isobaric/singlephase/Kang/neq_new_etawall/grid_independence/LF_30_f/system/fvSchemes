@@ -17,7 +17,9 @@ FoamFile
 
 ddtSchemes
 {
-    default         Euler;
+    // Control time-step continuity error accumulation
+    // In fine meshes this becomes dominant
+    default         backward;
 }
 
 gradSchemes
@@ -29,21 +31,19 @@ divSchemes
 {
     default         none;
 
-    div(phi,U)      Gauss upwind;
-    div(phi,T)      Gauss upwind;
-    div(phi,k)      Gauss upwind;
-    div(phi,epsilon) Gauss upwind;
-    div(phi,epsilon) Gauss omega;
-    div(phi,R)      Gauss upwind;
-    div(R)          Gauss linear;
+    // Use higher order schemes when possible
+    div(phi,U)      Gauss linearUpwindV grad(U);
+    div(phi,T)      Gauss LUST grad(T);
+    div(phi,k)      Gauss LUST grad(k);
     div(phi,omega)  Gauss LUST grad(omega);
+    div(phi,R)      Gauss LUST grad(R);
+    div(R)          Gauss linear;
     div((nuEff*dev2(T(grad(U))))) Gauss linear;
-    //div((nuEff*dev2(T(grad(U))))) Gauss upwind;
 }
 
 laplacianSchemes
 {
-    default         Gauss linear uncorrected;
+    default         Gauss linear corrected;
 }
 
 interpolationSchemes
@@ -53,7 +53,7 @@ interpolationSchemes
 
 snGradSchemes
 {
-    default         uncorrected;
+    default         corrected;
 }
 
 wallDist
