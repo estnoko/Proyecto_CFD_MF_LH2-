@@ -230,14 +230,14 @@ def source_tv_mod(casedir, height, LF, times=None):
             z = z_df.iloc[:-1, 0].values
 
             # Remove last bracket
-            z = z.astype(np.float)
+            z = z.astype(float)
 
             # Append dimensionless height
             print("z", z)
             print("height", height)
             z_mod.append(z / max(z) * height * (1 - LF))
             # Append dimensionless temperature
-            temp_mod.append(temp_df.iloc[:-1, 0].values.astype(np.float))
+            temp_mod.append(temp_df.iloc[:-1, 0].values.astype(float))
     else:
         last_time = get_lasttime(casedir)
         temp_df = pd.read_csv(
