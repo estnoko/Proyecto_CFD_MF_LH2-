@@ -7,8 +7,8 @@ LF = 0.8;
 // Grid size parameters
 
 gridsize = radius*0.01;
-dr = 1.33e-3;
-dz = 1.33e-3;
+dr = 1.5e-3;
+dz = 1.5e-3;
 
 Point(1) = {0,0, height*LF/2};
 Point(2) = {0,0,-height*LF/2};
@@ -26,7 +26,7 @@ n_z = Round((height*LF)/dz);
 
 // Make non-uniform mesh in R
 
-ref = 0.25;
+ref = 0.5;
 
 Transfinite Line{6} = n_r Using Bump ref;
 Transfinite Line{8} = n_r Using Bump ref;
