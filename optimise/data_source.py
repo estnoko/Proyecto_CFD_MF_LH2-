@@ -233,8 +233,7 @@ def source_tv_mod(casedir, height, LF, times=None):
             z = z.astype(float)
 
             # Append dimensionless height
-            print("z", z)
-            print("height", height)
+
             z_mod.append(z / max(z) * height * (1 - LF))
             # Append dimensionless temperature
             temp_mod.append(temp_df.iloc[:-1, 0].values.astype(float))
@@ -281,23 +280,50 @@ def source_tl_mod(casedir, height, LF, times=None):
         Tlz_mod = []
         # Source liquid temperature profiles obtained with the OF postProcess -func singleGraph
         for time in times:
-            Tlz_half = pd.read_csv(
-                casedir + "/postProcessing/singleGraph/" + time + "/line_T.xy",
-                sep="\t",
+
+            # Define the path to read the temperature
+            temperature_path = casedir + "/postProcessing/singleGraph/" + time + "/line_T.xy"
+
+            # Correct filename for OF2206 versions
+            if os.path.isfile(temperature_path) is not True:
+                # In OF 2206 the singleGraph function object outputs a .CSV
+                temperature_path = casedir + "/postProcessing/singleGraph/" + time + "/line_T.csv"
+                if os.path.isfile(temperature_path) is not True:
+                    raise Exception("The file containing the modelled liquid temperature profile doesn't exist")
+                Tlz_half = pd.read_csv(temperature_path)
+            else:
+                Tlz_half = pd.read_csv(
+                temperature_path,
+                sep= "\t",
                 header=None,
             )
+
+   
+            #Tlz_half = pd.read_csv(
+            #    temperature_path,
+            #    sep= "\t",
+            #    header=None,
+            #)
             z = Tlz_half.iloc[:, 0].values
             # Append dimensionless height
+
             z_mod.append(z / max(z) * height * (LF))
             # Append dimensionless temperature
             Tlz_mod.append(Tlz_half.iloc[:, 1].values)
     else:
         last_time = get_lasttime(casedir)
-        Tlz_half = pd.read_csv(
-            casedir + "/postProcessing/singleGraph/" + last_time + "/line_T.xy",
+        try:
+            Tlz_half = pd.read_csv(
+                casedir + "/postProcessing/singleGraph/" + last_time + "/line_T.xy",
+                sep="\t",
+                header=None,
+            )
+        except:
+            Tlz_half = pd.read_csv(
+            casedir + "/postProcessing/singleGraph/" + last_time + "/line_T.csv",
             sep="\t",
             header=None,
-        )
+            )
         z_mod = Tlz_half.iloc[:, 0].values
         Tlz_mod = Tlz_half.iloc[:, 1].values
     return z_mod, Tlz_mod
