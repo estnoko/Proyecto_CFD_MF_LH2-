@@ -1,0 +1,47 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2212                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : c9081d5daf-20230220 OPENFOAM=2212 patch=230110 version=v2212
+Arch   : "LSB;label=32;scalar=64"
+Exec   : setFields -region cryogen
+Date   : Oct 07 2023
+Time   : 22:51:57
+Host   : felipe-katana-gf66
+PID    : 66415
+I/O    : uncollated
+Case   : /home/felipe/cryo-foam/OpenFOAM/non_isobaric/multiphase/Seo/final/LF_70_cht_wall
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Overriding DebugSwitches according to controlDict
+    compressible::alphatWallBoilingWallFunction (unregistered)
+    compressible::turbulentTemperatureTwoPhaseRadCoupledMixed (unregistered)
+Create mesh cryogen for time = 0
+
+Reading setFieldsDict
+
+Setting volume field default values
+    - set internal values of volScalarField: alpha.gas = 1
+
+Setting field region values
+
+    Adding cells with centre within boxes 1((0 -2 0) (10 10 0.152721))
+    Selected 11520/16032 cells
+    - set internal values of volScalarField: alpha.gas = 0
+    - set internal values of volScalarField: alpha.liquid = 1
+    Adding cells with centre within boxes 1((0 -2 0.1529) (10 10 0.22))
+    Selected 4512/16032 cells
+    - set internal values of volScalarField: alpha.gas = 1
+    - set internal values of volScalarField: alpha.liquid = 0
+
+End
+

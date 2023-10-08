@@ -1,0 +1,95 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2212                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : c9081d5daf-20230220 OPENFOAM=2212 patch=230110 version=v2212
+Arch   : "LSB;label=32;scalar=64"
+Exec   : splitMeshRegions -cellZonesOnly -overwrite
+Date   : Oct 07 2023
+Time   : 23:25:17
+Host   : felipe-katana-gf66
+PID    : 71673
+I/O    : uncollated
+Case   : /home/felipe/cryo-foam/OpenFOAM/non_isobaric/multiphase/Seo/final/LF_70_cht_wall
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Overriding DebugSwitches according to controlDict
+    compressible::alphatWallBoilingWallFunction (unregistered)
+    compressible::turbulentTemperatureTwoPhaseRadCoupledMixed (unregistered)
+Create mesh for time = 0
+
+Creating single patch per inter-region interface.
+
+Using current cellZones to split mesh into regions. This requires all cells to be in one and only one cellZone.
+
+
+Number of regions:2
+
+Writing region per cell file (for manual decomposition) to "/home/felipe/cryo-foam/OpenFOAM/non_isobaric/multiphase/Seo/final/LF_70_cht_wall/constant/cellToRegion"
+
+Writing region per cell as volScalarField to "/home/felipe/cryo-foam/OpenFOAM/non_isobaric/multiphase/Seo/final/LF_70_cht_wall/0/cellToRegion"
+
+Region	Cells
+------	-----
+0	668
+1	16032
+
+Region	Zone	Name
+------	----	----
+0	(0)	solid
+1	(1)	cryogen
+
+Sizes of interfaces between regions:
+
+Interface	Region	Region	Faces
+---------	------	------	-----
+0		0	1	167
+
+Reading volScalarField: cellToRegion
+
+
+Adding patches
+
+
+Adding patches
+
+For interface between region solid and cryogen added patches
+    6	solid_to_cryogen
+    7	cryogen_to_solid
+
+Region 0
+-------- 
+Creating mesh for region 0 solid
+Mapping fields
+Mapping field cellToRegion
+Deleting empty patches
+Writing new mesh
+Writing addressing to base mesh
+Writing map pointRegionAddressing from region0 points back to base mesh.
+Writing map faceRegionAddressing from region0 faces back to base mesh.
+Writing map cellRegionAddressing from region0 cells back to base mesh.
+Writing map boundaryRegionAddressing from region0 boundary back to base mesh.
+
+Region 1
+-------- 
+Creating mesh for region 1 cryogen
+Mapping fields
+Mapping field cellToRegion
+Deleting empty patches
+Writing new mesh
+Writing addressing to base mesh
+Writing map pointRegionAddressing from region1 points back to base mesh.
+Writing map faceRegionAddressing from region1 faces back to base mesh.
+Writing map cellRegionAddressing from region1 cells back to base mesh.
+Writing map boundaryRegionAddressing from region1 boundary back to base mesh.
+End
+

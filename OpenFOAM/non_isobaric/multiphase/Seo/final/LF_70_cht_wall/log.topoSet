@@ -1,0 +1,55 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2212                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : c9081d5daf-20230220 OPENFOAM=2212 patch=230110 version=v2212
+Arch   : "LSB;label=32;scalar=64"
+Exec   : topoSet
+Date   : Oct 07 2023
+Time   : 23:25:17
+Host   : felipe-katana-gf66
+PID    : 71670
+I/O    : uncollated
+Case   : /home/felipe/cryo-foam/OpenFOAM/non_isobaric/multiphase/Seo/final/LF_70_cht_wall
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Overriding DebugSwitches according to controlDict
+    compressible::alphatWallBoilingWallFunction (unregistered)
+    compressible::turbulentTemperatureTwoPhaseRadCoupledMixed (unregistered)
+Create polyMesh for time = 0
+
+Reading topoSetDict
+
+Time = 0
+    mesh not changed.
+Created cellSet wallCellSet
+    Applying source boxToCell
+    Adding cells with centre within boxes 1((0.096 -0.01 0) (0.1049 0.01 0.213))
+    cellSet wallCellSet now size 668
+Created cellZoneSet solid
+    Applying source setToCellZone
+    Adding all cells from cellSet wallCellSet ...
+    cellZoneSet solid now size 668
+Created cellSet bottomCryogenCellSet
+    Applying source cellToCell
+    Adding all elements of cellSet (wallCellSet)
+    cellSet bottomCryogenCellSet now size 668
+Read set cellSet bottomCryogenCellSet size:668
+    Inverting cellSet
+    cellSet bottomCryogenCellSet now size 16032
+Created cellZoneSet cryogen
+    Applying source setToCellZone
+    Adding all cells from cellSet bottomCryogenCellSet ...
+    cellZoneSet cryogen now size 16032
+
+End
+
