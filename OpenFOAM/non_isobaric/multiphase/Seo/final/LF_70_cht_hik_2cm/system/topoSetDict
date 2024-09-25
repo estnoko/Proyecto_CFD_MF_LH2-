@@ -16,7 +16,7 @@ FoamFile
 
 actions
 (
-    wall
+    // wall
     {
         name    wallCellSet;
         type    cellSet;

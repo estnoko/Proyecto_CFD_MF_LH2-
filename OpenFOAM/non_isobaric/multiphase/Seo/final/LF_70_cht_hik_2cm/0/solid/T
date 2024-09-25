@@ -54,7 +54,7 @@ boundaryField
     tankWall
     {
         type            fixedGradient;
-        gradient        uniform 424.4;
+        gradient        uniform 19.9;
     }
 }
 
