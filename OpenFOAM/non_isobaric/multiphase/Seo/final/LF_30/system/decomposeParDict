@@ -13,12 +13,12 @@ FoamFile
     object      decomposeParDict;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-numberOfSubdomains 8; 
+numberOfSubdomains 4; 
 method          simple;
 
 simpleCoeffs
 {
-    n               (2 1 4);
+    n               (1 1 4);
     delta           0.001;
 }
 
