@@ -11,5 +11,4 @@ setFields
 
 # Set initial vapour temperature
 cp 0_orig/T.gas 0/T.gas
-cp 0_orig/T.liquid 0/T.liquid
 setExprFields
