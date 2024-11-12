@@ -23,7 +23,7 @@ regions
 (
     boxToCell
     {
-        box (0 -2 0) (10 10 0.152721);
+        box (0 -2 0) (10 10 0.24);
         fieldValues
         (
             volScalarFieldValue alpha.gas 0 //0.01
