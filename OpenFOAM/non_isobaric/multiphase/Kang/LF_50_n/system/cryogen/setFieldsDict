@@ -17,6 +17,7 @@ FoamFile
 defaultFieldValues
 (
     volScalarFieldValue alpha.gas 1
+    volScalarFieldValue alpha.liquid 0
 );
 
 regions
@@ -30,15 +31,7 @@ regions
             volScalarFieldValue alpha.liquid 1 // 0.99
         );
     }
-    boxToCell
-    {
-	box (0 -2 0.1529) (10 10 0.22);
-        fieldValues
-        (
-            volScalarFieldValue alpha.gas 1 //0.01
-            volScalarFieldValue alpha.liquid 0 // 0.99
-        );
-    }
+    
 );
 
 
