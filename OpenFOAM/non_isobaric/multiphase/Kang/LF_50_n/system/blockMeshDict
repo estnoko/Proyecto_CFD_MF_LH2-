@@ -33,7 +33,7 @@ edges
 
 blocks
 (
-     hex (0 4 1 0 3 5 2 3) (100 1 167) simpleGrading (1 1 1)
+     hex (0 4 1 0 3 5 2 3) (35 1 400) simpleGrading (1 1 1)
 );
 
 boundary               // keyword
