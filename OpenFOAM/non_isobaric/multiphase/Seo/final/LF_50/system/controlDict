@@ -28,13 +28,13 @@ startTime       0;
 
 stopAt          endTime;
 
-endTime         60; // original era 360
+endTime         3600; // original era 360
 
 deltaT          1e-6;
 
 writeControl    adjustableRunTime;
 
-writeInterval   1;
+writeInterval   60;
 
 purgeWrite      0;
 

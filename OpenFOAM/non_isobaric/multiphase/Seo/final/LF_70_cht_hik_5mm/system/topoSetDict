@@ -1,0 +1,61 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2212                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      topoSetDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+actions
+(
+    
+    {
+        name    wallCellSet;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        // Thin wall
+        box (0.1005 -0.01 0) (0.1056  0.01 0.213);
+        // Thick wall
+        // box     (0.05 -0.01 0) (0.1049 0.01 0.213);
+    }
+
+    {
+        name    solid;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone;
+        set     wallCellSet;
+    }
+
+    {
+        name    bottomCryogenCellSet;
+        type    cellSet;
+        action  new;
+        source  cellToCell;
+        set     wallCellSet;
+    }
+
+    {
+        name    bottomCryogenCellSet;
+        type    cellSet;
+        action  invert;
+    }
+
+    {
+        name    cryogen;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone;
+        set     bottomCryogenCellSet;
+    }
+);
+// ************************************************************************* //
