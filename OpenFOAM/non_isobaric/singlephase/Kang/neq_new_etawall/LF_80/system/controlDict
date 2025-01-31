@@ -72,6 +72,27 @@ functions
             pvap
         );
     }
+
+    // Average vapour volume to obtain V_L as V_T - V_L
+    V_vap
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            V_vap
+        );
+    }
 }
 
 // ************************************************************************* //
