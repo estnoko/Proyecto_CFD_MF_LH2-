@@ -135,6 +135,34 @@ functions
         );
     }
 
+    
+    // Stores interfacial temperature
+    interfaceTemperature
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        name            interphase;
+        // Specify the region type (for a single region case, use "all")
+        regionType      patch;
+        
+        log             true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+        operation       average;
+    
+        // Specify the patch(es) from which to extract the field
+        patches         (interphase);
+    
+        // List the field(s) to be extracted
+        fields
+        (
+            T
+        );
+    }
+
 
 }
 
