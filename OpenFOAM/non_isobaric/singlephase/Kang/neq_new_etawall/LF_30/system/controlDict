@@ -23,7 +23,7 @@ startTime       0;
 
 stopAt          endTime;
 
-endTime         9000;
+endTime         8400;
 
 deltaT          1e-3;
 
@@ -73,6 +73,46 @@ functions
         );
     }
 
+    Tv_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            Tvap
+        );
+    }
+
+    Tl_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            T
+        );
+    }
+
     // Average vapour volume to obtain V_L as V_T - V_L
     V_vap
     {
@@ -93,6 +133,8 @@ functions
             V_vap
         );
     }
+
+
 }
 
 // ************************************************************************* //

@@ -23,7 +23,7 @@ startTime       0;
 
 stopAt          endTime;
 
-endTime         8000;
+endTime         6540;
 
 deltaT          1e-3;
 
@@ -93,6 +93,49 @@ functions
             V_vap
         );
     }
+
+    
+    Tv_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            Tvap
+        );
+    }
+
+    Tl_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            T
+        );
+    }
+
+
 }
 
 // ************************************************************************* //
