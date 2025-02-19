@@ -704,14 +704,19 @@ int main(int argc, char *argv[])
  
         // Set the vapour pressure at the new pressure in all nodes
         volScalarField& pv = pvap;
+        
         // This is the average vapour temperature
         volScalarField& Tv = Tvap;
         volScalarField& nvap = n_evap;
 
+        // Store pressure, vapour temperature
+        // and evaporated moles in OpenFOAM 
+        // volScalarFields to facilitate post processing.
         forAll(pv, i)
         {
             pv[i] = p_RK[0];
             Tv[i] = T_vap.value();
+            T_roof[i] = temp_v[nz_v-1];
             nvap[i] = n_evaporated.value();
             V_vapfield[i] = V_vap.value();
         }

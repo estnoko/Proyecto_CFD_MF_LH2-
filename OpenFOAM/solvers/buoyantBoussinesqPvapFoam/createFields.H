@@ -59,7 +59,8 @@ volScalarField pvap // VAPOR PRESSURE FOR T_SAT CALCULATION
 // Store vapour temperature for non-equilibrium evaporations
 Info<< "Reading field Tvap\n" << endl;
 
-volScalarField Tvap // Vapour temperature
+// Vapour temperature
+volScalarField Tvap 
 (
     IOobject
     (
@@ -72,9 +73,25 @@ volScalarField Tvap // Vapour temperature
     mesh
 );
 
-// Store evaporated
+// Roof temperature
 
-volScalarField n_evap // Vapour temperature
+// Initially create T_roof without reading from file
+volScalarField T_roof 
+(
+    IOobject
+    (
+        "T_roof",
+        runTime.timeName(),
+        mesh,
+        IOobject::MUST_READ,
+        IOobject::AUTO_WRITE
+    ),
+    mesh
+);
+
+// Store evaporated moles
+
+volScalarField n_evap 
 (
     IOobject
     (

@@ -93,6 +93,27 @@ functions
         );
     }
 
+    // Roof temperature
+    T_roof
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            T_roof
+        );
+    }
+
     Tl_average
     {
         type            volFieldValue;

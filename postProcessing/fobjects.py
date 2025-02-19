@@ -3,15 +3,41 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import os
 
+def find_skiprows(filename):
+    """
+    Open the file and count the number of header lines to skip.
+    We assume that the header is the first line that starts with '#' 
+    and whose second token (after splitting) is "Time".
+    """
+    skip = 0
+    with open(filename, "r") as f:
+        for line in f:
+            # Only process lines that start with '#' (ignoring leading whitespace)
+            if line.lstrip().startswith("#"):
+                tokens = line.lstrip().split()
+                skip += 1
+                # When the second token is "Time", we have found our header line.
+                if len(tokens) >= 2 and tokens[1] == "Time":
+                    return skip
+            else:
+                # In case the file has no commented header,
+                # simply return the number of lines seen so far.
+                return skip
+    return skip
 
 def concat_of_fobjs(case_path, fobj_name, skiprows=3):
     "Concatenate results produced by OpenFOAM function objects"
     prefix = case_path + "/postProcessing/" + fobj_name
     dirnames = os.listdir(prefix)
     suffix = "/" + os.listdir(prefix + "/" + dirnames[0])[0]
-
+    filename = prefix + "/" + dirnames[0] + suffix
+    # Find how many rows are comments in the OpenFOAM
+    # functionObject output file
+    skiprows = find_skiprows(filename)
+    print("skiprows", skiprows)
     # Import the function objects output of the first time written
     df = pd.read_csv(prefix + "/" + dirnames[0] + suffix, sep="\t", skiprows=skiprows)
+
     # If there is more than one time written, concatenate all [time, value] outputs
     if len(dirnames) > 1:
         for name in dirnames[1:]:
