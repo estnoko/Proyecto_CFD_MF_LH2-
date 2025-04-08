@@ -226,6 +226,10 @@ public:
     scalar f_e;
     scalar f_c;
     bool debug;
+    // Roof boundary condition
+    word roof_bc;
+    dimensionedScalar q_roof;
+    dimensionedScalar U_roof;
 
     void derivatives
     (
@@ -287,7 +291,7 @@ public:
             } 
     }
 
-    // Extrapolate temperature derivative, independent of Robin or Neumann BCs
+    // No flux at the roof  boundary condition
     dTv_dt[temp_v.size()-1] = 1/3.0 * ( 4*dTv_dt[temp_v.size()-2] - dTv_dt[temp_v.size()-3]);
 
     }
@@ -552,7 +556,7 @@ int main(int argc, char *argv[])
 
         // Estimate a delta t estimate
         scalar dtEst = 0.1 * runTime.deltaTValue();
-        // Calculate saturation pressure form average density and vapour temperature
+        // Calculate saturation pressure from average density and vapour temperature
         if (vapourHeatTransferModel.value() == 4 ||vapourHeatTransferModel.value() == 5)
             {
                 p_RK[0] = rho_gas.value() * 8.314 * T_vap.value();
@@ -563,15 +567,10 @@ int main(int argc, char *argv[])
         odeSolver->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), p_RK, dtEst);
         }
 
-        // Vapour temperature profile 
-        // BC at the vapour liquid interface
+        // Vapour temperature profile, BC at the vapour liquid interface
         temp_v[0] = T_sat.value();
 
         // Roof boundary condition
-        // Input: Choose: Neumann or Robin
-        // If Neumann, dT(roof) is calculated from
-        // an input parameter q_roof
-
         if(roof_bc == "Neumann")
         {
            temp_v[nz_v-1] = 1.0/3.0 * (4 * dz_v * q_roof.value()/k_V.value() + 4 * temp_v[nz_v-2] - temp_v[nz_v-3]);
@@ -583,9 +582,10 @@ int main(int argc, char *argv[])
            (3.0/2.0 + U_roof.value() * (1-eta_evap.value()) /k_V.value() * 2.0 * dz_v);
         }
         
-
         odeSolver_temp->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), temp_v, dtEst);
         
+        Info << "Roof temperature = " << temp_v[temp_v.size()-1] << " K " << endl;
+
         // rho_gas calculation
         if (r_q.value() < 1){
             // Calculate evaporation rate for non-equilibrium evaporation

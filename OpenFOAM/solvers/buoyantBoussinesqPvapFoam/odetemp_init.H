@@ -42,4 +42,7 @@
         temp_v_a2.value() * pow(vapour_mesh[i], 2) +
         temp_v_a3.value() * pow(vapour_mesh[i], 3);
     }
+
+    Info << "Roof initial temperature = " << temp_v[temp_v.size()-1] << " K " << endl;
+    Info << "Roof initial position = " << vapour_mesh[temp_v.size()-1] <<  endl;
     ode_temp.dz_v = dz_v;
