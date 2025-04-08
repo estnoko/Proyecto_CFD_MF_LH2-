@@ -38,8 +38,9 @@ cryodir = os.environ.get('CRYODIR')
 basedir = "/OpenFOAM/non_isobaric/singlephase/Kang/neq_new_etawall/"
 
 # List of case directories to process
-# dirnames = ["LF_30", "LF_50", "LF_80"]
-dirnames = ["LF_30_fobj"]
+#dirnames = ["LF_30", "LF_50", "LF_80"]
+dirnames = ["LF_30", "LF_80"]
+#dirnames = ["LF_30_fobj"]
 
 # List of function objects to include (V_vap plus additional fields)
 fobj_names = ["V_vap", "Tv_average", "T_roof", "Tl_average", "interfaceTemperature"]
