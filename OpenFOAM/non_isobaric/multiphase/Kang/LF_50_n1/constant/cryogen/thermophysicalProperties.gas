@@ -46,6 +46,7 @@ mixture
         Cv          771.036;
         Cp          1123.117;
         Tref        77.622;
+        Eref        -273806;
     }
     transport
     {
