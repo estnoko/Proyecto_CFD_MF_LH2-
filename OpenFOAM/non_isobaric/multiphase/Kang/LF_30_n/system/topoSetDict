@@ -22,10 +22,46 @@ actions
         type    cellSet;
         action  new;
         source  boxToCell;
-        // Wall thickness: x_2 - x_1
-        box (0.065 -0.01 0) (0.0701 0.01 0.8);
+        // Wall thickness: x_2 - x_1 = 0.0051
+        box (0.065 -0.01 0.0051) (0.0701 0.01 0.7949);
     }
 
+    // top wall
+    {
+        name    topwallCellSet;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        // Wall thickness: x_2 - x_1 = 0.0051
+        box (0 -0.01 0.7949) (0.0701 0.01 0.8);
+    }
+
+    // bot wall
+    {
+        name    botwallCellSet;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        // Wall thickness: x_2 - x_1 = 0.0051
+        box (0 -0.01 0) (0.0701 0.01 0.0051);
+    }
+
+    {
+        name    wallCellSet;
+        type    cellSet;
+        action  add;
+        source  cellToCell;
+        set     topwallCellSet;
+    }
+
+    {
+        name    wallCellSet;
+        type    cellSet;
+        action  add;
+        source  cellToCell;
+        set     botwallCellSet;
+    }
+    
     {
         name    solid;
         type    cellZoneSet;
