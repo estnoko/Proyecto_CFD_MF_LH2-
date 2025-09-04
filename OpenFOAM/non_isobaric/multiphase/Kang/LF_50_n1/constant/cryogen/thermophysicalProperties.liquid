@@ -22,7 +22,7 @@ thermoType
     thermo          hPolynomial;
     equationOfState icoPolynomial;
     specie          specie;
-    energy          sensibleInternalEnthalpy;
+    energy          sensibleEnthalpy;
 }
 
 dpdt no;
@@ -39,10 +39,10 @@ mixture
     }
     thermodynamics
     {
-        Hf          1e6;
+        Hf          0;
         CpCoeffs<8>          (2040.959 0 0 0 0 0 0 0);
         Sf          0;
-        Tref        77.622;
+        
     }
     transport
     {
