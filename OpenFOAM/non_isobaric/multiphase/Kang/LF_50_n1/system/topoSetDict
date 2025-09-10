@@ -23,7 +23,7 @@ actions
         action  new;
         source  boxToCell;
         // Wall thickness: x_2 - x_1
-        box (0.065 -0.01 0) (0.0701 0.01 0.8);
+        box (0.065 -0.01 0.0051) (0.0701 0.01 0.7949);
     }
 
     // top wall
