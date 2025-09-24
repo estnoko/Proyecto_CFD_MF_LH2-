@@ -1,0 +1,75 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2212                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      topoSetDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+actions
+(
+    // bot wall
+    {
+        name    botWallCellSet;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        // Bot wall thickness: z_2 - z_1 = 0.01966
+        box (0 -0.01 0) (0.12 0.01 0.004);
+    }
+
+    {
+        name    extraCryogenCellSet;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        box (0 -0.01 0.004) (0.01 0.01 0.05);
+    }
+
+    {
+        name    solid;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone;
+        set     botWallCellSet;
+    }
+
+    {
+        name    bottomCryogenCellSet;
+        type    cellSet;
+        action  new;
+        source  cellToCell;
+        set     botWallCellSet;
+    }
+
+    {
+        name    bottomCryogenCellSet;
+        type    cellSet;
+        action  invert;
+    }
+
+    {
+        name    bottomCryogenCellSet;
+        type    cellSet;
+        action  add;
+        source  cellToCell;
+        set     extraCryogenCellSet;
+    }
+
+    {
+        name    cryogen;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone;
+        set     bottomCryogenCellSet;
+    }
+);
+// ************************************************************************* //

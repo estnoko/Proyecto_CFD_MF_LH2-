@@ -1,0 +1,188 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1806                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    location    "system";
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+application     buoyantBoussinesqPvapFoam;
+
+startFrom       latestTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+endTime         0.0001;
+
+deltaT          1e-5;
+
+writeControl    adjustableRunTime;
+
+writeInterval   0.0001;
+
+purgeWrite      0;
+
+writeFormat     binary;
+
+writePrecision  6;
+
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable true;
+
+adjustTimeStep  yes;
+
+maxDeltaT	1e-1;
+
+maxCo           0.75;
+
+functions
+{
+    p_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            pvap
+        );
+    }
+
+    Tv_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            Tvap
+        );
+    }
+
+    // Roof temperature
+    T_roof
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            T_roof
+        );
+    }
+
+    Tl_average
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            T
+        );
+    }
+
+    // Stores interfacial temperature
+    interfaceTemperature
+    {
+        type            surfaceFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+        name            interphase;
+        // Specify the region type (for a single region case, use "all")
+        regionType      patch;
+        
+        log             true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+        operation       average;
+    
+        // Specify the patch(es) from which to extract the field
+        patches         (interphase);
+    
+        // List the field(s) to be extracted
+        fields
+        (
+            T
+        );
+    }
+
+    // Average vapour volume to obtain V_L as V_T - V_L
+    V_vap
+    {
+        type            volFieldValue;
+        libs            ("libfieldFunctionObjects.so");
+
+        log             true;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    adjustableRunTime;
+        writeInterval   1;
+        writeFields     false;
+        regionType      all;
+        operation       volAverage;
+
+        fields
+        (
+            V_vap
+        );
+    }
+
+
+}
+
+// ************************************************************************* //
