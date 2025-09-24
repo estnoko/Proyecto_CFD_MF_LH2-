@@ -27,7 +27,7 @@ startTime       0;
 
 stopAt          endTime;
 
-endTime         6; // 3600;
+endTime         2; // 3600;
 
 deltaT          1e-6;
 
