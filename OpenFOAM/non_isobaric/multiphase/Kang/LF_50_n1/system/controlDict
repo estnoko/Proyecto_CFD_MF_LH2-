@@ -54,7 +54,7 @@ maxCo           0.5;
 // Maximum diffusion number
 maxDi           10;
 
-maxDeltaT       1e-3;
+maxDeltaT       5e-3;
 
 adjustTimeStep  yes;
 
