@@ -1,0 +1,16 @@
+// constants for the tank dimensions
+
+// Dimensions
+radius      0.065;
+height      0.8;
+thickness   0.0051;
+liquidFilling 0.5;
+
+
+rInner      #calc "$radius - $thickness";
+zInner      #calc "$height - $thickness";
+zfluidPhase #calc "$zInner - $thickness";
+liquidHeight    #calc "$liquidFilling * $zfluidPhase + $thickness";
+zliquidCenter   #calc "$liquidFilling * $zfluidPhase/2 + $thickness";
+zgasCenter   #calc "($zInner - $liquidHeight)/2 + $liquidHeight";
+rFluidCenter    #calc "$rInner/2";

@@ -1,0 +1,96 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2212                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      topoSetDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "tankDimensions"
+
+actions
+(
+    // wall
+    {
+        name    wallCellSet;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        box ($rInner -0.01 $thickness) ($radius 0.01 $zInner);
+        //box ($rInner -0.01 $thickness) ($radius 0.01 $height);
+    }
+
+    // top wall
+    {
+        name    topWallCellSet;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        box (0.01 -0.01 $zInner) ($radius 0.01 $height);
+    }
+
+    // bot wall
+    {
+        name    botWallCellSet;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        box (0 -0.01 0) ($radius 0.01 $thickness);
+    }
+
+    {
+        name    wallCellSet;
+        type    cellSet;
+        action  add;
+        source  cellToCell;
+        set     topWallCellSet;
+    }
+
+    {
+        name    wallCellSet;
+        type    cellSet;
+        action  add;
+        source  cellToCell;
+        set     botWallCellSet;
+    }
+
+    {
+        name    solid;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone;
+        set     wallCellSet;
+    }
+
+    {
+        name    bottomCryogenCellSet;
+        type    cellSet;
+        action  new;
+        source  cellToCell;
+        set     wallCellSet;
+    }
+
+    {
+        name    bottomCryogenCellSet;
+        type    cellSet;
+        action  invert;
+    }
+
+    {
+        name    cryogen;
+        type    cellZoneSet;
+        action  new;
+        source  setToCellZone;
+        set     bottomCryogenCellSet;
+    }
+);
+
+// ************************************************************************* //
