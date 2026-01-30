@@ -29,23 +29,23 @@ mixture
 {
     specie
     {
-        molWeight   50;
+        molWeight   55.1; // Stainless steel 304
     }
     transport
     {
         // Stainless steel, 80 K
-        kappa   7;
+        kappa   16.2;
     }
     thermodynamics
     {
         Hf      0;
         // Stainless steel specific heat capacity in J/kg/kg
-        Cp      125;
+        Cp      500;
     }
     equationOfState
     {
         // Stainless steel 301 density
-        rho     7930;
+        rho     7900;
     }
 }
 
