@@ -28,7 +28,8 @@ boundaryField
 
     top
     {
-        type            kqRWallFunction;
+        type            inletOutlet;
+        inletValue      $internalField;
         value           $internalField;
     }
 

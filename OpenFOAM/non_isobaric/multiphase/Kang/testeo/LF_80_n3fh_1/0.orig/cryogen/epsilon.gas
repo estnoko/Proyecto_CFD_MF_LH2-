@@ -28,7 +28,8 @@ boundaryField
 
     top
     {
-        type            epsilonWallFunction;
+        type            inletOutlet;
+        inletValue      $internalField;
         value           $internalField;
     }
 

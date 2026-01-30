@@ -36,7 +36,9 @@ boundaryField
     }
     top
     {
-        type            zeroGradient;
+        type            inletOutlet;
+        inletValue      uniform 1;
+        value           uniform 1;      
     }
     cryogen_to_solid
     {

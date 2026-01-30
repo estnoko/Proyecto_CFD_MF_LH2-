@@ -28,8 +28,8 @@ boundaryField
 
     top
     {
-        type            fixedValue;
-	    value		uniform (0 0 0);
+        type            pressureInletOutletVelocity;
+	    value       uniform (0 0 0);
     }
 
     cryogen_to_solid

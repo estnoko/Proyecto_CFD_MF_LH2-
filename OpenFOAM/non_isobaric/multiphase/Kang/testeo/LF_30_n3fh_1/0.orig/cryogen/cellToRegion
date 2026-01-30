@@ -30,18 +30,14 @@ boundaryField
     {
         type            wedge;
     }
-    bottom
-    {
-        type            zeroGradient;
-    }
-    top
-    {
-        type            zeroGradient;
-    }
     cryogen_to_solid
     {
         type            calculated;
         value           uniform 0;
+    }
+    top
+    {
+        type            zeroGradient;
     }
 }
 

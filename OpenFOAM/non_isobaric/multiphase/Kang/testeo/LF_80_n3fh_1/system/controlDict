@@ -13,6 +13,7 @@ FoamFile
     object      controlDict;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+#include "tankDimensions"
 DebugSwitches
 {
     compressible::alphatWallBoilingWallFunction                 0;

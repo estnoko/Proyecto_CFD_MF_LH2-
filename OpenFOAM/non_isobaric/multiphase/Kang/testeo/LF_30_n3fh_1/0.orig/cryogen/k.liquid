@@ -25,10 +25,11 @@ boundaryField
         type            kqRWallFunction;
         value           $internalField;
     }
-
+    
     top
     {
-        type            kqRWallFunction;
+        type            inletOutlet;
+        inletValue      $internalField;
         value           $internalField;
     }
 

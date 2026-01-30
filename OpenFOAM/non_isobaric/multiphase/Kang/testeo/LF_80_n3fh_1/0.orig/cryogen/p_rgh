@@ -28,8 +28,9 @@ boundaryField
 
     top
     {
-        type               fixedFluxPressure;
-        value              $internalField;
+        type               prghPressure;
+        p                  uniform 1e5;
+        value              uniform 1e5;
     }
 
 

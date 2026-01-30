@@ -28,7 +28,7 @@ boundaryField
 
     top
     {
-        type            fixedValue;
+        type            pressureInletOutletVelocity;
 	    value		uniform (0 0 0);
     }
 
