@@ -24,7 +24,6 @@ boundaryField
     top
     {
         type            zeroGradient;
-
     }
 
     cryogen_to_solid

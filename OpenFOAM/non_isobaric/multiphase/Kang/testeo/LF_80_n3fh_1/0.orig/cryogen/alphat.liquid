@@ -34,7 +34,12 @@ boundaryField
         value           uniform 1e-8;
     }
 
-    crygoen_to_solid
+    top
+    {
+        type    zeroGradient;
+    }
+
+    cryogen_to_solid
     {
         type            compressible::alphatWallBoilingWallFunction;
         otherPhase      gas;

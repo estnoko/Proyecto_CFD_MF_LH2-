@@ -14,22 +14,16 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-numberOfSubdomains  4;
 
-method              scotch;
+// Número total de procesos
+numberOfSubdomains 4;
 
-regions
+// Método: simple es el más robusto para particiones controladas
+method          simple;
+
+coeffs
 {
-    heater
-    {
-        numberOfSubdomains  1;
-        method          simple; // none;
-
-        coeffs
-        {
-            n       (1 1 1);
-        }
-    }
+    n           (1 1 4);
 }
 
 
