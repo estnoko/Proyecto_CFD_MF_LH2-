@@ -39,7 +39,7 @@ boundaryField
             type            empty;
         }
 
-            top
+        top
         {
             type            zeroGradient;
         }
