@@ -1,0 +1,26 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1912                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+
+singleGraph
+{
+    start   (0.035 0 0);
+    end     (0.035 0 0.8);
+    fields  (T.gas T.liquid alpha.liquid);
+
+    #includeEtc "caseDicts/postProcessing/graphs/sampleDict.cfg"
+
+    interpolationScheme cell;
+    setConfig
+    {
+        axis    z;
+        setFormat       csv;
+        type uniform;
+    }
+
+    #includeEtc "caseDicts/postProcessing/graphs/graph.cfg"
+}
