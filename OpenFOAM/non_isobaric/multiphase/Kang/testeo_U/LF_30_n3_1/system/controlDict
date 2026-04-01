@@ -27,7 +27,7 @@ startTime       0;
 
 stopAt          endTime;
 
-endTime         7200;
+endTime         8500;
 
 deltaT          1e-6;
 
@@ -101,6 +101,24 @@ functions
     type            flux;
     libs            ("libfieldFunctionObjects.so");
     field           (T.gas);
+    }
+
+
+    pressureProbe
+    {
+        type            probes;
+        libs            (sampling);
+        region          cryogen;
+
+        writeControl    adjustableRunTime;
+        writeInterval   0.1;
+
+        fields          (p);
+
+        probeLocations
+        (
+            (0.035 0 0.4)
+        );
     }
 }
 

@@ -102,6 +102,24 @@ functions
     libs            ("libfieldFunctionObjects.so");
     field           (T.gas);
     }
+
+
+    pressureProbe
+    {
+        type            probes;
+        libs            (sampling);
+        region          cryogen;
+
+        writeControl    adjustableRunTime;
+        writeInterval   10;
+
+        fields          (p);
+
+        probeLocations
+        (
+            (0.035 0 0.4)
+        );
+    }
 }
 
 
