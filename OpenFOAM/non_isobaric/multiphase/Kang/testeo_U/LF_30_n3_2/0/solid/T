@@ -84,7 +84,7 @@ boundaryField
             const scalarField& deltaCoeffs = boundaryPatch.deltaCoeffs();
 
             scalar T_air = 298.15;
-            scalar U_ext = 0.22;
+            scalar U_ext = 0.252;
 
             const solidThermo& st = mesh.lookupObject<solidThermo>("thermophysicalProperties");
             tmp<volScalarField> tkappa = st.kappa();
