@@ -16,30 +16,58 @@ FoamFile
 
 actions
 (
+    // wall
+    {
+        name    wallCellSet;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        // Wall thickness: x_2 - x_1
+        box (1.194 -0.01 0.021) (1.215 0.01 13.979);
+    }
+
+    // top wall
+    {
+        name    topwallCellSet;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        // Wall thickness: x_2 - x_1 = 0.021
+        box (0 -0.01 13.979) (1.215 0.01 14);
+    }
+
     // bot wall
     {
-        name    botWallCellSet;
+        name    botwallCellSet;
         type    cellSet;
         action  new;
         source  boxToCell;
-        // Bot wall thickness: z_2 - z_1 = 0.01966
-        box (0 -0.01 0) (0.0701 0.01 0.0051);
+        // Wall thickness: x_2 - x_1 = 0.021
+        box (0 -0.01 0) (1.215 0.01 0.021);
     }
 
     {
-        name    extraCryogenCellSet;
+        name    wallCellSet;
         type    cellSet;
-        action  new;
-        source  boxToCell;
-        box (0 -0.01 0.0051) (0.03505 0.01 0.8);
+        action  add;
+        source  cellToCell;
+        set     topwallCellSet;
     }
 
+    {
+        name    wallCellSet;
+        type    cellSet;
+        action  add;
+        source  cellToCell;
+        set     botwallCellSet;
+    }
+    
     {
         name    solid;
         type    cellZoneSet;
         action  new;
         source  setToCellZone;
-        set     botWallCellSet;
+        set     wallCellSet;
     }
 
     {
@@ -47,21 +75,13 @@ actions
         type    cellSet;
         action  new;
         source  cellToCell;
-        set     botWallCellSet;
+        set     wallCellSet;
     }
 
     {
         name    bottomCryogenCellSet;
         type    cellSet;
         action  invert;
-    }
-
-    {
-        name    bottomCryogenCellSet;
-        type    cellSet;
-        action  add;
-        source  cellToCell;
-        set     extraCryogenCellSet;
     }
 
     {

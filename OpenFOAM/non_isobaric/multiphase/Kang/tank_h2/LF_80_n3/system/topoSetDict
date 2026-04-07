@@ -23,7 +23,7 @@ actions
         action  new;
         source  boxToCell;
         // Wall thickness: x_2 - x_1
-        box (0.065 -0.01 0.0051) (0.0701 0.01 0.7949);
+        box (1.194 -0.01 0.021) (1.215 0.01 13.979);
     }
 
     // top wall
@@ -32,8 +32,8 @@ actions
         type    cellSet;
         action  new;
         source  boxToCell;
-        // Wall thickness: x_2 - x_1 = 0.0051
-        box (0 -0.01 0.7949) (0.0701 0.01 0.8);
+        // Wall thickness: x_2 - x_1 = 0.021
+        box (0 -0.01 13.979) (1.215 0.01 14);
     }
 
     // bot wall
@@ -42,8 +42,8 @@ actions
         type    cellSet;
         action  new;
         source  boxToCell;
-        // Wall thickness: x_2 - x_1 = 0.0051
-        box (0 -0.01 0) (0.0701 0.01 0.0051);
+        // Wall thickness: x_2 - x_1 = 0.021
+        box (0 -0.01 0) (1.215 0.01 0.021);
     }
 
     {

@@ -24,7 +24,7 @@ regions
 (
     boxToCell
     {
-        box (0 -2 0) (10 10 0.64);
+        box (0 -2 0) (10 10 11.2);
         fieldValues
         (
             volScalarFieldValue alpha.gas 0 //0.01
