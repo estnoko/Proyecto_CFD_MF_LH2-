@@ -16,7 +16,7 @@ FoamFile
 
 dimensions          [ 0 0 0 1 0 0 0 ];
 
-internalField       uniform  77.622;
+internalField       uniform  30.53712;
 
 boundaryField
 {
@@ -34,8 +34,7 @@ boundaryField
     {
         type            copiedFixedValue;
         sourceFieldName T.liquid;
-        // value           uniform 298.15;
-        value           uniform 77.622;
+        value           uniform 30.53712;
     }
 
     "(front|back)"

@@ -17,7 +17,7 @@ FoamFile
 dimensions      [ 0 0 0 1 0 0 0 ];
 
 //internalField   uniform 298.15;
-internalField   uniform 77.62;
+internalField   uniform 30.53712;
 
 boundaryField
 {
@@ -29,8 +29,7 @@ boundaryField
     solid_to_cryogen
     {
         type            compressible::turbulentTemperatureTwoPhaseRadCoupledMixed;
-        // value           uniform 298.15;
-        value           uniform 77.62;
+        value           uniform 30.53712;
         Tnbr            T.liquid;
         kappaMethod     solidThermo;
         region          solid;
@@ -57,7 +56,7 @@ boundaryField
         refValue        uniform 298.15;
         refGradient     uniform 0;
         valueFraction   uniform 0;
-        value           uniform 77.615;
+        value           uniform 30.53712;
         name            tank_Wall;
 
         codeInclude
@@ -103,7 +102,7 @@ boundaryField
         refValue        uniform 298.15;
         refGradient     uniform 0;
         valueFraction   uniform 0;
-        value           uniform 77.615;
+        value           uniform 30.53712;
         name            tank_Bottom;
 
         codeInclude

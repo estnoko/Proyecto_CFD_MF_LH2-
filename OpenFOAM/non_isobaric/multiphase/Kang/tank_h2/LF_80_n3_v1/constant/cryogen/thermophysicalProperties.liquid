@@ -25,34 +25,32 @@ thermoType
     energy          sensibleEnthalpy;
     
 }
-//}
+
 dpdt no;
 
 mixture
 {
     specie
     {
-        molWeight       28.0135;
+        molWeight       2.01588;
     }
     equationOfState
     {
-        rhoCoeffs<8> ( 1161.58 -4.595 0  0 0 0 0 0);
+        rhoCoeffs<8> (-1234.33 212.502 -12.8054 0.339612 -0.0033731 0 0 0 );
     }
     thermodynamics
     { 
         Hf          0;
-        CpCoeffs<8>          (2040.959 0 0 0 0 0 0 0);
+        CpCoeffs<8>          (32406.144 0 0 0 0 0 0 0);
         Sf          0;
         Tref        77.622;
         Href        0;
     }
     transport
     {
-        muCoeffs<8>          (1.614e-4 0 0 0 0 0 0 0);
-        kappaCoeffs<8>        (0.145 0 0 0 0 0 0 0);
+        muCoeffs<8>          (5.837038e-6 0 0 0 0 0 0 0);
+        kappaCoeffs<8>        (9.235919e-2 0 0 0 0 0 0 0);
     }
    
 }
-
-
 // ************************************************************************* //

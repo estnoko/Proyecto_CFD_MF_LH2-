@@ -92,9 +92,9 @@ surfaceTension
 saturationModel
 {
     type Antoine; 
-    A  20.11584389;
-    B  -609.381447;
-    C  -6.788;
+    A  19.67131;
+    B  -228.86545;
+    C  7.726;
 
     /* Edejer and Thodos, 1967,
     https://webbook.nist.gov/cgi/cbook.cgi?Name=nitrogen&Units=SI&cTG=on&cTC=on&cTP=on#ref-10
