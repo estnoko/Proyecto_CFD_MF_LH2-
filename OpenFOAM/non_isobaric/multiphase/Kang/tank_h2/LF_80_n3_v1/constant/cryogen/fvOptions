@@ -17,7 +17,7 @@ FoamFile
 limitTLiq
 {
     type       limitTemperature;
-    min        77;
+    min        30;
     max        300;
     selectionMode all;
     phase       liquid;
@@ -27,7 +27,7 @@ limitTLiq
 limitTGas
 {
     type       limitTemperature;
-    min        77;
+    min        30;
     max        300;
     selectionMode all;
     phase       gas;

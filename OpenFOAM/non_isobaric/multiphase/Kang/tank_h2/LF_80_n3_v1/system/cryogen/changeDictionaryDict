@@ -36,20 +36,20 @@ U
 
 T
 {
-    internalField   uniform 77.622;
+    internalField   uniform 30.53712;
 
     boundaryField
     {
         maxY
         {
             type            inletOutlet;
-            inletValue      uniform 77.622;
+            inletValue      uniform 30.53712;
         }
 
         ".*"
         {
             type            fixedValue;
-            value           uniform 77.622;
+            value           uniform 30.53712;
         }
 
         "cryogen_to_.*"
@@ -59,7 +59,7 @@ T
             kappaMethod     fluidThermo;
             qrNbr           none;
             qr              none;
-            value           uniform 77.622;
+            value           uniform 30.53712;
         }
     }
 }
