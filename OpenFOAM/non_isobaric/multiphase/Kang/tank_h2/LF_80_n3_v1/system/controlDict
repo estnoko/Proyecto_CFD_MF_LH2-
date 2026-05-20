@@ -70,7 +70,7 @@ functions
         writeInterval   1;
         htcModel        fixedReferenceTemperature;
         patches         (cryogen_to_solid);
-        TRef            77.622;
+        TRef            30.53712;
     }
 
     htcSurfaceFieldValue
