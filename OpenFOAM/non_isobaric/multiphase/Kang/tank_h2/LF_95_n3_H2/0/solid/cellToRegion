@@ -38,10 +38,6 @@ boundaryField
     {
         type            zeroGradient;
     }
-    top
-    {
-        type            zeroGradient;
-    }
     solid_to_cryogen
     {
         type            calculated;

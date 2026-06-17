@@ -30,6 +30,11 @@ boundaryField
         type            zeroGradient;
     }
 
+    "tankWall"
+    {
+        type            zeroGradient;
+    }
+
     cryogen_to_solid
     {
         type            copiedFixedValue;

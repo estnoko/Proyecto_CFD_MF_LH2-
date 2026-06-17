@@ -32,6 +32,12 @@ boundaryField
         value           $internalField;
     }
 
+    tankWall
+    {
+        type            epsilonWallFunction;
+        value           $internalField;
+    }
+
     cryogen_to_solid
     {
         type            epsilonWallFunction;
