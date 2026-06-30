@@ -113,17 +113,13 @@ relaxationFactors
 {
     fields
     {
-        // iDmdt relaxation is critical: without damping, the Antoine-equation
-        // saturation temperature can swing to ±thousands K at perturbed pressures,
-        // driving iDmdt to ~3.5e7 kg/m3/s which makes h.liquid diverge.
-        iDmdt           0.2;
+        iDmdt           1;
     }
 
     equations
     {
         ".*"            1;
-        // Under-relax enthalpy to damp explosive iDmdt source terms
-        "h.*"           0.5;
+        "h.*"           1;
         "U.*"           1;
     }
 }

@@ -55,7 +55,7 @@ maxCo           0.3;
 maxDi           10;
 
 // Tighter maxDeltaT prevents large steps where iDmdt can spike wildly
-maxDeltaT       1e-3;
+maxDeltaT       1e-2;
 
 adjustTimeStep  yes;
 

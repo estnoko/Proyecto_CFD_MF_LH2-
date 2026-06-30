@@ -14,22 +14,15 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-simulationType          LES;
+simulationType          RAS;
 
-LES
+RAS
 {
-    LESModel            continuousGasKEqn;
+    RASModel            kOmegaSST;
 
     turbulence          on;
 
     printCoeffs         on;
-
-
-    delta           cubeRootVol;
-
-    cubeRootVolCoeffs
-    {
-    }
 }
 
 

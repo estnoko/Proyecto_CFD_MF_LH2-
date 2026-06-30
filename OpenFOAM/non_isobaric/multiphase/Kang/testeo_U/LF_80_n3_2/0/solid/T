@@ -51,14 +51,14 @@ boundaryField
         type            empty;
     }
 
-    "(tankWall|top)"
+    tankWall
     {
         type            codedMixed;
         refValue        uniform 298.15;
         refGradient     uniform 0;
         valueFraction   uniform 0;
         value           uniform 77.615;
-        name            tank_Wall;
+        name            tank_Wall_Utop1;
 
         codeInclude
         #{
@@ -67,8 +67,7 @@ boundaryField
             #include "heSolidThermo.H"
             #include "solidThermo.H"
         #};   
-        
-        
+
         codeOptions
         #{
         -I$(LIB_SRC)/meshTools/lnInclude \
@@ -84,7 +83,52 @@ boundaryField
             const scalarField& deltaCoeffs = boundaryPatch.deltaCoeffs();
 
             scalar T_air = 298.15;
-            scalar U_ext = 0.252;
+            scalar U_ext = 0.21;
+
+            const solidThermo& st = mesh.lookupObject<solidThermo>("thermophysicalProperties");
+            tmp<volScalarField> tkappa = st.kappa();
+            const volScalarField& kappaField = tkappa();
+            scalar k_wall = kappaField.internalField()[0];
+
+            this->refValue() = T_air;
+            this->refGrad() = 0.0;
+            this->valueFraction() = 1.0/(1.0 + k_wall/(U_ext*(1.0/deltaCoeffs)));
+        #};
+    }
+
+    top
+    {
+        type            codedMixed;
+        refValue        uniform 298.15;
+        refGradient     uniform 0;
+        valueFraction   uniform 0;
+        value           uniform 77.615;
+        name            tank_Top_Utop1;
+
+        codeInclude
+        #{
+            #include "fvPatch.H"
+            #include "fvMesh.H"
+            #include "heSolidThermo.H"
+            #include "solidThermo.H"
+        #};   
+
+        codeOptions
+        #{
+        -I$(LIB_SRC)/meshTools/lnInclude \
+        -I$(LIB_SRC)/thermophysicalModels/basic/lnInclude \
+        -I$(FOAM_SRC)/thermophysicalModels/solidThermo/lnInclude \
+        -I$(FOAM_SRC)/transportModels/compressible/lnInclude
+        #};
+
+        code
+        #{
+            const fvPatch& boundaryPatch = patch();
+            const fvMesh& mesh = boundaryPatch.boundaryMesh().mesh();
+            const scalarField& deltaCoeffs = boundaryPatch.deltaCoeffs();
+
+            scalar T_air = 298.15;
+            scalar U_ext = 0.21;
 
             const solidThermo& st = mesh.lookupObject<solidThermo>("thermophysicalProperties");
             tmp<volScalarField> tkappa = st.kappa();
