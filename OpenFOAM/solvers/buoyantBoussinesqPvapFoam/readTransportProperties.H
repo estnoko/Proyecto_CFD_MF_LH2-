@@ -205,6 +205,7 @@ dimensionedScalar rhoL_a0("rhoL_a0", dimless, laminarTransport);
 dimensionedScalar rhoL_a1("rhoL_a1", dimless, laminarTransport);
 dimensionedScalar rhoL_a2("rhoL_a2", dimless, laminarTransport);
 dimensionedScalar rhoL_a3("rhoL_a3", dimless, laminarTransport);
+dimensionedScalar rhoL_a4("rhoL_a4", dimless, laminarTransport);
 
 // Vapour thermal conductivity polynomial (W/mK)
 dimensionedScalar kV_a0("kV_a0", dimless, laminarTransport);
@@ -238,3 +239,8 @@ word roof_bc = word(transportProperties.lookup("roof_BC"));
 scalar f_c = readScalar(transportProperties.lookup("f_c"));
 // Evaporation coefficient
 scalar f_e = readScalar(transportProperties.lookup("f_e"));
+
+// Wedge scaling factor
+scalar V_L_360 = constant::mathematical::pi * pow(d_i.value()/2.0, 2) * (tank_height.value() * LF.value());
+scalar scaling_factor = V_L_360 / gSum(mesh.V());
+Info << "Wedge-to-360 scaling factor: " << scaling_factor << endl;

@@ -33,5 +33,5 @@ forAll(mesh.C(),i)
 // As calculations are made in the whole cylindrical tank, the cylinder
 // must be reconstructed from the wedge
 
-nvap_wall *= 360/5;
+nvap_wall *= scaling_factor;
 Info << " Surface evaporation rate  = " << nvap_wall << " mol / s " << endl;

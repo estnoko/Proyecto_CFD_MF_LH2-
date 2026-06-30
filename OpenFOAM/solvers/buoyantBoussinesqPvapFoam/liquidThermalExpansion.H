@@ -5,9 +5,14 @@ TL_av = T.weightedAverage(mesh.V());
 // Use density polinomials in kg m^-3 and transform in mol m ^-3
 auto mol_over_kg = 1e3 /  MW.value();     
 // drhoLdt: read density polynomials and calculate the derivative
-scalar drho_L_dTL = rhoL_a1.value() + 2 * rhoL_a2.value() + 3* rhoL_a3.value();
+scalar drho_L_dTL = rhoL_a1.value() + 2 * rhoL_a2.value() * TL_av.value() + 3 * rhoL_a3.value() * pow(TL_av.value(), 2) + 4 * rhoL_a4.value() * pow(TL_av.value(), 3);
 auto drho_L_dt = mol_over_kg * (dTL_dt * drho_L_dTL) ;
-dimensionedScalar rho_L_exp = mol_over_kg * ( scalar(rhoL_a0.value()) + rhoL_a1 * TL_av.value()  );
+dimensionedScalar rho_L_exp
+(
+    "rho_L_exp",
+    dimless,
+    mol_over_kg * (rhoL_a0.value() + rhoL_a1.value() * TL_av.value() + rhoL_a2.value() * pow(TL_av.value(), 2) + rhoL_a3.value() * pow(TL_av.value(), 3) + rhoL_a4.value() * pow(TL_av.value(), 4))
+);
 // Note that the evaporation rate and all units are in dmdt
 // Calculate vapour density derivative
 auto drho_v_dt = (rho_gas - rho_old)/runTime.deltaTValue();

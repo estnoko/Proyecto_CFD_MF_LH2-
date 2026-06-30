@@ -482,8 +482,8 @@ int main(int argc, char *argv[])
             qL_int_flux += -magInterfaceAreas[i] * gradTL_int[i];
         }
         
-        // Recover the whole disk from the 5 degree wedge
-        qL_int_flux *= 360/5 * k_L.value() ;
+        // Recover the whole disk from the wedge
+        qL_int_flux *= scaling_factor * k_L.value() ;
         // Liquid to interface heat transfer rate
         Info << "Q_LI = " << qL_int_flux.value() << " W "<< endl;
 
@@ -519,19 +519,97 @@ int main(int argc, char *argv[])
         Info << "A_dry = " << A_dry.value() << " m2 " << endl;
         Info << "A_wet = " << A_wet.value() << " m2 " << endl;
 
-        // Vapor heat ingress through the roof and bottom
-        Q_V = U_dry * A_dry * (1-eta_evap.value()) * (T_air.value()-T_vap.value()) + 
-            U_roof * A_T * (1-eta_evap.value()) * (T_air.value() - Tv_roof.value());
+        // 1-D Wall Model for the Dry Wall and Roof
+        // Wall properties (stainless steel)
+        const scalar rho_w = 7900.0;
+        const scalar Cp_w = 500.0;
+        const scalar k_w = 16.2;
+        const scalar L_w = 0.021;
+        const label M = 4;
+        const scalar dx = L_w / M;
+        const scalar alpha_w = k_w / (rho_w * Cp_w);
+
+        // Static arrays to hold temperature profiles (5 nodes each)
+        static scalarField T_dry_wall(5, 30.53712);
+        static scalarField T_roof_wall(5, 30.53712);
+        static scalar last_time = -1.0;
+
+        scalar cur_time = runTime.timeOutputValue();
+        scalar dt = runTime.deltaTValue();
+
+        if (cur_time != last_time && dt > 1e-9)
+        {
+            // Solve Dry Wall 1D Conduction
+            scalar T0 = T_dry_wall[0];
+            scalar T1 = T_dry_wall[1];
+            scalar T2 = T_dry_wall[2];
+            scalar T3 = T_dry_wall[3];
+            scalar T4 = T_dry_wall[4];
+
+            // Outer convection
+            scalar coeff0 = (rho_w * Cp_w * dx) / (2.0 * dt);
+            scalar T0_new = (coeff0 * T0 + U_dry.value() * T_air.value() + (k_w / dx) * T1) /
+                            (coeff0 + U_dry.value() + (k_w / dx));
+
+            // Internal nodes
+            scalar T1_new = T1 + dt * alpha_w * (T0 - 2.0*T1 + T2) / (dx*dx);
+            scalar T2_new = T2 + dt * alpha_w * (T1 - 2.0*T2 + T3) / (dx*dx);
+            scalar T3_new = T3 + dt * alpha_w * (T2 - 2.0*T3 + T4) / (dx*dx);
+
+            // Inner convection with T_vap (h_int = 5.0 W/m^2K)
+            scalar h_int_dry = 5.0;
+            scalar coeff4 = (rho_w * Cp_w * dx) / (2.0 * dt);
+            scalar T4_new = (coeff4 * T4 + (k_w / dx) * T3 + h_int_dry * T_vap.value()) /
+                            (coeff4 + (k_w / dx) + h_int_dry);
+
+            T_dry_wall[0] = T0_new;
+            T_dry_wall[1] = T1_new;
+            T_dry_wall[2] = T2_new;
+            T_dry_wall[3] = T3_new;
+            T_dry_wall[4] = T4_new;
+
+            // Solve Roof 1D Conduction
+            T0 = T_roof_wall[0];
+            T1 = T_roof_wall[1];
+            T2 = T_roof_wall[2];
+            T3 = T_roof_wall[3];
+            T4 = T_roof_wall[4];
+
+            T0_new = (coeff0 * T0 + U_roof.value() * T_air.value() + (k_w / dx) * T1) /
+                     (coeff0 + U_roof.value() + (k_w / dx));
+
+            T1_new = T1 + dt * alpha_w * (T0 - 2.0*T1 + T2) / (dx*dx);
+            T2_new = T2 + dt * alpha_w * (T1 - 2.0*T2 + T3) / (dx*dx);
+            T3_new = T3 + dt * alpha_w * (T2 - 2.0*T3 + T4) / (dx*dx);
+
+            // Inner convection with Tv_roof (h_int = 5.0 W/m^2K)
+            scalar h_int_roof = 5.0;
+            T4_new = (coeff4 * T4 + (k_w / dx) * T3 + h_int_roof * Tv_roof.value()) /
+                     (coeff4 + (k_w / dx) + h_int_roof);
+
+            T_roof_wall[0] = T0_new;
+            T_roof_wall[1] = T1_new;
+            T_roof_wall[2] = T2_new;
+            T_roof_wall[3] = T3_new;
+            T_roof_wall[4] = T4_new;
+
+            last_time = cur_time;
+        }
+
+        // Compute heat rates using the 1D wall inner surfaces
+        scalar h_int_dry = 5.0;
+        scalar h_int_roof = 5.0;
+        dimensionedScalar Q_dry = h_int_dry * A_dry * (T_dry_wall[4] - T_vap.value());
+        dimensionedScalar Q_roof_new = h_int_roof * A_T * (T_roof_wall[4] - Tv_roof.value());
+
+        // Vapor heat ingress through the roof and dry wall
+        Q_V = Q_dry * (1.0 - eta_evap.value()) + Q_roof_new;
+        Q_L_wb = eta_evap.value() * Q_dry.value();
 
         Info << "Tv_roof = " << Tv_roof.value() << " K " << endl;
-        Info << "Q_roof = " << U_roof * A_T * (T_air.value() - Tv_roof.value()) << "W" << endl;
+        Info << "Q_roof = " << Q_roof_new.value() << "W" << endl;
 
         Q_VL = - qL_int_flux;
-
-        // Calculate wall boiling assuming that a eta_evap fraction
-        // of the vapour heat ingress is transferred directly
-        // to the interface as latent heat.
-        Q_L_wb = eta_evap * U_dry.value() * A_dry.value() * (T_air.value() - T_vap);
 
         Info << "Q_L_wb = " << Q_L_wb.value() << endl;
 
@@ -720,6 +798,60 @@ int main(int argc, char *argv[])
             nvap[i] = n_evaporated.value();
             V_vapfield[i] = V_vap.value();
         }
+
+        // Compute Wall Average Temperature
+        label bottomPatchID = mesh.boundaryMesh().findPatchID("bottom");
+        label tankWallPatchID = mesh.boundaryMesh().findPatchID("tank_wall");
+
+        scalar T_bottom_avg = 30.53712;
+        scalar A_bot_wedge = 0.0;
+        if (bottomPatchID != -1)
+        {
+            A_bot_wedge = gSum(mesh.magSf().boundaryField()[bottomPatchID]);
+            if (A_bot_wedge > 1e-9)
+            {
+                T_bottom_avg = gSum(T.boundaryField()[bottomPatchID] * mesh.magSf().boundaryField()[bottomPatchID]) / A_bot_wedge;
+            }
+        }
+
+        scalar T_wet_avg = 30.53712;
+        scalar A_wet_wedge = 0.0;
+        if (tankWallPatchID != -1)
+        {
+            A_wet_wedge = gSum(mesh.magSf().boundaryField()[tankWallPatchID]);
+            if (A_wet_wedge > 1e-9)
+            {
+                T_wet_avg = gSum(T.boundaryField()[tankWallPatchID] * mesh.magSf().boundaryField()[tankWallPatchID]) / A_wet_wedge;
+            }
+        }
+
+        scalar T_dry_avg = (0.5 * T_dry_wall[0] + T_dry_wall[1] + T_dry_wall[2] + T_dry_wall[3] + 0.5 * T_dry_wall[4]) / 4.0;
+        scalar T_roof_avg = (0.5 * T_roof_wall[0] + T_roof_wall[1] + T_roof_wall[2] + T_roof_wall[3] + 0.5 * T_roof_wall[4]) / 4.0;
+
+        scalar A_dry_wedge = A_dry.value() / scaling_factor;
+        scalar A_roof_wedge = A_T.value() / scaling_factor;
+
+        scalar A_wall_total = A_bot_wedge + A_wet_wedge + A_dry_wedge + A_roof_wedge;
+        scalar T_wall_avg = 30.53712;
+        if (A_wall_total > 1e-9)
+        {
+            T_wall_avg = (T_bottom_avg * A_bot_wedge + T_wet_avg * A_wet_wedge + T_dry_avg * A_dry_wedge + T_roof_avg * A_roof_wedge) / A_wall_total;
+        }
+
+        if (Pstream::master())
+        {
+            static autoPtr<OFstream> T_wall_file;
+            if (!T_wall_file.valid())
+            {
+                mkDir(runTime.path()/"postProcessing/T_wall_average/0");
+                T_wall_file.reset(new OFstream(runTime.path()/"postProcessing/T_wall_average/0/volFieldValue.dat"));
+                T_wall_file() << "# Time\tvolAverage(T_wall)\n";
+            }
+            T_wall_file() << runTime.timeOutputValue() << "\t" << T_wall_avg << "\n";
+            T_wall_file().flush();
+        }
+
+        Info << "Wall average temperature = " << T_wall_avg << " K" << endl;
 
         runTime.write();
 
