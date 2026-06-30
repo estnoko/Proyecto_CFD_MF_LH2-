@@ -22,25 +22,25 @@ boundaryField
 {
     bottom
     {
-        type            epsilonWallFunction;
+        type            kqRWallFunction;
         value           $internalField;
     }
 
     top
     {
-        type            epsilonWallFunction;
+        type            kqRWallFunction;
         value           $internalField;
     }
 
     tankWall
     {
-        type            epsilonWallFunction;
+        type            kqRWallFunction;
         value           $internalField;
     }
 
     cryogen_to_solid
     {
-        type            epsilonWallFunction;
+        type            kqRWallFunction;
         value           $internalField;
     }
 

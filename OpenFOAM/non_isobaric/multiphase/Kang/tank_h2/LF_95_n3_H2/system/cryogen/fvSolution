@@ -61,7 +61,7 @@ solvers
         relTol           0;
     }
 
-    "(e|h|k|epsilon).*"
+    "(e|h|k|epsilon|omega).*"
     {
         solver          PBiCGStab;
         preconditioner  DILU;

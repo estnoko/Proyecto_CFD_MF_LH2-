@@ -14,22 +14,13 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-numberOfSubdomains  4;
+numberOfSubdomains  16;
 
-method              scotch;
+method              simple;
 
-regions
+coeffs
 {
-    heater
-    {
-        numberOfSubdomains  1;
-        method          simple; // none;
-
-        coeffs
-        {
-            n       (1 1 1);
-        }
-    }
+    n               (1 1 16);
 }
 
 
