@@ -19,8 +19,11 @@ def load_singlephase_fobj(fobj_name, col_name):
     """Loads a single-phase function object dat file from postProcessing."""
     dat_path = os.path.join(singlephase_dir, "postProcessing", fobj_name, "0", "volFieldValue.dat")
     if not os.path.exists(dat_path):
-        # Check surfaceFieldValue directory too
         dat_path = os.path.join(singlephase_dir, "postProcessing", fobj_name, "0", "surfaceFieldValue.dat")
+    if not os.path.exists(dat_path):
+        dat_path = os.path.join(singlephase_dir, "processor0", "postProcessing", fobj_name, "0", "volFieldValue.dat")
+    if not os.path.exists(dat_path):
+        dat_path = os.path.join(singlephase_dir, "processor0", "postProcessing", fobj_name, "0", "surfaceFieldValue.dat")
         
     if not os.path.exists(dat_path):
         raise FileNotFoundError(f"Single-phase data not found for {fobj_name} at {dat_path}")
@@ -77,9 +80,12 @@ def plot_comparison(df_mp, df_sp, df_1d=None):
         '1d': '#525252' # grey
     }
     
+    # Spacing for widely separated symbols (about 6 symbols displayed)
+    mark_ev = max(4, len(df_sp) // 6)
+    
     # 1. Pressure build-up
     axs[0, 0].plot(df_mp['Time'], df_mp['P_average']/1e3, label='Multiphase (with solid wall)', color=colors['multiphase'], linewidth=2)
-    axs[0, 0].plot(df_sp['Time'], df_sp['P_average']/1e3, label='Single-phase (no solid wall)', color=colors['singlephase'], linewidth=2, linestyle='--')
+    axs[0, 0].plot(df_sp['Time'], df_sp['P_average']/1e3, label='Single-phase (with solid wall)', color=colors['singlephase'], linewidth=2, linestyle='--', marker='o', markevery=mark_ev)
     if df_1d is not None and 'P' in df_1d.columns:
         axs[0, 0].plot(df_1d['Time'], df_1d['P']/1e3, label='1-D Model', color=colors['1d'], linewidth=2, linestyle=':')
     axs[0, 0].set_title('Pressure Rise')
@@ -90,7 +96,7 @@ def plot_comparison(df_mp, df_sp, df_1d=None):
     
     # 2. Liquid temperature
     axs[0, 1].plot(df_mp['Time'], df_mp['Tl_average'], label='Multiphase', color=colors['multiphase'], linewidth=2)
-    axs[0, 1].plot(df_sp['Time'], df_sp['Tl_average'], label='Single-phase', color=colors['singlephase'], linewidth=2, linestyle='--')
+    axs[0, 1].plot(df_sp['Time'], df_sp['Tl_average'], label='Single-phase', color=colors['singlephase'], linewidth=2, linestyle='--', marker='o', markevery=mark_ev)
     if df_1d is not None and 'Tl' in df_1d.columns:
         axs[0, 1].plot(df_1d['Time'], df_1d['Tl'], label='1-D Model', color=colors['1d'], linewidth=2, linestyle=':')
     axs[0, 1].set_title('Volume-Average Liquid Temperature')
@@ -101,7 +107,7 @@ def plot_comparison(df_mp, df_sp, df_1d=None):
     
     # 3. Vapour temperature
     axs[1, 0].plot(df_mp['Time'], df_mp['Tv_average'], label='Multiphase', color=colors['multiphase'], linewidth=2)
-    axs[1, 0].plot(df_sp['Time'], df_sp['Tv_average'], label='Single-phase', color=colors['singlephase'], linewidth=2, linestyle='--')
+    axs[1, 0].plot(df_sp['Time'], df_sp['Tv_average'], label='Single-phase', color=colors['singlephase'], linewidth=2, linestyle='--', marker='o', markevery=mark_ev)
     if df_1d is not None and 'Tv' in df_1d.columns:
         axs[1, 0].plot(df_1d['Time'], df_1d['Tv'], label='1-D Model', color=colors['1d'], linewidth=2, linestyle=':')
     axs[1, 0].set_title('Volume-Average Vapour Temperature')
@@ -112,7 +118,7 @@ def plot_comparison(df_mp, df_sp, df_1d=None):
     
     # 4. Vapour volume
     axs[1, 1].plot(df_mp['Time'], df_mp['V_vap'] * 871.37, label='Multiphase (Scaled to 360°)', color=colors['multiphase'], linewidth=2)
-    axs[1, 1].plot(df_sp['Time'], df_sp['V_vap'], label='Single-phase', color=colors['singlephase'], linewidth=2, linestyle='--')
+    axs[1, 1].plot(df_sp['Time'], df_sp['V_vap'], label='Single-phase', color=colors['singlephase'], linewidth=2, linestyle='--', marker='o', markevery=mark_ev)
     if df_1d is not None and 'V_vap' in df_1d.columns:
         axs[1, 1].plot(df_1d['Time'], df_1d['V_vap'], label='1-D Model', color=colors['1d'], linewidth=2, linestyle=':')
     axs[1, 1].set_title('Vapour Volume')
@@ -123,7 +129,7 @@ def plot_comparison(df_mp, df_sp, df_1d=None):
 
     # 5. Average Wall Temperature
     axs[2, 0].plot(df_mp['Time'], df_mp['T_wall_average'], label='Multiphase (Solid Region)', color=colors['multiphase'], linewidth=2)
-    axs[2, 0].plot(df_sp['Time'], df_sp['T_wall_average'], label='Single-phase (1D Conduction)', color=colors['singlephase'], linewidth=2, linestyle='--')
+    axs[2, 0].plot(df_sp['Time'], df_sp['T_wall_average'], label='Single-phase (1D Conduction)', color=colors['singlephase'], linewidth=2, linestyle='--', marker='o', markevery=mark_ev)
     axs[2, 0].set_title('Average Wall Temperature')
     axs[2, 0].set_xlabel('Time (s)')
     axs[2, 0].set_ylabel('Temperature (K)')

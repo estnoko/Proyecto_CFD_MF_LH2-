@@ -1,0 +1,114 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1806                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      transportProperties;
+}
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+transportModel Newtonian;
+
+// Laminar kinematic viscosity
+nu             1.1369e-7;
+
+// Thermal expansion coefficient
+beta            0.072295;
+
+// Reference temperature
+TRef            30.53712;
+
+// Laminar Prandtl number
+Pr              2.048;
+
+// Turbulent Prandtl number
+Prt             0.85;
+
+// Specific heat capacity (J mol^-1 K^-1)
+cp              65.3268; // Liquid specific heat
+Cv              15.5477; // Vapour specific heat at constant volume
+Cp_V            81.0392; // Vapour specific heat at constant pressure
+
+// Latent heat of vaporization (J/mol)
+deltaH          537.92;
+
+// Molar weight (g/mol)
+MW              2.01588;
+
+// Liquid density (kg/m^3)
+rho_L           51.3417;
+
+// Liquid thermal conductivity (W/mK)
+k_L             0.092359;
+
+// Overall heat transfer coefficient for the vapour phase
+U_dry           0.21;
+
+// Overall heat transfer coefficient for the liquid phase
+U_L             0.21;
+U_bot           3.12;
+
+// Storage tank properties
+d_i             2.388;
+d_o             2.43;
+tank_height     13.958;
+
+// Initial liquid filling
+LF              0.951354;
+T_air           298.15; // K
+
+vapourHeatTransferModel     5;
+h_VL            0.1;
+r_q             0.99; // Equilibrium model
+
+// Side wall heat flux partitioning from multiphase calculation
+eta_evap        0.9847;
+
+// Number of nodes in the vapour vertical direction
+nz_V            100;
+
+// Vapour thermal conductivity (W/mK)
+k_V             0.042668;
+k_V_roof        0.042668;
+U_roof          0.21;
+gradT_roof      0;
+q_roof          0;
+roof_BC         Robin;
+
+// 1-D model phase change coefficients
+f_e             0.01;
+f_c             0.01;
+
+// Liquid density coefficients (fitted for 3rd order poly)
+rhoL_a0         -1234.33;
+rhoL_a1         212.502;
+rhoL_a2         -12.8054;
+rhoL_a3         0.339612;
+rhoL_a4         -0.0033731;
+
+// Vapour thermal conductivity coefficients (constant)
+kV_a0           0.042668;
+kV_a1           0;
+kV_a2           0;
+kV_a3           0;
+
+// Antoine coefficients for H2 (log10(P|bar))
+A               3.543142;
+B               99.39501;
+C               7.726;
+
+// Initial vapour temperature profile (uniform at TRef)
+temp_v_a0       30.53712;
+temp_v_a1       0;
+temp_v_a2       0;
+temp_v_a3       0;
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

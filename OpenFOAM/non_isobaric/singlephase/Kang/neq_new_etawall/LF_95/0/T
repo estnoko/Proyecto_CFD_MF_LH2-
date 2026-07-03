@@ -1,0 +1,66 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2406                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      binary;
+    arch        "LSB;label=32;scalar=64";
+    class       volScalarField;
+    location    "0";
+    object      T;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [ 0 0 0 1 0 0 0 ];
+
+internalField   uniform 30.5371;
+
+boundaryField
+{
+    bottom
+    {
+        type            fixedValue;
+        value           uniform 30.5371;
+    }
+    interphase
+    {
+        type            codedFixedValue;
+        value           uniform 30.5371;
+        redirectType    satTatPvap;
+        code            #{
+            // Access to the vapour pressure calculated by buoyantBoussinesqPvapFoam
+            const fvPatch& boundaryPatch = patch();    
+            const vectorField& Cf = boundaryPatch.Cf(); 
+            scalarField& field = *this; //
+            const volScalarField& psat = db().lookupObject <volScalarField>("pvap");
+            // Set boundary temperature as the saturation temperature evaluated
+            // at the vapour pressure using the Antoine's law.
+            scalar Tsat = 99.39501/(3.543142-log(psat[1]/100000)/log(10.)) - 7.726;
+            forAll(Cf, i)
+            {
+                field[i] = Tsat;
+            }
+        #};
+    }
+    tank_wall
+    {
+        type            fixedValue;
+        value           uniform 30.5371;
+    }
+    wedge0
+    {
+        type            wedge;
+    }
+    wedge1
+    {
+        type            wedge;
+    }
+}
+
+
+// ************************************************************************* //

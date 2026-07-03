@@ -1,0 +1,14 @@
+#!/bin/sh
+cd ${0%/*} || exit 1                        # Run from this directory
+. $WM_PROJECT_DIR/bin/tools/CleanFunctions  # Tutorial clean functions
+
+# Remove any stale decomposition so decomposePar always matches the current mesh.
+# (A leftover processor*/ makes decomposePar refuse to overwrite, and the solver
+#  then runs on a mesh that does not match the fields -> divergence / SIGFPE.)
+rm -rf processor*
+
+blockMesh
+decomposePar -force
+mpirun -np 8 buoyantBoussinesqPvapFoam -parallel > buoy.log
+reconstructPar
+#------------------------------------------------------------------------------

@@ -7,31 +7,29 @@ import numpy as np
 def parse_of_field(fpath):
     with open(fpath) as f:
         content = f.read()
-    # Find list part
-    start = content.find('\n(')
-    if start == -1:
-        start = content.find('\n\n(')
-    if start == -1:
-        parts = content.split('(')
-        list_str = parts[-1].split(')')[0]
-    else:
-        list_str = content[start:].split(')')[0].replace('(','').strip()
     
-    # Check if uniform
-    if 'uniform' in content and start == -1:
-        # Uniform field
-        val_str = content.split('uniform')[-1].split(';')[0].strip()
-        val = float(val_str)
-        return val
+    # Ignore boundaryField
+    content = content.split("boundaryField")[0]
+    
+    # Check if uniform scalar
+    if "uniform" in content:
+        parts = content.split("uniform")
+        val_str = parts[-1].split(";")[0].strip()
+        try:
+            return float(val_str)
+        except ValueError:
+            pass
+            
+    # Find list
+    start = content.find("\n(")
+    if start == -1: start = content.find("\n\n(")
+    if start == -1:
+        parts = content.split("(")
+        list_str = parts[-1].split(")")[0]
+    else:
+        list_str = content[start:].split(")")[0].replace("(","").strip()
         
-    vals = []
-    for x in list_str.split('\n'):
-        x = x.strip()
-        if x:
-            try:
-                vals.append(float(x))
-            except ValueError:
-                pass
+    vals = [float(x) for x in list_str.split() if x]
     return vals
 
 # Load constant cell volumes (from time 80)
@@ -84,6 +82,9 @@ for t, d in time_dirs:
         alpha_gas = np.full(N_cells, alpha_gas)
     else:
         alpha_gas = np.array(alpha_gas)
+        if len(alpha_gas) != N_cells:
+            print(f"Skipping time {t} due to mesh size mismatch (cells: {len(alpha_gas)} vs {N_cells}).")
+            continue
         
     alpha_liq = 1.0 - alpha_gas
     
@@ -127,6 +128,9 @@ for t, d in time_dirs:
             T_solid = np.full(N_solid_cells, T_solid)
         else:
             T_solid = np.array(T_solid)
+            if len(T_solid) != N_solid_cells:
+                print(f"Skipping solid temperature for time {t} due to mesh mismatch.")
+                T_solid = np.full(N_solid_cells, np.nan)
         T_wall_avg = np.sum(T_solid * V_solid) / total_solid_vol
     else:
         T_wall_avg = np.nan

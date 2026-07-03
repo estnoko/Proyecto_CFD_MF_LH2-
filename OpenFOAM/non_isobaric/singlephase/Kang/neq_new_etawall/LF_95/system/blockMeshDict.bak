@@ -1,0 +1,116 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1806                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// This blockMeshDict generates a wedge
+// Sourced from https://openfoamwiki.net/index.php/Main_ContribExamples/AxiSymmetric
+scale   1;
+vertices
+(
+    (0 0 0)
+    (1.194 0.00430425 0)
+    (1.194 0.00430425 13.279)
+    (0 0 13.279)
+    (1.194 -0.00430425 0)
+    (1.194 -0.00430425 13.279)
+);
+
+edges
+(
+);
+
+blocks
+(
+    hex (0 4 1 0 3 5 2 3) (452 1 720) simpleGrading
+    (
+        // x-direction (radial fluid matching)
+        (
+            (0.2093802   0.09292035  1   ) // Inner core: 42 cells, uniform
+            (0.7885234   0.88495575  0.1 ) // Outer core: 400 cells, graded
+            (0.0020964   0.02212390  1   ) // Wall BL: 10 cells, uniform
+        )
+
+        1 // Angular direction
+
+        // z-direction (vertical liquid matching)
+        (
+            (0.000188267  0.0138889  1   ) // Bottom BL: 10 cells, uniform
+            (0.499774000  0.4166667  40  ) // Bulk liquid bottom: 300 cells, graded
+            (0.499962000  0.5555556  0.01) // Bulk liquid top: 400 cells, graded
+            (0.000075307  0.0138889  1   ) // Interface band: 10 cells, uniform
+        )
+    )
+);
+
+boundary               // keyword
+    (
+    wedge0
+     { 
+           type wedge;
+           faces  
+           (
+               (0 1 2 3)
+           );
+      }
+    wedge1
+     { 
+           type wedge;
+           faces  
+           (
+               (0 3 5 4)
+           );
+      }
+     tank_wall
+     { 
+           type wall;
+           faces  
+           (
+               (1 4 5 2)
+           );
+      }
+     bottom
+     { 
+           type wall;
+           faces  
+           (
+               (0 4 1 0)
+           );
+      }
+     
+     interphase
+     { 
+           type wall;
+           faces  
+           (
+               (3 5 2 3)
+           );
+      }
+     axis
+     { 
+           type empty;
+           faces  
+           (
+               (0 3 3 0)
+           );
+      }
+    );
+    
+
+
+mergePatchPairs
+(
+);
+
+// ************************************************************************* //
