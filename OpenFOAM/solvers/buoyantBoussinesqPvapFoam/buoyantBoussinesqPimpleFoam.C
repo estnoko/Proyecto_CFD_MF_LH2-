@@ -57,6 +57,7 @@ Description
 #include "ODESystem.H"
 #include "ODESolver.H"
 #include "trapezoidal.H"
+#include <algorithm>
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -230,6 +231,10 @@ public:
     word roof_bc;
     dimensionedScalar q_roof;
     dimensionedScalar U_roof;
+    
+    // Pointer to global wall temperature field
+    const scalarField* T_side_wall_ptr;
+    label nWallFaces;
 
     void derivatives
     (
@@ -269,8 +274,11 @@ public:
             S_c = 0;
         }
 
-        S_wall = 4 * U_dry.value() * (1-eta_evap.value()) * d_o.value() / pow(d_i.value(),2) *
-        (T_air.value()-temp_v[i]);
+        // Conjugate Heat Transfer wall source term
+        // The dry wall index is (nWallFaces + i). The inner surface temperature is at node 4.
+        scalar T_wall_inner = (*T_side_wall_ptr)[5 * (nWallFaces + i) + 4];
+        S_wall = 4 * 5.0 * (1.0 - eta_evap.value()) / d_i.value() * (T_wall_inner - temp_v[i]);
+
         // Heat diffusion
         dtv_dt = alpha_v * (temp_v[i+1] - 2*temp_v[i] + temp_v[i-1]) / pow(dz_v,2)
         // Advection
@@ -356,6 +364,7 @@ int main(int argc, char *argv[])
     pvODE ode;
     // Temperature ODE system
     tempv_ODE ode_temp;
+    label nWallFaces = 0;
 
     // Create ODEsystem
     ode.Q_V = Q_V;
@@ -519,8 +528,7 @@ int main(int argc, char *argv[])
         Info << "A_dry = " << A_dry.value() << " m2 " << endl;
         Info << "A_wet = " << A_wet.value() << " m2 " << endl;
 
-        // 1-D Wall Model for the Dry Wall and Roof
-        // Wall properties (stainless steel)
+        // 2-D Wall Model for Side Wall, Bottom, and Roof
         const scalar rho_w = 7900.0;
         const scalar Cp_w = 500.0;
         const scalar k_w = 16.2;
@@ -529,63 +537,425 @@ int main(int argc, char *argv[])
         const scalar dx = L_w / M;
         const scalar alpha_w = k_w / (rho_w * Cp_w);
 
-        // Static arrays to hold temperature profiles (5 nodes each)
-        static scalarField T_dry_wall(5, 30.53712);
-        static scalarField T_roof_wall(5, 30.53712);
-        static scalar last_time = -1.0;
+        // Dynamic sizes determined at runtime
+        static label nBottomFaces = 0;
+        static label nz_v = 0;
 
+        static scalarField T_side_wall;
+        static scalarField T_bottom_wall;
+        static scalarField T_roof_wall(5, 30.53712);
+
+        static labelList global_idx;
+        static labelList bottom_idx;
+        static scalarField z_global;
+        static bool initialized = false;
+
+        label wallPatchID_conduction = mesh.boundaryMesh().findPatchID("tank_wall");
+        const fvPatch& wallPatch = mesh.boundary()[wallPatchID_conduction];
+
+        label bottomPatchID_conduction = mesh.boundaryMesh().findPatchID("bottom");
+        const fvPatch& bottomPatch = mesh.boundary()[bottomPatchID_conduction];
+
+        if (!initialized)
+        {
+            nWallFaces = wallPatch.size();
+            reduce(nWallFaces, sumOp<label>());
+
+            nBottomFaces = bottomPatch.size();
+            reduce(nBottomFaces, sumOp<label>());
+
+            nz_v = temp_v.size();
+
+            T_side_wall.setSize((nWallFaces + nz_v) * 5, 30.53712);
+            T_bottom_wall.setSize(nBottomFaces * 5, 30.53712);
+            z_global.setSize(nWallFaces + nz_v, 0.0);
+
+            // 1. Wet wall global indices (ordered by Z)
+            scalarField z_local(wallPatch.size());
+            forAll(wallPatch.Cf(), i)
+            {
+                z_local[i] = wallPatch.Cf()[i].component(vector::Z);
+            }
+            scalarField all_z;
+            if (Pstream::master())
+            {
+                DynamicList<scalar> all_z_dyn;
+                forAll(z_local, i)
+                {
+                    all_z_dyn.append(z_local[i]);
+                }
+                for (label procI = 1; procI < Pstream::nProcs(); ++procI)
+                {
+                    IPstream fromProc(Pstream::commsTypes::blocking, procI);
+                    scalarField proc_z;
+                    fromProc >> proc_z;
+                    forAll(proc_z, j)
+                    {
+                        all_z_dyn.append(proc_z[j]);
+                    }
+                }
+                all_z.transfer(all_z_dyn);
+                std::sort(all_z.begin(), all_z.end());
+            }
+            else
+            {
+                OPstream toMaster(Pstream::commsTypes::blocking, 0);
+                toMaster << z_local;
+            }
+            Pstream::broadcast(all_z);
+
+            global_idx.setSize(wallPatch.size());
+            forAll(z_local, i)
+            {
+                label min_idx = 0;
+                scalar min_dist = GREAT;
+                forAll(all_z, j)
+                {
+                    scalar dist = mag(all_z[j] - z_local[i]);
+                    if (dist < min_dist)
+                    {
+                        min_dist = dist;
+                        min_idx = j;
+                    }
+                }
+                global_idx[i] = min_idx;
+            }
+
+            // 2. Bottom wall global indices (ordered by X)
+            scalarField x_local(bottomPatch.size());
+            forAll(bottomPatch.Cf(), i)
+            {
+                x_local[i] = bottomPatch.Cf()[i].component(vector::X);
+            }
+            scalarField all_x;
+            if (Pstream::master())
+            {
+                DynamicList<scalar> all_x_dyn;
+                forAll(x_local, i)
+                {
+                    all_x_dyn.append(x_local[i]);
+                }
+                for (label procI = 1; procI < Pstream::nProcs(); ++procI)
+                {
+                    IPstream fromProc(Pstream::commsTypes::blocking, procI);
+                    scalarField proc_x;
+                    fromProc >> proc_x;
+                    forAll(proc_x, j)
+                    {
+                        all_x_dyn.append(proc_x[j]);
+                    }
+                }
+                all_x.transfer(all_x_dyn);
+                std::sort(all_x.begin(), all_x.end());
+            }
+            else
+            {
+                OPstream toMaster(Pstream::commsTypes::blocking, 0);
+                toMaster << x_local;
+            }
+            Pstream::broadcast(all_x);
+
+            bottom_idx.setSize(bottomPatch.size());
+            forAll(x_local, i)
+            {
+                label min_idx = 0;
+                scalar min_dist = GREAT;
+                forAll(all_x, j)
+                {
+                    scalar dist = mag(all_x[j] - x_local[i]);
+                    if (dist < min_dist)
+                    {
+                        min_dist = dist;
+                        min_idx = j;
+                    }
+                }
+                bottom_idx[i] = min_idx;
+            }
+
+            // 3. Populate wet wall z coordinates in z_global directly from sorted all_z
+            for (label k = 0; k < nWallFaces; ++k)
+            {
+                z_global[k] = all_z[k];
+            }
+
+            initialized = true;
+        }
+
+        // 4. Update dry wall z coordinates dynamically as V_vap changes
+        for (label j = 0; j < nz_v; ++j)
+        {
+            z_global[nWallFaces + j] = 13.279 + vapour_mesh[j] * V_vap.value() / A_T.value();
+        }
+
+        static scalar last_time_wall = -1.0;
         scalar cur_time = runTime.timeOutputValue();
         scalar dt = runTime.deltaTValue();
 
-        if (cur_time != last_time && dt > 1e-9)
+        if (cur_time != last_time_wall && dt > 1e-9)
         {
-            // Solve Dry Wall 1D Conduction
-            scalar T0 = T_dry_wall[0];
-            scalar T1 = T_dry_wall[1];
-            scalar T2 = T_dry_wall[2];
-            scalar T3 = T_dry_wall[3];
-            scalar T4 = T_dry_wall[4];
+            // 1. Gather fluid temperatures and Htc next to the side wall
+            scalarField T_c_side_local(nWallFaces + nz_v, 0.0);
+            scalarField h_int_side_local(nWallFaces + nz_v, 0.0);
 
-            // Outer convection
+            scalarField T_c_wall(T.boundaryField()[wallPatchID_conduction].patchInternalField());
+            const scalarField& deltaCoeffs_wall = wallPatch.deltaCoeffs();
+
+            const turbulenceModel& tur = mesh.lookupObject<turbulenceModel>("turbulenceProperties");
+            const volScalarField& alphat = mesh.lookupObject<volScalarField>("alphat");
+            const volScalarField& rhok = mesh.lookupObject<volScalarField>("rhok");
+            const auto& transport = mesh.lookupObject<IOdictionary>("transportProperties");
+
+            const scalar rho_0 = readScalar(transport.lookup("rho_L"));
+            const volScalarField rho = rho_0 * rhok;
+            const scalar Pr = readScalar(transport.lookup("Pr"));
+            
+            scalar Cp = readScalar(transport.lookup("cp"));
+            const scalar MW = readScalar(transport.lookup("MW"));
+            Cp = Cp * 1000 / MW;
+
+            const volScalarField nu  = tur.nu();
+            const volScalarField alphaEff = alphat/rho + nu/Pr;
+
+            const fvPatchField<double>& alphaEffPatch_wall = alphaEff.boundaryField()[wallPatchID_conduction];
+            const fvPatchField<double>& rhoPatch_wall = rho.boundaryField()[wallPatchID_conduction];
+            const scalarField k_eff_wall = alphaEffPatch_wall * rhoPatch_wall * Cp;
+
+            forAll(wallPatch.Cf(), i)
+            {
+                label k = global_idx[i];
+                T_c_side_local[k] = T_c_wall[i];
+                h_int_side_local[k] = k_eff_wall[i] * deltaCoeffs_wall[i];
+            }
+
+            scalarField T_c_side(nWallFaces + nz_v, 0.0);
+            scalarField h_int_side(nWallFaces + nz_v, 0.0);
+            for (label k = 0; k < nWallFaces; ++k)
+            {
+                T_c_side[k] = T_c_side_local[k];
+                reduce(T_c_side[k], sumOp<scalar>());
+                h_int_side[k] = h_int_side_local[k];
+                reduce(h_int_side[k], sumOp<scalar>());
+            }
+
+            for (label j = 0; j < nz_v; ++j)
+            {
+                T_c_side[nWallFaces + j] = temp_v[j];
+                h_int_side[nWallFaces + j] = 5.0; // dry wall heat transfer coefficient
+            }
+
+            // 2. Gather fluid temperatures and Htc next to bottom wall
+            scalarField T_c_bot_local(nBottomFaces, 0.0);
+            scalarField h_int_bot_local(nBottomFaces, 0.0);
+
+            scalarField T_c_bottom(T.boundaryField()[bottomPatchID_conduction].patchInternalField());
+            const scalarField& deltaCoeffs_bottom = bottomPatch.deltaCoeffs();
+
+            const fvPatchField<double>& alphaEffPatch_bot = alphaEff.boundaryField()[bottomPatchID_conduction];
+            const fvPatchField<double>& rhoPatch_bot = rho.boundaryField()[bottomPatchID_conduction];
+            const scalarField k_eff_bot = alphaEffPatch_bot * rhoPatch_bot * Cp;
+
+            forAll(bottomPatch.Cf(), i)
+            {
+                label k = bottom_idx[i];
+                T_c_bot_local[k] = T_c_bottom[i];
+                h_int_bot_local[k] = k_eff_bot[i] * deltaCoeffs_bottom[i];
+            }
+
+            scalarField T_c_bot(nBottomFaces, 0.0);
+            scalarField h_int_bot(nBottomFaces, 0.0);
+            for (label k = 0; k < nBottomFaces; ++k)
+            {
+                T_c_bot[k] = T_c_bot_local[k];
+                reduce(T_c_bot[k], sumOp<scalar>());
+                h_int_bot[k] = h_int_bot_local[k];
+                reduce(h_int_bot[k], sumOp<scalar>());
+            }
+
+            // --- Conjugate wall -> liquid heat-flux diagnostic ---------------
+            // Integrated heat rate the liquid receives at the wetted side wall
+            // and the bottom, using the same k_eff = alphaEff*rho*Cp that the
+            // temperature equation transports with. Positive = into the liquid.
+            // Directly comparable (same 5 deg wedge) to the multiphase
+            // solid_to_cryogen wallHeatFlux integral.
+            const scalarField& magSf_wall = wallPatch.magSf();
+            const scalar Q_wall_liquid = gSum
+            (
+                k_eff_wall * deltaCoeffs_wall
+              * (T.boundaryField()[wallPatchID_conduction] - T_c_wall)
+              * magSf_wall
+            );
+
+            const scalarField& magSf_bot = bottomPatch.magSf();
+            const scalar Q_bot_liquid = gSum
+            (
+                k_eff_bot * deltaCoeffs_bottom
+              * (T.boundaryField()[bottomPatchID_conduction] - T_c_bottom)
+              * magSf_bot
+            );
+
+            if (Pstream::master())
+            {
+                static autoPtr<OFstream> qWallFile;
+                if (!qWallFile.valid())
+                {
+                    mkDir(runTime.path()/"postProcessing/wallLiquidFlux/0");
+                    qWallFile.reset
+                    (
+                        new OFstream
+                        (
+                            runTime.path()/"postProcessing/wallLiquidFlux/0/flux.dat"
+                        )
+                    );
+                    qWallFile() << "# Time\tQ_tankWall_to_liquid[W]\tQ_bottom_to_liquid[W]\n";
+                }
+                qWallFile() << runTime.timeOutputValue() << "\t"
+                            << Q_wall_liquid << "\t" << Q_bot_liquid << "\n";
+                qWallFile().flush();
+            }
+
+            // 3. Solve 2-D conduction for Side Wall
+            scalarField T_side_wall_old = T_side_wall;
+            for (label k = 0; k < nWallFaces + nz_v; ++k)
+            {
+                scalar T0 = T_side_wall_old[5*k + 0];
+                scalar T1 = T_side_wall_old[5*k + 1];
+                scalar T2 = T_side_wall_old[5*k + 2];
+                scalar T3 = T_side_wall_old[5*k + 3];
+                scalar T4 = T_side_wall_old[5*k + 4];
+
+                // Outer surface convection with T_air (semi-implicit)
+                scalar coeff0 = (rho_w * Cp_w * dx) / (2.0 * dt);
+                scalar T0_new = (coeff0 * T0 + U_dry.value() * T_air.value() + (k_w / dx) * T1) /
+                                (coeff0 + U_dry.value() + (k_w / dx));
+
+                // Internal nodes (radial + vertical conduction), solved with a
+                // stability-clamped explicit (max-principle) update. Each node is
+                // written as a convex combination of its own and its neighbours'
+                // old temperatures; where the mesh is well resolved this is the
+                // exact FTCS scheme, and where the wall inherits a very small
+                // vertical spacing dz from the graded fluid mesh near the liquid
+                // surface (which would otherwise violate the explicit diffusion
+                // limit dt*alpha_w/dz^2 <= 1/2 and blow up) the weights are scaled
+                // down so the update stays bounded.
+
+                // Radial (through-thickness) diffusion number
+                const scalar Fo_r = dt * alpha_w / (dx*dx);
+
+                // Vertical (axial) neighbour conductances for this column
+                const scalar dz_min = 1e-6;
+                scalar aL = 0.0, aR = 0.0, aRoof = 0.0;
+                label kL = -1, kR = -1;
+                if (k > 0 && k < nWallFaces + nz_v - 1)
+                {
+                    scalar dz_left  = z_global[k]   - z_global[k-1];
+                    scalar dz_right = z_global[k+1] - z_global[k];
+                    if (dz_left > dz_min && dz_right > dz_min)
+                    {
+                        scalar dz_avg = 0.5*(dz_left + dz_right);
+                        aL = dt * alpha_w / (dz_left  * dz_avg); kL = k-1;
+                        aR = dt * alpha_w / (dz_right * dz_avg); kR = k+1;
+                    }
+                }
+                else if (k == 0) // bottom of the wall stack: insulated
+                {
+                    scalar dz_right = z_global[1] - z_global[0];
+                    if (dz_right > dz_min) { aR = dt * alpha_w / (dz_right*dz_right); kR = 1; }
+                }
+                else // top of the wall stack: connects to the roof outer edge
+                {
+                    scalar dz_left = z_global[k] - z_global[k-1];
+                    if (dz_left > dz_min) { aL = dt * alpha_w / (dz_left*dz_left); kL = k-1; }
+                    scalar dz_roof = 13.958 - z_global[k];
+                    if (dz_roof > 1e-4) { aRoof = dt * alpha_w / (dz_roof*dz_roof); }
+                }
+
+                // Stability clamp: keep the total off-diagonal weight (and hence
+                // the self weight) within the max-principle bound, with a small
+                // safety margin.
+                const scalar sumOff = 2.0*Fo_r + aL + aR + aRoof;
+                const scalar wScale = (sumOff > 0.98) ? (0.98/sumOff) : 1.0;
+                const scalar wr = Fo_r*wScale;
+                const scalar wL = aL*wScale, wR = aR*wScale, wRoof = aRoof*wScale;
+                const scalar wSelf = 1.0 - (2.0*wr + wL + wR + wRoof);
+
+                scalar Tint[5] = {T0, T1, T2, T3, T4};
+                scalar Tint_new[5] = {T0, T1, T2, T3, T4};
+                for (label i = 1; i <= 3; ++i)
+                {
+                    scalar TL    = (kL >= 0) ? T_side_wall_old[5*kL + i] : 0.0;
+                    scalar TR    = (kR >= 0) ? T_side_wall_old[5*kR + i] : 0.0;
+                    scalar TRoof = (aRoof > 0.0) ? T_roof_wall[i] : 0.0;
+                    Tint_new[i] =
+                        wSelf*Tint[i]
+                      + wr*Tint[i-1] + wr*Tint[i+1]
+                      + wL*TL + wR*TR + wRoof*TRoof;
+                }
+                scalar T1_new = Tint_new[1];
+                scalar T2_new = Tint_new[2];
+                scalar T3_new = Tint_new[3];
+
+                // Inner surface convection (semi-implicit)
+                scalar coeff4 = (rho_w * Cp_w * dx) / (2.0 * dt);
+                scalar h_int = h_int_side[k];
+                scalar T4_new = (coeff4 * T4 + (k_w / dx) * T3 + h_int * T_c_side[k]) /
+                                (coeff4 + (k_w / dx) + h_int);
+
+                T_side_wall[5*k + 0] = T0_new;
+                T_side_wall[5*k + 1] = T1_new;
+                T_side_wall[5*k + 2] = T2_new;
+                T_side_wall[5*k + 3] = T3_new;
+                T_side_wall[5*k + 4] = T4_new;
+            }
+
+            // 4. Solve 1-D Conduction for Bottom Wall
+            scalarField T_bottom_wall_old = T_bottom_wall;
+            for (label k = 0; k < nBottomFaces; ++k)
+            {
+                scalar T0 = T_bottom_wall_old[5*k + 0];
+                scalar T1 = T_bottom_wall_old[5*k + 1];
+                scalar T2 = T_bottom_wall_old[5*k + 2];
+                scalar T3 = T_bottom_wall_old[5*k + 3];
+                scalar T4 = T_bottom_wall_old[5*k + 4];
+
+                scalar coeff0 = (rho_w * Cp_w * dx) / (2.0 * dt);
+                scalar T0_new = (coeff0 * T0 + U_bot.value() * T_air.value() + (k_w / dx) * T1) /
+                                (coeff0 + U_bot.value() + (k_w / dx));
+
+                scalar T1_new = T1 + dt * alpha_w * (T0 - 2.0*T1 + T2) / (dx*dx);
+                scalar T2_new = T2 + dt * alpha_w * (T1 - 2.0*T2 + T3) / (dx*dx);
+                scalar T3_new = T3 + dt * alpha_w * (T2 - 2.0*T3 + T4) / (dx*dx);
+
+                scalar coeff4 = (rho_w * Cp_w * dx) / (2.0 * dt);
+                scalar h_int = h_int_bot[k];
+                scalar T4_new = (coeff4 * T4 + (k_w / dx) * T3 + h_int * T_c_bot[k]) /
+                                (coeff4 + (k_w / dx) + h_int);
+
+                T_bottom_wall[5*k + 0] = T0_new;
+                T_bottom_wall[5*k + 1] = T1_new;
+                T_bottom_wall[5*k + 2] = T2_new;
+                T_bottom_wall[5*k + 3] = T3_new;
+                T_bottom_wall[5*k + 4] = T4_new;
+            }
+
+            // 5. Solve 1-D Conduction for Roof
+            scalar T0 = T_roof_wall[0];
+            scalar T1 = T_roof_wall[1];
+            scalar T2 = T_roof_wall[2];
+            scalar T3 = T_roof_wall[3];
+            scalar T4 = T_roof_wall[4];
+
             scalar coeff0 = (rho_w * Cp_w * dx) / (2.0 * dt);
-            scalar T0_new = (coeff0 * T0 + U_dry.value() * T_air.value() + (k_w / dx) * T1) /
-                            (coeff0 + U_dry.value() + (k_w / dx));
+            scalar T0_new = (coeff0 * T0 + U_roof.value() * T_air.value() + (k_w / dx) * T1) /
+                            (coeff0 + U_roof.value() + (k_w / dx));
 
-            // Internal nodes
             scalar T1_new = T1 + dt * alpha_w * (T0 - 2.0*T1 + T2) / (dx*dx);
             scalar T2_new = T2 + dt * alpha_w * (T1 - 2.0*T2 + T3) / (dx*dx);
             scalar T3_new = T3 + dt * alpha_w * (T2 - 2.0*T3 + T4) / (dx*dx);
 
-            // Inner convection with T_vap (h_int = 5.0 W/m^2K)
-            scalar h_int_dry = 5.0;
             scalar coeff4 = (rho_w * Cp_w * dx) / (2.0 * dt);
-            scalar T4_new = (coeff4 * T4 + (k_w / dx) * T3 + h_int_dry * T_vap.value()) /
-                            (coeff4 + (k_w / dx) + h_int_dry);
-
-            T_dry_wall[0] = T0_new;
-            T_dry_wall[1] = T1_new;
-            T_dry_wall[2] = T2_new;
-            T_dry_wall[3] = T3_new;
-            T_dry_wall[4] = T4_new;
-
-            // Solve Roof 1D Conduction
-            T0 = T_roof_wall[0];
-            T1 = T_roof_wall[1];
-            T2 = T_roof_wall[2];
-            T3 = T_roof_wall[3];
-            T4 = T_roof_wall[4];
-
-            T0_new = (coeff0 * T0 + U_roof.value() * T_air.value() + (k_w / dx) * T1) /
-                     (coeff0 + U_roof.value() + (k_w / dx));
-
-            T1_new = T1 + dt * alpha_w * (T0 - 2.0*T1 + T2) / (dx*dx);
-            T2_new = T2 + dt * alpha_w * (T1 - 2.0*T2 + T3) / (dx*dx);
-            T3_new = T3 + dt * alpha_w * (T2 - 2.0*T3 + T4) / (dx*dx);
-
-            // Inner convection with Tv_roof (h_int = 5.0 W/m^2K)
             scalar h_int_roof = 5.0;
-            T4_new = (coeff4 * T4 + (k_w / dx) * T3 + h_int_roof * Tv_roof.value()) /
-                     (coeff4 + (k_w / dx) + h_int_roof);
+            scalar T4_new = (coeff4 * T4 + (k_w / dx) * T3 + h_int_roof * Tv_roof.value()) /
+                            (coeff4 + (k_w / dx) + h_int_roof);
 
             T_roof_wall[0] = T0_new;
             T_roof_wall[1] = T1_new;
@@ -593,14 +963,46 @@ int main(int argc, char *argv[])
             T_roof_wall[3] = T3_new;
             T_roof_wall[4] = T4_new;
 
-            last_time = cur_time;
+            last_time_wall = cur_time;
         }
 
-        // Compute heat rates using the 1D wall inner surfaces
+        // Compute heat rates using the 2D wall inner surfaces
         scalar h_int_dry = 5.0;
         scalar h_int_roof = 5.0;
-        dimensionedScalar Q_dry = h_int_dry * A_dry * (T_dry_wall[4] - T_vap.value());
-        dimensionedScalar Q_roof_new = h_int_roof * A_T * (T_roof_wall[4] - Tv_roof.value());
+
+        // Sum heat rates over all dry wall layers
+        scalar Q_dry_sum = 0.0;
+        for (label j = 0; j < nz_v; ++j)
+        {
+            scalar dz_j = (j == 0) ? (z_global[nWallFaces + 1] - z_global[nWallFaces]) : 
+                          (j == nz_v - 1) ? (z_global[nWallFaces + nz_v - 1] - z_global[nWallFaces + nz_v - 2]) : 
+                          0.5 * (z_global[nWallFaces + j + 1] - z_global[nWallFaces + j - 1]);
+            scalar A_dry_j = dz_j * constant::mathematical::pi * d_o.value();
+            Q_dry_sum += h_int_dry * A_dry_j * (T_side_wall[5 * (nWallFaces + j) + 4] - temp_v[j]);
+        }
+        
+        dimensionedScalar Q_dry("Q_dry", dimless, Q_dry_sum);
+        scalar Q_roof_val = h_int_roof * A_T.value() * (T_roof_wall[4] - Tv_roof.value());
+        dimensionedScalar Q_roof_new("Q_roof_new", dimless, Q_roof_val);
+
+        // Update fluid boundary fields
+        {
+            scalarField T_w_face_local(wallPatch.size());
+            forAll(wallPatch.Cf(), i)
+            {
+                label k = global_idx[i];
+                T_w_face_local[i] = T_side_wall[5 * k + 4];
+            }
+            T.boundaryFieldRef()[wallPatchID_conduction] == T_w_face_local;
+
+            scalarField T_bot_face_local(bottomPatch.size());
+            forAll(bottomPatch.Cf(), i)
+            {
+                label k = bottom_idx[i];
+                T_bot_face_local[i] = T_bottom_wall[5 * k + 4];
+            }
+            T.boundaryFieldRef()[bottomPatchID_conduction] == T_bot_face_local;
+        }
 
         // Vapor heat ingress through the roof and dry wall
         Q_V = Q_dry * (1.0 - eta_evap.value()) + Q_roof_new;
@@ -660,6 +1062,8 @@ int main(int argc, char *argv[])
            (3.0/2.0 + U_roof.value() * (1-eta_evap.value()) /k_V.value() * 2.0 * dz_v);
         }
         
+        ode_temp.T_side_wall_ptr = &T_side_wall;
+        ode_temp.nWallFaces = nWallFaces;
         odeSolver_temp->solve(runTime.timeOutputValue(), runTime.deltaTValue()+runTime.timeOutputValue(), temp_v, dtEst);
         
         Info << "Roof temperature = " << temp_v[temp_v.size()-1] << " K " << endl;
@@ -825,7 +1229,13 @@ int main(int argc, char *argv[])
             }
         }
 
-        scalar T_dry_avg = (0.5 * T_dry_wall[0] + T_dry_wall[1] + T_dry_wall[2] + T_dry_wall[3] + 0.5 * T_dry_wall[4]) / 4.0;
+        scalar T_dry_sum = 0.0;
+        for (label j = 0; j < nz_v; ++j)
+        {
+            const label kk = nWallFaces + j;
+            T_dry_sum += (0.5 * T_side_wall[5 * kk + 0] + T_side_wall[5 * kk + 1] + T_side_wall[5 * kk + 2] + T_side_wall[5 * kk + 3] + 0.5 * T_side_wall[5 * kk + 4]) / 4.0;
+        }
+        scalar T_dry_avg = T_dry_sum / nz_v;
         scalar T_roof_avg = (0.5 * T_roof_wall[0] + T_roof_wall[1] + T_roof_wall[2] + T_roof_wall[3] + 0.5 * T_roof_wall[4]) / 4.0;
 
         scalar A_dry_wedge = A_dry.value() / scaling_factor;

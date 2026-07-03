@@ -102,7 +102,8 @@ dimensionedScalar dmdt = 0;
 dimensionedScalar U_dry("U_dry", dimless, laminarTransport);
 // Overall heat transfer coefficient for the liquid phase
 dimensionedScalar U_L("U_L", dimless, laminarTransport);
-//dimensionedScalar U_dry = 0.039;
+// Heat transfer coefficient for the bottom wall
+dimensionedScalar U_bot("U_bot", dimless, laminarTransport);
 
 
 dimensionedScalar d_i("d_i", dimless, laminarTransport); // Internal diameter [m]
