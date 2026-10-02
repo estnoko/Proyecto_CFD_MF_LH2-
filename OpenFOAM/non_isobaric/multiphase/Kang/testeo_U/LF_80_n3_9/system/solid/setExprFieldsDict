@@ -1,0 +1,38 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      setExprFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Initialise solid wall temperature above the liquid-vapour interface with a
+// linear profile matching the experimental vapour temperature at t = 0
+// (Kang et al. 2018, LF=0.80).
+//
+// Tank geometry:  H = 0.8 m,  interface at z = 0.64 m
+// Linear fit:  T(z) = 78.0 + 290.0*(z - 0.64)  [K]  for z > 0.64 m
+
+expressions
+(
+    Tsolid_vapour_zone
+    {
+        field       T;
+        dimensions  [ 0 0 0 1 0 0 0 ];
+
+        fieldMask   "pos().z() > 0.64";
+
+        expression  "78.0 + 290.0*(pos().z() - 0.64)";
+    }
+);
+
+
+// ************************************************************************* //

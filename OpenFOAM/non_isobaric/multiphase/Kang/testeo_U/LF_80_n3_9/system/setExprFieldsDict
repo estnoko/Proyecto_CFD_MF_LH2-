@@ -1,0 +1,61 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2212                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      setExprFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Initialise T.gas in the cryogen region with a linear profile consistent
+// with the Kang et al. (2018) experimental vapour temperature at t = 0.
+//
+// Tank geometry:  H = 0.8 m,  LF = 0.8  →  liquid-vapour interface at z = 0.64 m
+//
+// Experimental T_V(z) at t=0 (scaled from Kang 2018 data, LF=0.80):
+//   z = 0.64 m (interface) → T ≈ 78.0 K  (≈ T_sat = 77.622 K)
+//   z = 0.76 m             → T ≈ 113 K
+//   z = 0.80 m             → T ≈ 124 K  (linear extrapolation)
+//
+//   Linear fit:  T_V(z) = 78.0 + 290.0 * (z - 0.64)   [K], valid for z > 0.64 m
+//
+// In the liquid zone (z ≤ 0.64 m) T.gas retains the uniform saturation value;
+// we only overwrite cells where alpha.liquid < 0.5 (vapour-dominated).
+
+expressions
+(
+    // ── cryogen region: T.gas ────────────────────────────────────────────
+    {
+        field       T.gas;
+        region      cryogen;
+        dimensions  [ 0 0 0 1 0 0 0 ];
+
+        // Condition: vapour cells (alpha.liquid < 0.5) AND above interface
+        condition   "alpha_liquid < 0.5 && pos().z > 0.64";
+
+        // Linear vapour temperature profile matching t=0 experimental data
+        expression  "78.0 + 290.0 * (pos().z - 0.64)";
+    }
+
+    // ── solid region: T wall (thin wall above liquid-vapour interface) ────
+    // The solid wall in the vapour zone is initialized at the same temperature
+    // as the adjacent vapour to avoid a spurious initial heat flux spike.
+    {
+        field       T;
+        region      solid;
+        dimensions  [ 0 0 0 1 0 0 0 ];
+
+        condition   "pos().z > 0.64";
+
+        expression  "78.0 + 290.0 * (pos().z - 0.64)";
+    }
+);
+
+// ************************************************************************* //

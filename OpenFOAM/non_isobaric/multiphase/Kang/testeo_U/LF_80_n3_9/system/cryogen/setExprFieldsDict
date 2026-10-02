@@ -1,0 +1,40 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2406                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      setExprFieldsDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Initialise T.gas in the cryogen region with a linear profile consistent
+// with Kang et al. (2018) experimental vapour temperature at t = 0.
+//
+// Tank geometry:  H = 0.8 m,  LF = 0.8  ->  interface at z = 0.64 m
+//
+// Linear fit to experimental T_V(z) at t=0:
+//   T_V(z) = 78.0 + 290.0*(z - 0.64)   [K]  for z > 0.64 m
+
+expressions
+(
+    Tgas_vapour_gradient
+    {
+        field       T.gas;
+        dimensions  [ 0 0 0 1 0 0 0 ];
+
+        // Only overwrite vapour-dominated cells above the interface
+        fieldMask   "pos().z() > 0.64";
+
+        expression  "78.0 + 290.0*(pos().z() - 0.64)";
+    }
+);
+
+
+// ************************************************************************* //

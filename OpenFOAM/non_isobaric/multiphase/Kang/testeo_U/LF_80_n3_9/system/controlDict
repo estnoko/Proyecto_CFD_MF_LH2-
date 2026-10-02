@@ -1,0 +1,196 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2212                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+DebugSwitches
+{
+    compressible::alphatWallBoilingWallFunction                 0;
+    compressible::turbulentTemperatureTwoPhaseRadCoupledMixed   0;
+}
+
+application     chtMultiRegionTwoPhaseEulerFoam;
+
+startFrom       latestTime;
+
+startTime       0;
+
+stopAt          endTime;
+
+endTime         3600;
+
+deltaT          1e-6;
+
+writeControl    adjustable;
+
+writeInterval   60;
+
+purgeWrite      0;
+
+writeFormat     ascii;
+
+writePrecision  12;
+
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable yes;
+
+maxCo           0.5;
+
+// Maximum diffusion number
+maxDi           10;
+
+maxDeltaT       5e-3;
+
+adjustTimeStep  yes;
+
+functions
+{
+    htc
+    {
+        type            reactingEulerHtcModel;
+        libs            (fieldFunctionObjects);
+        region          cryogen; //water;
+        field           T.liquid;
+        writeControl    writeTime;
+        writeInterval   1;
+        htcModel        fixedReferenceTemperature;
+        patches         (cryogen_to_solid);
+        TRef            77.622;
+    }
+
+    htcSurfaceFieldValue
+    {
+        type            surfaceFieldValue;
+        libs            (fieldFunctionObjects);
+        log             on;
+        enabled         true;
+
+        writeControl    writeTime;
+        writeInterval   1;
+
+        writeFields     false;
+        surfaceFormat   none;
+        writeArea       false;
+
+        region          cryogen;
+        regionType      patch;
+        name            cryogen_to_solid; // water_to_solid;
+
+        operation       areaAverage;
+
+        fields          ( reactingEulerHtcModel(T.liquid) );
+    }
+
+    flux1
+    {
+    type            flux;
+    libs            ("libfieldFunctionObjects.so");
+    field           (T.gas);
+    }
+
+
+    pressureProbe
+    {
+        type            probes;
+        libs            (sampling);
+        region          cryogen;
+
+        writeControl    adjustableRunTime;
+        writeInterval   10;
+
+        fields          (p);
+
+        probeLocations
+        (
+            (0.035 0 0.4)
+        );
+    }
+
+    // ── Temperature profiles along centreline (r ~ 0) ───────────────────
+    // Samples T.gas, T.liquid, alpha.liquid along the tank axis every 60 s.
+    // Results in postProcessing/tempProfileCL/<time>/line_T.gas_T.liquid_alpha.liquid.csv
+    tempProfileCL
+    {
+        type            sets;
+        libs            (sampling);
+        region          cryogen;
+
+        writeControl    adjustableRunTime;
+        writeInterval   60;
+
+        interpolationScheme cellPoint;
+        setFormat       csv;
+
+        sets
+        (
+            centreline
+            {
+                type        uniform;
+                axis        z;
+                start       (0.001 0 0.001);
+                end         (0.001 0 0.799);
+                nPoints     400;
+            }
+        );
+
+        fields          (T.gas T.liquid alpha.liquid);
+    }
+
+    // ── Volume-averaged liquid temperature (alpha.liquid-weighted) ───────
+    TlAvg
+    {
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        region          cryogen;
+
+        writeControl    adjustableRunTime;
+        writeInterval   60;
+
+        log             true;
+        writeFields     false;
+
+        regionType      all;
+        operation       weightedVolAverage;
+        weightField     alpha.liquid;
+
+        fields          (T.liquid);
+    }
+
+    // ── Volume-averaged vapour temperature (alpha.gas-weighted) ──────────
+    TvAvg
+    {
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        region          cryogen;
+
+        writeControl    adjustableRunTime;
+        writeInterval   60;
+
+        log             true;
+        writeFields     false;
+
+        regionType      all;
+        operation       weightedVolAverage;
+        weightField     alpha.gas;
+
+        fields          (T.gas);
+    }
+}
+
+
+// ************************************************************************* //

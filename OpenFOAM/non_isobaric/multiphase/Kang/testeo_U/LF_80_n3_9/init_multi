@@ -1,0 +1,17 @@
+# !/bin/sh
+# Initializes temperature and phase fraction fields
+# For multiphase simulations.
+# It must be run at t=0 before running ./Allrun
+# cp 0/T.orig 0/T
+
+# Restore initial fields from 0.orig
+cp 0.orig/cryogen/alpha.gas    0/cryogen/alpha.gas
+cp 0.orig/cryogen/alpha.liquid 0/cryogen/alpha.liquid
+cp 0.orig/cryogen/T.gas        0/cryogen/T.gas
+cp 0.orig/solid/T              0/solid/T
+
+# Apply experimental-consistent T.gas gradient in vapour zone (z > 0.64 m)
+# and warm solid wall above the interface.
+# Uses system/cryogen/setExprFieldsDict and system/solid/setExprFieldsDict
+setExprFields -region cryogen
+setExprFields -region solid
