@@ -1,0 +1,16 @@
+{
+  "_doc": "One Aydelott (1967, NASA TN D-4171) test. Every TO-FILL comes from the report (table / figure number in 'source'). build_aydelott.py refuses to build while any TO-FILL remains. Never estimate a value: if the report does not give it, write it here as a stated assumption in 'assumptions'.",
+  "test": "TO-FILL (test number in the report)",
+  "heating": "TO-FILL: top | bottom | uniform",
+  "fill_fraction": "TO-FILL (liquid volume / tank volume)",
+  "p0_Pa": "TO-FILL (initial pressure)",
+  "duration_s": "TO-FILL",
+  "q_W_m2": {"wallNorth": "TO-FILL", "wallEquator": "TO-FILL", "wallSouth": "TO-FILL"},
+  "heater_boundary_latitude_deg": "TO-FILL (where top/bottom heaters end; sets make_sphere_wedge.py --split)",
+  "tank": {"inner_radius_m": 0.1143, "wall_thickness_m": "TO-FILL", "wall_material": "TO-FILL", "wall_rho": "TO-FILL", "wall_cp": "TO-FILL", "wall_k": "TO-FILL"},
+  "fluid": "ParaHydrogen (CoolProp) -- or Hydrogen (normal): state which the report used",
+  "initial_state": "TO-FILL: saturated isothermal at p0 | measured profile (digitise to initial_T.csv)",
+  "data_csv": "../Aydelott_1967_<test>.csv",
+  "source": {"p_vs_t": "TO-FILL (figure)", "conditions": "TO-FILL (table)"},
+  "assumptions": []
+}

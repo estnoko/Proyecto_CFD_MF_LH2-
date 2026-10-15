@@ -1,0 +1,5 @@
+mesh_test/constant/
+mesh_test/log.*
+mesh_test/slurm-*
+cases/
+__pycache__/

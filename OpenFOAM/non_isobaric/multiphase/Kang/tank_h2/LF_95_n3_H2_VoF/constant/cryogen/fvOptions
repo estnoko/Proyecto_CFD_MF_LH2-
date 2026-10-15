@@ -1,0 +1,109 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2212                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      fvOptions;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+limitTLiq
+{
+    type       limitTemperature;
+    min        18;
+    max        33;
+    selectionMode all;
+    phase       liquid;
+    active      yes;
+}
+
+limitTGas
+{
+    type       limitTemperature;
+    min        18;
+    max        33;
+    selectionMode all;
+    phase       gas;
+    active      yes;
+}
+
+gasLaminarConstraint
+{
+    type            scalarCodedSource;
+    active          no;
+    name            gasLaminarConstraint;
+
+    scalarCodedSourceCoeffs
+    {
+        selectionMode   all;
+
+        fields          (k omega);
+
+        codeInclude
+        #{
+        #};
+
+        codeCorrect
+        #{
+        #};
+
+        codeConstrain
+        #{
+            const auto& alphaGas =
+                mesh().lookupObject<volScalarField>("alpha.gas");
+            const scalarField& aG = alphaGas.internalField();
+            
+            const word& fName = eqn.psi().name();
+            
+            label nCells = 0;
+            forAll(aG, celli)
+            {
+                if (aG[celli] > 0.5)
+                {
+                    nCells++;
+                }
+            }
+            
+            if (nCells > 0)
+            {
+                labelList cellLabels(nCells);
+                label idx = 0;
+                forAll(aG, celli)
+                {
+                    if (aG[celli] > 0.5)
+                    {
+                        cellLabels[idx++] = celli;
+                    }
+                }
+                
+                if (fName == "k")
+                {
+                    eqn.setValues(cellLabels, 1e-10);
+                }
+                else if (fName == "omega")
+                {
+                    eqn.setValues(cellLabels, 1e5);
+                }
+            }
+        #};
+
+        codeAddSup
+        #{
+            // No-op
+        #};
+
+        codeAddSupRho
+        #{
+            // No-op
+        #};
+    }
+}
+
+// ************************************************************************* //

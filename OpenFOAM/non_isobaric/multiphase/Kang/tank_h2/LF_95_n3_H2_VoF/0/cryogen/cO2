@@ -1,0 +1,36 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Website:  www.openfoam.com                      |
+|   \\  /    A nd           |                                                 |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      cO2;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// O2 mass fraction in the liquid (Phase 1 stratification scalar).
+// Initial: 15% O2 mole fraction -> mass fraction
+//   Y_O2 = 0.15*31.9988 / (0.15*31.9988 + 0.85*28.0134) = 0.1678
+dimensions      [0 0 0 0 0 0 0];
+
+internalField   uniform 0;
+
+boundaryField
+{
+
+    front           { type wedge; }
+    back            { type wedge; }
+
+    cryogen_to_solid    // no species flux through the tank wall
+    {
+        type            zeroGradient;
+    }
+}
+
+// ************************************************************************* //

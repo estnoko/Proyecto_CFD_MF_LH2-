@@ -1,0 +1,128 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v1806                                 |
+|   \\  /    A nd           | Web:      www.OpenFOAM.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+scale   1;
+vertices
+(
+    (0 0 0)
+    (1.215 0.00438 0)
+    (1.215 0.00438 14)
+    (0 0 14)
+    (1.215 -0.00438 0)
+    (1.215 -0.00438 14)
+);
+
+edges
+(
+);
+
+blocks
+(
+     // COARSE mesh for the quick VoF comparison: same zone extents (topoSet
+     // is geometric), but ~160x fewer cells and min cell ~0.3-0.6 mm (vs 0.1 mm)
+     // so the interface/wall Courant limit permits a much larger timestep.
+     // COARSE mesh for the quick VoF comparison: same zone extents (topoSet is
+     // geometric), bulk strongly coarsened, but the two boundary layers and the
+     // interface band kept at the validated ~0.4 mm cell size.
+     // UNIFORM coarse mesh (best-practice restart): no interface refinement,
+     // grading = 1 everywhere.  Two radial zones (fluid | solid wall) and three
+     // axial zones (bottom solid | uniform fluid | top solid), with cell faces at
+     // r=1.194, z=0.021, z=13.979 so the geometric topoSet split still works.
+     // Fluid cells ~80 mm radial x ~100 mm axial.
+     // UNIFORM mesh, iteration 2: axial refined 140 -> 240 (grid-convergence
+     // check).  Still grading = 1 everywhere; fluid ~80 mm radial x ~58 mm axial.
+     hex (0 4 1 0 3 5 2 3) (18 1 287) simpleGrading
+     (
+         // x-direction: radial (axis -> outer wall)
+         (
+             (0.982716  0.833333  1) // fluid:      15 cells uniform (~80 mm)
+             (0.017284  0.166667  1) // solid wall:  3 cells uniform (~7 mm)
+         )
+
+         1  // Angular direction (wedge, single cell)
+
+         // z-direction: axial (bottom -> top). GENTLE interface refinement:
+         // uniform bulk, a ~10-cell 10mm band centred on the interface (z~13.3),
+         // with mild per-cell grading (<=1.2) transitioning to the bulk both ways.
+         (
+             (0.001500  0.006969  1)     // bottom solid:    2 cells
+             (0.927029  0.822300  1)     // bulk liquid:   236 cells uniform (~55 mm)
+             (0.017857  0.041812  0.182) // transition down: 12 cells 55->10 mm (r_cell~0.85)
+             (0.007143  0.034843  1)     // interface band:  10 cells uniform (~10 mm), z 13.25-13.35
+             (0.017857  0.041812  3.0)   // transition up:   12 cells 10->30 mm (r_cell~1.11)
+             (0.027071  0.045296  1)     // bulk vapour:     13 cells uniform (~29 mm)
+             (0.001500  0.006969  1)     // top solid:        2 cells
+         )
+     )
+);
+
+boundary               // keyword
+(
+   front
+   { 
+       type wedge;
+       faces  
+       (
+           (0 1 2 3)
+       );
+   }
+   back
+   { 
+       type wedge;
+       faces  
+       (
+           (0 3 5 4)
+       );
+   }
+   tankWall
+   { 
+       type wall;
+       faces  
+       (
+           (1 4 5 2)
+       );
+   }
+   bottom
+   { 
+       type wall;
+       faces  
+       (
+           (0 4 1 0)
+       );
+   }
+   top
+   { 
+       type wall;
+       faces  
+       (
+           (3 5 2 3)
+       );
+   }
+   axis
+   { 
+       type empty;
+       faces  
+       (
+           (0 3 3 0)
+       );
+   }
+);
+
+mergePatchPairs
+(
+);
+
+// ************************************************************************* //
