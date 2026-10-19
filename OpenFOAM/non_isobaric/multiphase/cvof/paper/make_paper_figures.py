@@ -122,8 +122,8 @@ def series(key):
     json.dump(S, open(f, "w"))
     rows = [S["rows"][k] for k in sorted(S["rows"], key=float)]
     t0 = c.get("t0") or 0.0
-    out = {k: np.array([r.get(k, np.nan) for r in rows], dtype=float)
-           for k in rows[0] if not isinstance(rows[0][k], str)} if rows else None
+    keys = sorted({k for r in rows for k, v in r.items() if not isinstance(v, str)})
+    out = {k: np.array([r.get(k, np.nan) for r in rows], dtype=float) for k in keys} if rows else None
     if out:
         out["t"] = out["t"] - t0
     return out
@@ -131,6 +131,9 @@ def series(key):
 
 # ----------------------------------------------------------------------------- helpers
 def _save(fig, f, exact=False):
+    if any("SMOKE" in c.get("note", "") for k, c in REG["cases"].items() if case_path(k)):
+        fig.text(0.5, 0.5, "PRELIMINARY: smoke-test data", ha="center", va="center", rotation=20,
+                 fontsize=16, color="#d03b3b", alpha=0.25, zorder=100)
     kw = dict(bbox_inches=fig.bbox_inches) if exact else {}
     fig.savefig(f, **kw)
     if os.environ.get("PREVIEW_PNG"):
@@ -353,6 +356,7 @@ def fields(outdir, tk="H2_LF95", t=None, half=None, zoom_r=None, zoom_z=None):
             continue
         t0 = REG["cases"][key].get("t0") or 0.0
         X = st.load(p, m, t0 + t, T["fluid"])
+        t_shown = X["t"] - t0
         rs, zs, G = st.grid(X)
         zi = st.interface_z(rs, zs, G, 0.6 * rs.max())
         Rm, Zm = rs, (zs - zi) * 1e3                                  # m and mm from the interface
@@ -413,7 +417,9 @@ def fields(outdir, tk="H2_LF95", t=None, half=None, zoom_r=None, zoom_z=None):
     axD.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}"))
     axD.tick_params(axis="y", labelsize=6)
     title(axD, "(d) interface")
-    fig.text(0.075, 0.975, f"{T['label']}, t = {t:g} s", fontsize=8, color=INK)
+    shown = locals().get("t_shown", t)
+    fig.text(0.075, 0.975, f"{T['label']}, t = {shown:.4g} s" + ("" if abs(shown - t) < 1 else f" (requested {t:g} s: latest written)"),
+             fontsize=8, color=INK)
     return _save(fig, os.path.join(outdir, f"fields_{tk}.pdf"), exact=True)
 
 
