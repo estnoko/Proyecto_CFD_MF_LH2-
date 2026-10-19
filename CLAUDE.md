@@ -32,7 +32,7 @@ The thesis plan is `PLAN_TESIS.md`.
 
 ```bash
 ml purge && ml gcc/14.2.0-nlhpc && ml openmpi/5.0.7-zen4-u
-source <openfoam-v2506>/etc/bashrc      # Felipe's build: /home/fnhuerta/nlhpc_foam/openfoam-2506-*/etc/bashrc
+source /home/modules/spack/opt/spack/linux-zen4/openfoam-2506-qagbgkgglnyce42gx4hjcpwouh7q276p/etc/bashrc   # cluster build = module openfoam/2506-mpi-zen4-q (identical spack hash to Felipe's)
 cd OpenFOAM/solvers/chtMultiRegionCompressibleInterFoam && wmake      # -> $FOAM_USER_APPBIN
 git log -1 --format=%h -- OpenFOAM/solvers/chtMultiRegionCompressibleInterFoam   # record in every case README
 ```

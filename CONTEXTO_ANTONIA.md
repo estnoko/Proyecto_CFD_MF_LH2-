@@ -17,13 +17,12 @@ lo lee solo al abrir una sesión en esta carpeta. El plan de simulaciones está 
 4. Compilar el solver VoF. En el nodo de login se puede compilar, pero no correr:
    ```bash
    ml purge && ml gcc/14.2.0-nlhpc && ml openmpi/5.0.7-zen4-u
-   source /home/fnhuerta/nlhpc_foam/openfoam-2506-qagbgkgglnyce42gx4hjcpwouh7q276p/etc/bashrc
+   source /home/modules/spack/opt/spack/linux-zen4/openfoam-2506-qagbgkgglnyce42gx4hjcpwouh7q276p/etc/bashrc   # módulo del clúster openfoam/2506-mpi-zen4-q
    cd OpenFOAM/solvers/chtMultiRegionCompressibleInterFoam && wmake
    which chtMultiRegionCompressibleInterFoam
    git log -1 --format=%h -- .      # anota este hash en tu bitácora
    ```
-   Si el `source` falla por permisos, pídele a Felipe que habilite la lectura de su build, o
-   compila OpenFOAM v2506 en tu cuenta.
+   La build es la central del clúster, la misma que usa Felipe: no necesitas acceso a su cuenta.
 5. En cada `submit.sh` cambia las líneas propias de cada cuenta (la ruta de `source` y, si
    corresponde, la partición).
 

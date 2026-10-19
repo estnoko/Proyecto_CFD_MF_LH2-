@@ -296,7 +296,7 @@ def build(a):
 # EDIT for your account if needed: partition, modules, solver path.
 set +u
 ml purge && ml gcc/14.2.0-nlhpc && ml openmpi/5.0.7-zen4-u
-source /home/fnhuerta/nlhpc_foam/openfoam-2506-qagbgkgglnyce42gx4hjcpwouh7q276p/etc/bashrc
+source /home/modules/spack/opt/spack/linux-zen4/openfoam-2506-qagbgkgglnyce42gx4hjcpwouh7q276p/etc/bashrc   # cluster module openfoam/2506-mpi-zen4-q (same build as Felipe's)
 SOLVER=$FOAM_USER_APPBIN/chtMultiRegionCompressibleInterFoam
 cd "$SLURM_SUBMIT_DIR"
 if [ ! -d processor0 ]; then
