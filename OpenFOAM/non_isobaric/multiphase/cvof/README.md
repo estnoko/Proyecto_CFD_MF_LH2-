@@ -46,26 +46,23 @@ is sealed from t = 0, exactly like the E-E case.
 | surface tension | (model-dependent) | σ = 0 | Bo ~ 1e6–1e7 |
 | p_rgh solver | E-E settings | tolerance 1e-11, maxIter 200, 4 correctors, 1 non-orthogonal corrector | mass conservation (Kang trap 24) |
 
-## Cost (measured, 2026-10-15)
+## Cost (measured, 2026-10-15 and 2026-10-19)
 
-Smoke test: LH₂ LF 0.95, mesh × 0.25 (24.6k cells), 8 ranks, sealed, starting isothermal.
-- Mass drift 4e-9.
-- With the trap-35 fix in place, dt sits at maxDeltaT (0.02 s), about 0.03 core-h per simulated
-  second, until a contact-line transient at ~3.8 s.
-- After that, dt is Courant-limited at ~2 ms by near-wall velocities of ~5 cm/s: **about 0.4 core-h
-  per simulated second.**
+Smoke test: LH₂ LF 0.95, mesh × 0.25 (24.6k cells), 8 ranks, sealed, isothermal start.
+- With maxDeltaT 0.02 s, a gravity wave grows at the interface at 3.8 s (trap 36), and dt then
+  stays at ~2 ms (0.4 core-h per simulated second).
+- With the gravity-wave cap that the converter now writes (maxDeltaT = 0.75 √(dz_min/g), 4.8 ms at
+  ×0.25), the run is clean (`cases/CL1_dt005`): max |u| 0.7 mm/s at 9 s, mass drift 5e-8,
+  **~0.05 core-h per simulated second**.
 
-The physical velocities (mm/s) would allow ~10× larger steps. The first open numerical item is
-therefore the contact-line behaviour (see CLAUDE.md).
+Each refinement multiplies the cell count by 4, while the dt cap shrinks only by √2, so the cost
+grows ~5.7× per refinement:
 
-Cell count scales with f², and dt roughly with f (Courant), so cost per simulated second scales
-roughly with f³:
+| scale | cells | maxDeltaT | estimated core-h per simulated s | 600 s |
+|---|---|---|---|---|
+| 0.25 | 25k | 4.8 ms | 0.05 | ~30 |
+| 0.5 | 98k | 3.4 ms | ~0.3 | ~170 |
+| 1.0 (E-E mesh) | 393k | 2.4 ms | ~1.6 | ~1,000 |
 
-| scale | cells | estimated core-h per simulated s (current) | 600 s |
-|---|---|---|---|
-| 0.25 | 25k | 0.4 | ~250 |
-| 0.5 | 98k | ~3 | ~2,000 |
-| 1.0 (E-E mesh) | 393k | ~25 | ~15,000 (not affordable) |
-
-These are estimates from one short run. Re-measure them on the first production run before you
-plan the campaign.
+These assume dt stays at the cap. Once convection develops, the Courant number may set dt instead.
+Re-measure on the first production run before you plan the campaign.

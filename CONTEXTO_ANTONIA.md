@@ -84,9 +84,10 @@ para mostrar que el resultado no depende de él.
   deriva de masa 4×10⁻⁹.
 - Se corrigió un defecto de la condición inicial: una interfase "dentada" generaba 0.22 m/s
   espurios. Es la trampa 35 de la skill.
-- Queda un transitorio numérico en la línea de contacto (ver `PLAN_TESIS.md`, riesgo 4). Con él, el
-  costo es ~0.4 h-núcleo por segundo simulado con × 0.25. La malla completa del E-E (393k celdas)
-  no es abordable en VoF para 600 s. Usa × 0.5 o menos, y justifícalo con un estudio de malla.
+- Se resolvió el transitorio de la línea de contacto (trampa 36): con un dt máximo ligado al
+  tamaño de celda de la interfase, la prueba queda limpia. Costo ~0.05 h-núcleo por s simulado con
+  × 0.25, ~0.3 con × 0.5 y ~1.6 con la malla completa del E-E (estimados). 600 s con la malla
+  completa (~1000 h-núcleo) ya es abordable. Vuelve a medir en la primera corrida de producción.
 - La cuña de tu malla LH₂ es de **0.41°**, no de 5°. Los scripts la calculan desde la malla.
 - Con U_ext 0.21 / 3.12 W/m²K y 298 K de ambiente, el calor que entra al acero es ~10 kW. Confirma
   con Felipe que ese es el caso que quieren.

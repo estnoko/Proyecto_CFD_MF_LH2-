@@ -60,8 +60,8 @@ Para la tesis basta la comparación E-E vs VoF con los mismos supuestos.
 | corrida | malla | s simulados | h-núcleo aprox. |
 |---|---|---|---|
 | prueba LF 0.95 | × 0.25 | 10 | 2 (medido) |
-| ventilado LF 0.95 (con c_p × 0.1) | × 0.25 | 600–1200 | 250–500 |
-| sellado LF 0.95 | × 0.5 | 600 | ~2000 |
+| ventilado LF 0.95 (con c_p × 0.1) | × 0.25 | 600–1200 | 30–60 |
+| sellado LF 0.95 | × 0.5 | 600 | ~170 (× 1: ~1000) |
 | ídem LF 0.30 | | | ~3000–4000 |
 | Aydelott, 3 mallas × 3 ensayos | 3–15k celdas | duración del ensayo | a medir |
 
@@ -82,8 +82,6 @@ métricas y conservación.
 1. Calor de entrada de ~10 kW (U_ext del E-E): ¿es el caso industrial que se quiere representar?
 2. El signo de `iDmdt` en E-E (`state.EE_DMDT_SIGN`). Comprobarlo con un caso E-E.
 3. Resolución de la interfase en VoF a × 0.5: celdas de 0.2 mm. Comparar δ_L con la malla.
-4. **Línea de contacto (prueba del 15-10):** a los ~3.8 s el líquido sube por la pared mojada a
-   0.4 m/s con ΔT < 1 mK. Es numérico. Decae, pero deja ~5 cm/s en el vapor cerca de la pared, y
-   eso fija el dt en ~2 ms, unas 10 veces más caro de lo que permitirían las velocidades físicas.
-   Hay que diagnosticarlo antes de producción: BC de alpha y p_rgh en `cryogen_to_solid` y la razón
-   de aspecto de la esquina.
+4. **Línea de contacto: resuelto (19-10, trampa 36).** El transitorio a 3.8 s era una onda de
+   gravedad en la interfase, inestable cuando dt > ~√(Δz/g). Con dt máximo de 5 ms la prueba queda
+   limpia y cuesta ~0.05 h-núcleo por s simulado. El convertidor fija ahora maxDeltaT = 0.75 √(Δz/g).

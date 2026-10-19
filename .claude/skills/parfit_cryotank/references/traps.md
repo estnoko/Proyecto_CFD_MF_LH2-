@@ -429,3 +429,20 @@ alpha and p_rgh with the SAME threshold, offset 1 µm above z_int, so a row cent
 liquid. After the fix: max |u| 5e-7 m/s, dt at maxDeltaT. **Guard:** on every new case, read max |u|
 in the first write. A quiescent isothermal start must stay below ~1e-5 m/s; anything near the interface
 is an IC defect, not convection.
+
+## 36. A dt cap that is too large lets a gravity wave grow at the interface (VoF, explicit buoyancy)
+
+LH₂ LF 0.95 smoke test, interface cells dz = 0.4 mm, maxDeltaT 0.02 s, isothermal and quiescent tank:
+at 3.8 s the Courant number rose 0.0009 → 0.08 → 3.3 in three steps. Liquid jetted up the wet wall at
+0.47 m/s, a 0.8 m/s wave crossed the interface, and dt then stayed Courant-limited at ~2 ms
+(~0.4 core-h per simulated second at ×0.25). Restarts from 3.0 s (2026-10-19, cvof/cases/CL*):
+- dt cap 5 ms: clean to 10 s, max |u| 0.7 mm/s (the physical wall boundary layer), mass drift 5e-8,
+  0.05 core-h/s;
+- dt cap 1 ms: clean;
+- **phase change OFF at 20 ms: the burst still happens.** It is not the phase-change source.
+
+It is the explicit stability limit of interfacial gravity waves, dt ≲ √(Δz/g) (6.4 ms at 0.4 mm). Seo
+never hit it, because there the Courant number set dt below the cap. **Fix (build_cvof_from_ee.py):**
+maxDeltaT = 0.75 √(dz_min/g): 4.8 ms at ×0.25, 3.4 ms at ×0.5, 2.4 ms at ×1. **Guard:** when a run sits
+at maxDeltaT with tiny Courant numbers, check the cap against √(dz/g) before trusting it. A sudden
+Courant jump with no thermal forcing is this trap.

@@ -67,7 +67,7 @@ The E-E solver is built the same way from its own folder under `OpenFOAM/solvers
 | phase change | Fourier, Cint 1 | conduction-limited, **no fitted coefficient**. Not a tuning knob |
 | turbulence | kOmegaSST + buoyancy damping | stratified interface (see `.claude/skills/vof-seo`) |
 
-The full list of traps is in `.claude/skills/parfit_cryotank/references/traps.md` (35 entries).
+The full list of traps is in `.claude/skills/parfit_cryotank/references/traps.md` (36 entries).
 Read it before changing numerics.
 
 ## Verification habits (meeting 15-10-2026, section 7)
@@ -116,10 +116,10 @@ Read it before changing numerics.
   - p_rgh needs 25–60 iterations; mass drift 4e-9.
   - The first build had a ragged initial interface (trap 35, fixed in the converter) that drove
     0.22 m/s parasitic velocities.
-  - Fixed: dt sits at maxDeltaT (0.02 s) until about 3.8 s, at ~0.03 core-h per simulated second.
-  - Then a **contact-line transient** occurs: liquid jets up the wet wall at 0.4 m/s with ΔT < 1 mK,
-    which is numerical. It decays, but near-wall vapour velocities of ~5 cm/s keep dt at about 2 ms
-    (~0.4 core-h per simulated second).
-  - **Open item:** find the cause (interface/wall corner: fixedFluxPressure + zeroGradient alpha on
-    `cryogen_to_solid`, cell aspect ratio at the corner) before production. **Cost the full mesh
-    before proposing it.**
+  - With maxDeltaT 0.02 s, a gravity wave grew at the interface at 3.8 s (0.8 m/s; trap 36). It is not
+    the phase-change source: restarts with phase change off still burst. With a 5 ms cap the run is
+    clean to 10 s: max |u| is the physical wall boundary layer (0.7 mm/s at 9 s), mass drift 5e-8,
+    ~0.05 core-h per simulated second.
+  - The converter now sets maxDeltaT = 0.75 √(dz_min/g): 4.8 / 3.4 / 2.4 ms at mesh ×0.25 / 0.5 / 1.
+  - Estimated cost for 600 s: ~30 core-h at ×0.25, ~170 at ×0.5, ~1000 at ×1. Re-measure on the first
+    production run; Courant takes over once convection develops.

@@ -66,6 +66,22 @@ def strip_comments(s):
     return re.sub(r"//[^\n]*", "", s)
 
 
+def min_dz(bm, nz):
+    """Smallest axial cell [m] of the scaled mesh: uniform segments of the z multi-grading
+    ((len_frac cell_frac ratio) triplets after the wedge '1'), or H/nz for simple grading."""
+    zs = [float(m.group(3)) for m in re.finditer(r"\(\s*([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s*\)",
+                                                strip_comments(bm[bm.index("vertices"):bm.index("blocks")]))]
+    H = max(zs) - min(zs)
+    body = strip_comments(bm[bm.index("simpleGrading") + len("simpleGrading"):])
+    parts = re.split(r"\)\s*\)\s*1\s*\(", body, maxsplit=1)
+    if len(parts) == 2:
+        trip = re.findall(r"\(\s*([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s*\)", parts[1])
+        dz = [float(fl) * H / max(1, round(float(fc) * nz)) for fl, fc, r in trip if abs(float(r) - 1) < 1e-9]
+        if dz:
+            return min(dz)
+    return H / nz
+
+
 # ----------------------------------------------------------------------------- E-E parsing
 def ee_inputs(ee):
     out = {}
@@ -244,6 +260,13 @@ def build(a):
     cd = sub1(cd, r"(?m)^endTime\s+\S+;", f"endTime         {a.end};")
     cd = sub1(cd, r"(?m)^writeInterval\s+\S+;", f"writeInterval   {a.write};")
     cd = sub1(cd, r"(?m)^deltaT\s+\S+;", "deltaT          1e-05;")
+    # Gravity-wave limit at the interface (trap 36): the explicit buoyancy term goes unstable when
+    # dt > ~sqrt(dz/g) across the interface cells -- 20 ms on 0.4 mm cells grew a 0.8 m/s
+    # parasitic wave at 3.8 s, 5 ms was clean (cvof/cases/CL1_dt005, 2026-10-19).  Cap at
+    # 0.75 sqrt(dz_min/g) unless --max-dt is given.
+    dzm = min_dz(bm, nz2)
+    mdt = a.max_dt or (min(0.02, 0.75 * (dzm / 9.81) ** 0.5) if dzm else 0.005)
+    cd = sub1(cd, r"(?m)^maxDeltaT\s+\S+;", f"maxDeltaT       {mdt:.4g};   // 0.75 sqrt(dz_min/g), dz_min {dzm if dzm else 0:.3g} m (trap 36)")
     rp = 0.5 * E["r_in"]
     cd = re.sub(r"probeLocations\s*\([^;]*\);",
                 f"probeLocations  ( ( {rp:.5f} 0 {0.5*(zf+zi):.5f} ) ( {rp:.5f} 0 {0.5*(zi+E['z_roof']):.5f} ) );", cd)
@@ -338,4 +361,5 @@ if __name__ == "__main__":
     ap.add_argument("--end", type=float, default=600)
     ap.add_argument("--write", type=float, default=10)
     ap.add_argument("--hours", type=int, default=48)
+    ap.add_argument("--max-dt", type=float, default=None, help="override the gravity-wave dt cap [s]")
     build(ap.parse_args())

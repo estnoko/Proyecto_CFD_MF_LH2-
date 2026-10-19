@@ -152,7 +152,7 @@ isothermal.** Read `references/initialisation.md` before building anything.
 | `references/submodels.md` | Building a case: equations, the two property families, BCs, mesh, dt |
 | `references/cryogens.md` | Any fluid other than LN2 (LH2 numbers and what to re-derive) |
 | `references/validation.md` | Auditing the data, matched windows, scoring, multi-experiment sets |
-| `references/traps.md` | Something works but the numbers look plausible-but-wrong (35 entries) |
+| `references/traps.md` | Something works but the numbers look plausible-but-wrong (36 entries) |
 
 ## Cost model
 

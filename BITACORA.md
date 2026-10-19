@@ -12,3 +12,7 @@ final de cada sesión; Antonia y Felipe las revisan. Lo más nuevo, abajo.
   openfoam/2506-mpi-zen4-q), no la ruta de Felipe. Guardia contra corridas en el nodo de login
   (.claude/hooks), skill de primera sesión (nlhpc-onboarding), CLAUDE.local.md personal.
   Pruebas de la línea de contacto en curso (CL1 dt 5 ms, CL2 dt 1 ms, CL3 sin cambio de fase).
+- **2026-10-19 (Felipe + Claude)** — Línea de contacto resuelta (trampa 36): onda de gravedad
+  inestable con dt 20 ms en celdas de 0.4 mm. Pruebas desde 3.0 s: CL1 (5 ms) limpia hasta 10 s, max
+  |u| 0.7 mm/s, deriva 5e-8, 0.05 h-núcleo/s; CL3 (sin cambio de fase, 20 ms) repite la ráfaga, así que
+  el cambio de fase no es la causa. El convertidor fija maxDeltaT = 0.75 √(dz_min/g).
