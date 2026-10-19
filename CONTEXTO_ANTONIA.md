@@ -43,6 +43,19 @@ lo lee solo al abrir una sesión en esta carpeta. El plan de simulaciones está 
 - Para el paper, Claude escribe **reportes** por sección en `interface-H2-paper/reports/sections/`.
   El texto final del paper lo escriben ustedes.
 
+### Primera sesión con Claude
+1. Copia `CLAUDE.local.md.example` a `CLAUDE.local.md` y llénalo con tus datos. Ese archivo no se
+   sube a git.
+2. Abre Claude en la carpeta del repositorio y escribe: *"Es mi primera sesión: configura y
+   verifica mi entorno"*. Claude sigue la skill `nlhpc-onboarding`:
+   - módulos y compilación del solver;
+   - una prueba de 10 s por sbatch;
+   - verificación de masa, iteraciones y velocidades.
+3. Al cerrar cada sesión, Claude agrega una entrada a `BITACORA.md`. Haz commit y push para que
+   Felipe la vea.
+4. Si Claude intenta correr algo pesado en el nodo de login, la guardia (`.claude/hooks/`) lo
+   bloquea. Es intencional: la corrida va por sbatch.
+
 ## 3. Flujo de una corrida VoF (comparación con E-E)
 
 ```bash

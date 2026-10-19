@@ -1,0 +1,9 @@
+# CLAUDE.local.md: personal, NOT committed (copy this file to CLAUDE.local.md and fill it in)
+# Claude reads it next to CLAUDE.md. Use it for what only applies to your account.
+
+- NLHPC user: <usuario>            (home: /home/<usuario>)
+- Partition / max hours I use: main / 48 h      (confirm with Felipe)
+- Where my runs live: /home/<usuario>/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases
+- E-E results of my thesis (paths for cvof/paper/cases.json): ...
+- Paper repo clone: /home/<usuario>/interface-H2-paper
+- My preferences for Claude: answer in Spanish; explain every change to fvSchemes/fvSolution first; ...

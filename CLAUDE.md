@@ -80,6 +80,20 @@ Read it before changing numerics.
 - A good fit is not validation: many parameter sets fit P. Validate on several cases and
   observables (P, T_L, T_V).
 
+## Session habits
+
+- **First session in an account:** load the `nlhpc-onboarding` skill and follow it.
+- **Personal settings** (username, paths, preferences) live in `CLAUDE.local.md`, which is not
+  committed (template: `CLAUDE.local.md.example`).
+- **Decision log:** at the end of every working session, append a dated entry to `BITACORA.md`
+  (what was run, solver hash, job id, checks, decisions and why), then commit it. This is how
+  decisions reach Felipe; Claude's own memory stays in one account.
+- **Login-node guard:** `.claude/hooks/login_node_guard.py` blocks solvers, meshers, `mpirun` and
+  job scripts run directly on a login node. If it blocks a command, write or adjust a job script
+  and submit it with `sbatch`. Never try to get around it.
+- **Seo campaign references:** skills cite `Seo/final/...` paths. These live on branch `Seo_VOF`
+  of the same repository: `git worktree add ../cryo-foam-seo origin/Seo_VOF` (read-only use).
+
 ## Where things are
 
 | path | content |
