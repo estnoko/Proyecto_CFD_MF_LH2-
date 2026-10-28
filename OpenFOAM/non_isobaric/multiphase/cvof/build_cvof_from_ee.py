@@ -67,8 +67,8 @@ def strip_comments(s):
 
 
 def min_dz(bm, nz):
-    """Smallest axial cell [m] of the scaled mesh: uniform segments of the z multi-grading
-    ((len_frac cell_frac ratio) triplets after the wedge '1'), or H/nz for simple grading."""
+    """Smallest axial cell [m] of the scaled mesh, over every segment of the z multi-grading
+    ((len_frac cell_frac ratio) triplets after the wedge '1'; graded segments included), or H/nz."""
     zs = [float(m.group(3)) for m in re.finditer(r"\(\s*([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s*\)",
                                                 strip_comments(bm[bm.index("vertices"):bm.index("blocks")]))]
     H = max(zs) - min(zs)
@@ -76,7 +76,15 @@ def min_dz(bm, nz):
     parts = re.split(r"\)\s*\)\s*1\s*\(", body, maxsplit=1)
     if len(parts) == 2:
         trip = re.findall(r"\(\s*([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s*\)", parts[1])
-        dz = [float(fl) * H / max(1, round(float(fc) * nz)) for fl, fc, r in trip if abs(float(r) - 1) < 1e-9]
+        dz = []
+        for fl, fc, r in trip:                       # smallest cell of each segment, graded or not
+            L, n, R = float(fl) * H, max(1, round(float(fc) * nz)), float(r)
+            if abs(R - 1) < 1e-9 or n == 1:
+                dz.append(L / n)
+            else:
+                g = R ** (1.0 / (n - 1))             # cell-to-cell growth; R = last/first
+                first = L * (g - 1) / (g ** n - 1)
+                dz.append(min(first, first * R))
         if dz:
             return min(dz)
     return H / nz
