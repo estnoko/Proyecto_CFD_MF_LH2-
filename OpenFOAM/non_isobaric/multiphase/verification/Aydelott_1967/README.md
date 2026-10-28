@@ -1,8 +1,7 @@
 # Validación: Aydelott (1967), esfera de LH₂ de 23 cm (NASA TN D-4171)
 
 J.C. Aydelott, *Normal gravity self-pressurization of 9-inch (23 cm) diameter spherical liquid
-hydrogen tankage*, NASA TN D-4171, 1967. El PDF está en OneDrive:
-`MSc/Antonia Camilo/referencias/LH2_Lan/Aydelott 1967.pdf`. No está en el clúster.
+hydrogen tankage*, NASA TN D-4171, 1967. Pide el PDF al profesor (no está en el clúster).
 
 Son 21 ensayos de autopresurización **sin venteo**, con distintos llenados, flujos de calor y
 calentamiento superior, inferior o uniforme. Duran minutos, no horas, y con calentamiento superior
