@@ -103,6 +103,7 @@ Read it before changing numerics.
 | `OpenFOAM/non_isobaric/multiphase/Kang/tank_h2/` | LH₂ tank cases (R = 1.194 m, H = 13.96 m, 21 mm steel wall) at LF 0.30/0.50/0.80/0.95 |
 | `OpenFOAM/non_isobaric/multiphase/verification/Aydelott_1967/` | sphere-wedge mesh generator (validation example) |
 | `.claude/skills/parfit_cryotank`, `.claude/skills/vof-seo` | tank-modelling and VoF-solver knowledge |
+| `.claude/agents/iiq3843-mentor.md` | project mentor/TA subagent: use it for every project question once the tutorial check has passed |
 
 ## Known facts about the LH₂ tank cases (verified 2026-10-15 and 2026-10-19)
 

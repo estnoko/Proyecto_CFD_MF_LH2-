@@ -124,6 +124,9 @@ tail -3 log.checkMesh                       # -> "Mesh OK."
 Abre Claude en la carpeta `~/cryo-foam`. Lee `CLAUDE.md`, las skills de `.claude/skills/` y tu
 archivo de estudiante. La primera vez escribe: *"Es mi primera sesión: configura y verifica mi
 entorno"*. Así Claude sigue la skill `nlhpc-onboarding`, que repite los pasos 3–4 contigo.
+Después, para todo lo de tu proyecto, Claude usa el agente **`iiq3843-mentor`** (lo elige solo
+ante preguntas del proyecto; también puedes escribir *"usa el agente iiq3843-mentor"*, o abrir la
+sesión con `claude --agent iiq3843-mentor`).
 
 Reglas:
 - Pídele que explique cada cambio antes de hacerlo.
