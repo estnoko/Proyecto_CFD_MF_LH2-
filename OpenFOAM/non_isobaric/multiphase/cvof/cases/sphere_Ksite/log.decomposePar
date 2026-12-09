@@ -1,0 +1,216 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2512                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _bd2b6720-20260127 OPENFOAM=2512 version=2512
+Arch   : "LSB;label=32;scalar=64"
+Exec   : decomposePar -allRegions -force
+Date   : Nov 07 2026
+Time   : 20:41:31
+Host   : sandbox
+PID    : 537
+I/O    : uncollated
+Case   : /home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+memory pool : not available
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Using all regions: (cryogen solid)
+
+
+Decomposing mesh cryogen
+
+Create mesh
+
+Calculating distribution of cells
+Decomposition method simple [6] (region cryogen)
+
+Finished decomposition in 0 s
+
+Calculating original mesh data
+
+Distributing cells to processors
+
+Distributing faces to processors
+
+Distributing points to processors
+
+Constructing processor meshes
+
+Processor 0
+    Number of cells = 848
+    Number of points = 1830
+    Number of faces shared with processor 1 = 86
+    Number of processor patches = 1
+    Number of processor faces = 86
+    Number of boundary faces = 1742
+
+Processor 1
+    Number of cells = 848
+    Number of points = 1888
+    Number of faces shared with processor 0 = 86
+    Number of faces shared with processor 2 = 84
+    Number of processor patches = 2
+    Number of processor faces = 170
+    Number of boundary faces = 1716
+
+Processor 2
+    Number of cells = 848
+    Number of points = 1876
+    Number of faces shared with processor 1 = 84
+    Number of faces shared with processor 3 = 76
+    Number of processor patches = 2
+    Number of processor faces = 160
+    Number of boundary faces = 1714
+
+Processor 3
+    Number of cells = 848
+    Number of points = 1876
+    Number of faces shared with processor 2 = 76
+    Number of faces shared with processor 4 = 84
+    Number of processor patches = 2
+    Number of processor faces = 160
+    Number of boundary faces = 1714
+
+Processor 4
+    Number of cells = 848
+    Number of points = 1888
+    Number of faces shared with processor 3 = 84
+    Number of faces shared with processor 5 = 86
+    Number of processor patches = 2
+    Number of processor faces = 170
+    Number of boundary faces = 1716
+
+Processor 5
+    Number of cells = 848
+    Number of points = 1830
+    Number of faces shared with processor 4 = 86
+    Number of processor patches = 1
+    Number of processor faces = 86
+    Number of boundary faces = 1742
+
+Number of processor faces = 416
+Max number of cells = 848 (0% above average 848)
+Max number of processor patches = 2 (20% above average 1.66666666667)
+Max number of faces between processors = 170 (22.5961538462% above average 138.666666667)
+
+Time = 0
+
+Processor 0: field transfer
+Processor 1: field transfer
+Processor 2: field transfer
+Processor 3: field transfer
+Processor 4: field transfer
+Processor 5: field transfer
+
+
+Decomposing mesh solid
+
+Create mesh
+
+Calculating distribution of cells
+Decomposition method simple [6] (region solid)
+
+Finished decomposition in 0 s
+
+Calculating original mesh data
+
+Distributing cells to processors
+
+Distributing faces to processors
+
+Distributing points to processors
+
+Constructing processor meshes
+
+Processor 0
+    Number of cells = 168
+    Number of points = 406
+    Number of faces shared with processor 1 = 12
+    Number of processor patches = 1
+    Number of processor faces = 12
+    Number of boundary faces = 392
+
+Processor 1
+    Number of cells = 168
+    Number of points = 420
+    Number of faces shared with processor 0 = 12
+    Number of faces shared with processor 2 = 12
+    Number of processor patches = 2
+    Number of processor faces = 24
+    Number of boundary faces = 392
+
+Processor 2
+    Number of cells = 168
+    Number of points = 420
+    Number of faces shared with processor 1 = 12
+    Number of faces shared with processor 3 = 12
+    Number of processor patches = 2
+    Number of processor faces = 24
+    Number of boundary faces = 392
+
+Processor 3
+    Number of cells = 168
+    Number of points = 420
+    Number of faces shared with processor 2 = 12
+    Number of faces shared with processor 4 = 12
+    Number of processor patches = 2
+    Number of processor faces = 24
+    Number of boundary faces = 392
+
+Processor 4
+    Number of cells = 168
+    Number of points = 420
+    Number of faces shared with processor 3 = 12
+    Number of faces shared with processor 5 = 12
+    Number of processor patches = 2
+    Number of processor faces = 24
+    Number of boundary faces = 392
+
+Processor 5
+    Number of cells = 168
+    Number of points = 406
+    Number of faces shared with processor 4 = 12
+    Number of processor patches = 1
+    Number of processor faces = 12
+    Number of boundary faces = 392
+
+Number of processor faces = 60
+Max number of cells = 168 (0% above average 168)
+Max number of processor patches = 2 (20% above average 1.66666666667)
+Max number of faces between processors = 24 (20% above average 20)
+
+Time = 0
+Using dynamicCode for patch wallEquator on field T at line 39 in "/home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite/0/solid/T/boundaryField/wallEquator"
+Could not load "/home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite/dynamicCode/platforms/linux64GccDPInt32Opt/lib/libsphere_wallEquator_ae3381f7839b9090849a30430904cbc066b307d6.so"
+/home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite/dynamicCode/platforms/linux64GccDPInt32Opt/lib/libsphere_wallEquator_ae3381f7839b9090849a30430904cbc066b307d6.so: undefined symbol: _ZN4Foam11solidThermo8typeNameE
+Could not load "/home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite/dynamicCode/platforms/linux64GccDPInt32Opt/lib/libsphere_wallEquator_ae3381f7839b9090849a30430904cbc066b307d6.so"
+/home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite/dynamicCode/platforms/linux64GccDPInt32Opt/lib/libsphere_wallEquator_ae3381f7839b9090849a30430904cbc066b307d6.so: undefined symbol: _ZN4Foam11solidThermo8typeNameE
+Using dynamicCode for patch wallNorth on field T at line 78 in "/home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite/0/solid/T/boundaryField/wallNorth"
+Could not load "/home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite/dynamicCode/platforms/linux64GccDPInt32Opt/lib/libsphere_wallNorth_ae3381f7839b9090849a30430904cbc066b307d6.so"
+/home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite/dynamicCode/platforms/linux64GccDPInt32Opt/lib/libsphere_wallNorth_ae3381f7839b9090849a30430904cbc066b307d6.so: undefined symbol: _ZN4Foam11solidThermo8typeNameE
+Could not load "/home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite/dynamicCode/platforms/linux64GccDPInt32Opt/lib/libsphere_wallNorth_ae3381f7839b9090849a30430904cbc066b307d6.so"
+/home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite/dynamicCode/platforms/linux64GccDPInt32Opt/lib/libsphere_wallNorth_ae3381f7839b9090849a30430904cbc066b307d6.so: undefined symbol: _ZN4Foam11solidThermo8typeNameE
+Using dynamicCode for patch wallSouth on field T at line 117 in "/home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite/0/solid/T/boundaryField/wallSouth"
+Could not load "/home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite/dynamicCode/platforms/linux64GccDPInt32Opt/lib/libsphere_wallSouth_ae3381f7839b9090849a30430904cbc066b307d6.so"
+/home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite/dynamicCode/platforms/linux64GccDPInt32Opt/lib/libsphere_wallSouth_ae3381f7839b9090849a30430904cbc066b307d6.so: undefined symbol: _ZN4Foam11solidThermo8typeNameE
+Could not load "/home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite/dynamicCode/platforms/linux64GccDPInt32Opt/lib/libsphere_wallSouth_ae3381f7839b9090849a30430904cbc066b307d6.so"
+/home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite/dynamicCode/platforms/linux64GccDPInt32Opt/lib/libsphere_wallSouth_ae3381f7839b9090849a30430904cbc066b307d6.so: undefined symbol: _ZN4Foam11solidThermo8typeNameE
+
+Processor 0: field transfer
+Processor 1: field transfer
+Processor 2: field transfer
+Processor 3: field transfer
+Processor 4: field transfer
+Processor 5: field transfer
+
+End
+

@@ -1,0 +1,170 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2512                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _bd2b6720-20260127 OPENFOAM=2512 version=2512
+Arch   : "LSB;label=32;scalar=64"
+Exec   : checkMesh -allRegions
+Date   : Nov 07 2026
+Time   : 20:41:02
+Host   : sandbox
+PID    : 553
+I/O    : uncollated
+Case   : /home/estnoko/cryo-foam/OpenFOAM/non_isobaric/multiphase/cvof/cases/sphere_Ksite
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+memory pool : not available
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Using all regions: (cryogen solid)
+Create mesh cryogen for time = 0
+Create mesh solid for time = 0
+
+Check mesh...
+
+Time = 0
+
+Mesh stats cryogen
+    points:           10346
+    internal points:  0
+    faces:            20436
+    internal faces:   10092
+    cells:            5088
+    faces per cell:   6
+    boundary patches: 3
+    point zones:      0
+    face zones:       0
+    cell zones:       2
+
+Overall number of cells of each type:
+    hexahedra:     5088
+    prisms:        0
+    wedges:        0
+    pyramids:      0
+    tet wedges:    0
+    tetrahedra:    0
+    polyhedra:     0
+
+Checking topology...
+    Boundary definition OK.
+    Cell to face addressing OK.
+    Point usage OK.
+    Upper triangular ordering OK.
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+    Patch               Faces    Points     Surface topology
+    front               5088     5173     ok (non-closed singly connected)  
+    back                5088     5173     ok (non-closed singly connected)  
+    cryogen_to_solid    168      336      ok (non-closed singly connected)  
+    ".*"                10344    10346    ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    CellZone            Cells        Points       Volume       BoundingBox
+    cryogen             5088         10346        0.190010085919 (-1.09999792391 -0.025 -1.1) (1.09999792391 0.025 1.1)
+    solid               0            0            0            (1e+150 1e+150 1e+150) (-1e+150 -1e+150 -1e+150)
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (-1.09999792391 -0.025 -1.1) (1.09999792391 0.025 1.1)
+    Mesh has 2 geometric (non-empty/wedge) directions (1 0 1)
+    Mesh has 2 solution (non-empty) directions (1 0 1)
+    All edges aligned with or perpendicular to non-empty directions.
+    Boundary openness (-1.61007566442e-18 3.41826224363e-15 2.31960053348e-18) OK.
+    Max cell openness = 2.90407286846e-16 OK.
+    Max aspect ratio = 5.04993026641 OK.
+    Minimum face area = 0.000177016759818. Maximum face area = 0.00336011574462.  Face area magnitudes OK.
+    Min volume = 8.85083799092e-06. Max volume = 8.5902961869e-05.  Total volume = 0.190010085919.  Cell volumes OK.
+    Mesh non-orthogonality Max: 37.6020862927 average: 5.77458483215
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 0.752818250197 OK.
+    Coupled point location match (average 0) OK.
+
+Mesh OK.
+
+Mesh stats solid
+    points:           2352
+    internal points:  0
+    faces:            4200
+    internal faces:   1848
+    cells:            1008
+    faces per cell:   6
+    boundary patches: 6
+    point zones:      0
+    face zones:       0
+    cell zones:       2
+
+Overall number of cells of each type:
+    hexahedra:     1008
+    prisms:        0
+    wedges:        0
+    pyramids:      0
+    tet wedges:    0
+    tetrahedra:    0
+    polyhedra:     0
+
+Checking topology...
+    Boundary definition OK.
+    Cell to face addressing OK.
+    Point usage OK.
+    Upper triangular ordering OK.
+    Face vertices OK.
+    Number of regions: 1 (OK).
+
+Checking patch topology for multiply connected surfaces...
+    Patch               Faces    Points     Surface topology
+    front               1008     1176     ok (non-closed singly connected)  
+    back                1008     1176     ok (non-closed singly connected)  
+    wallEquator         96       196      ok (non-closed singly connected)  
+    wallNorth           36       74       ok (non-closed singly connected)  
+    wallSouth           36       74       ok (non-closed singly connected)  
+    solid_to_cryogen    168      336      ok (non-closed singly connected)  
+    ".*"                2352     2352     ok (closed singly connected)      
+
+
+Checking faceZone topology for multiply connected surfaces...
+    No faceZones found.
+
+Checking basic cellZone addressing...
+    CellZone            Cells        Points       Volume       BoundingBox
+    cryogen             0            0            0            (1e+150 1e+150 1e+150) (-1e+150 -1e+150 -1e+150)
+    solid               1008         2352         0.000719263456209 (-1.10207792507 -0.025 -1.10208) (1.10207792507 0.025 1.10208)
+
+Checking basic pointZone addressing...
+    No pointZones found.
+
+Checking geometry...
+    Overall domain bounding box (-1.10207792507 -0.025 -1.10208) (1.10207792507 0.025 1.10208)
+    Mesh has 2 geometric (non-empty/wedge) directions (1 0 1)
+    Mesh has 2 solution (non-empty) directions (1 0 1)
+    All edges aligned with or perpendicular to non-empty directions.
+    Boundary openness (1.80569156832e-17 -4.44650079224e-17 -2.52796819565e-17) OK.
+    Max cell openness = 7.41155199723e-15 OK.
+    Max aspect ratio = 38.040545231 OK.
+    Minimum face area = 5.63130468184e-06. Maximum face area = 0.00336646943162.  Face area magnitudes OK.
+    Min volume = 2.81565234092e-07. Max volume = 1.16631493629e-06.  Total volume = 0.000719263456209.  Cell volumes OK.
+    Mesh non-orthogonality Max: 0.500458431975 average: 0.063117055736
+    Non-orthogonality check OK.
+    Face pyramids OK.
+    Max skewness = 0.0740981813008 OK.
+    Coupled point location match (average 0) OK.
+
+Mesh OK.
+
+End
+

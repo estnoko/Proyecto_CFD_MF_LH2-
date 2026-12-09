@@ -1,0 +1,10 @@
+FoamFile { version 2.0; format ascii; class volScalarField; location "0/cryogen"; object k; }
+// Energia cinetica turbulenta [m2/s2]; semilla minima (1e-9) para arranque en reposo
+dimensions      [0 2 -2 0 0 0 0];
+internalField   uniform 1e-09;
+boundaryField
+{
+    front { type empty; }
+    back  { type empty; }
+    cryogen_to_solid { type kLowReWallFunction; value uniform 1e-09; } // Funcion de pared low-Re
+}

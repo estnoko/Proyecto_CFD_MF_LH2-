@@ -1,0 +1,34 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| VOF2D_v1                                                                   |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0/cryogen";
+    object      T;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Temperatura del fluido (K): inicia uniforme en equilibrio de saturacion (24.4 K)
+dimensions      [0 0 0 1 0 0 0];
+
+internalField   uniform 24.4;
+
+boundaryField
+{
+    front           { type empty; }     // Simetria planar 2-D (sin eje Y)
+    back            { type empty; }
+    cryogen_to_solid
+    {
+        // Acoplamiento termico conjugado (CHT): iguala T y flujo -k_eff*dT/dn con la pared solida
+        type            compressible::turbulentTemperatureRadCoupledMixed;
+        Tnbr            T;
+        kappaMethod     fluidThermo;
+        qrNbr           none;
+        qr              none;
+        value           uniform 24.4;
+    }
+}
+// ************************************************************************* //

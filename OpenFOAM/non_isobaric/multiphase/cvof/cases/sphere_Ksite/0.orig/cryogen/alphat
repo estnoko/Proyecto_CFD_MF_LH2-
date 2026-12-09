@@ -1,0 +1,15 @@
+FoamFile { version 2.0; format ascii; class volScalarField; location "0/cryogen"; object alphat; }
+// Difusividad termica turbulenta dinamica (rho*nut/Prt) [kg/(m*s)]; se suma a k mediante k_eff = k + Cp*alphat
+dimensions      [1 -1 -1 0 0 0 0];
+internalField   uniform 0;
+boundaryField
+{
+    front { type empty; }
+    back  { type empty; }
+    cryogen_to_solid
+    {
+        type    compressible::alphatWallFunction;
+        Prt     0.85;               // Numero de Prandtl turbulento estandar
+        value   uniform 0;
+    }
+}

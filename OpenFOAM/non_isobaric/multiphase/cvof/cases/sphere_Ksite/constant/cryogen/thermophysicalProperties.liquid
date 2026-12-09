@@ -1,0 +1,59 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2506                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      thermophysicalProperties.liquid;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            heRhoThermo;
+    mixture         pureMixture;
+    transport       polynomial;
+    thermo          hPolynomial;
+    equationOfState icoPolynomial;
+    specie          specie;
+    energy          sensibleEnthalpy;
+}
+
+dpdt no;   // compression work in the vapour only (see cvof/README.md)
+
+mixture
+{
+    specie
+    {
+        molWeight       2.01588;
+    }
+    equationOfState
+    {
+        // NIST LH2 linear fit (Korsukova et al., 2025 Eq. 16):
+        // rho_L(T) = 92.378 - 1.0547*T -> rho_L(24.4 K) = 66.64332 kg/m3
+        rhoCoeffs<8> (92.378 -1.0547 0 0 0 0 0 0);
+    }
+    thermodynamics
+    {
+        Hf              0;
+        // Para-LH2 liquid heat capacity at ~1 bar (cryogens.md / NIST): 9702 J/(kg*K)
+        CpCoeffs<8>     (9702.0 0 0 0 0 0 0 0);
+        Sf              0;
+        Tref            24.4;
+        Href            0;
+    }
+    transport
+    {
+        // NIST LH2 liquid viscosity & thermal conductivity at ~1 bar (Korsukova et al., 2025 Eqs. 18-19 / cryogens.md)
+        muCoeffs<8>     (1.32e-5 0 0 0 0 0 0 0);
+        kappaCoeffs<8>  (0.101 0 0 0 0 0 0 0);
+    }
+}
+
+// ************************************************************************* //

@@ -1,0 +1,29 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| VOF2D_v1                                                                   |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0/cryogen";
+    object      alpha.liquid;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Fraccion volumetrica de fase liquida [-]; setFields asigna 1 bajo z_int (49% llenado) y 0 arriba
+dimensions      [0 0 0 0 0 0 0];
+
+internalField   uniform 0;
+
+boundaryField
+{
+    front           { type empty; }
+    back            { type empty; }
+    cryogen_to_solid
+    {
+        // Angulo de contacto neutro (90 deg), consistente con tension superficial sigma = 0
+        type            zeroGradient;
+    }
+}
+// ************************************************************************* //

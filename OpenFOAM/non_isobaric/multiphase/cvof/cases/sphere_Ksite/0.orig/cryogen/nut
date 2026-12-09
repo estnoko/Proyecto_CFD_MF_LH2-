@@ -1,0 +1,10 @@
+FoamFile { version 2.0; format ascii; class volScalarField; location "0/cryogen"; object nut; }
+// Viscosidad cinematica turbulenta [m2/s]; nula en t = 0
+dimensions      [0 2 -1 0 0 0 0];
+internalField   uniform 0;
+boundaryField
+{
+    front { type empty; }
+    back  { type empty; }
+    cryogen_to_solid { type nutLowReWallFunction; value uniform 0; }
+}

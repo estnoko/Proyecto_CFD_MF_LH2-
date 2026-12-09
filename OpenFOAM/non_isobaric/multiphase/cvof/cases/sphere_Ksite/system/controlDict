@@ -1,0 +1,202 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2506                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version         2;
+    format          ascii;
+    class           dictionary;
+    object          controlDict;
+}
+
+application     chtMultiRegionCompressibleInterFoam;
+
+startFrom       latestTime;     // Permite retomar corridas desde el ultimo tiempo guardado
+
+startTime       0;
+
+stopAt          endTime;
+
+endTime         600.0;          // Horizonte de simulacion: 600 s (10 min)
+
+deltaT          1e-04;          // Paso inicial conservador; luego se adapta automaticamente
+
+writeControl    runTime;
+
+writeInterval   5.0;            // Guarda campos completos cada 5 s simulados
+
+purgeWrite      0;
+
+writeFormat     ascii;
+
+writePrecision  12;
+
+writeCompression off;
+
+timeFormat      general;
+
+timePrecision   6;
+
+runTimeModifiable yes;
+
+adjustTimeStep  yes;
+
+maxCo           0.75;           // Numero de Courant maximo (Fernandes et al., 2026)
+
+maxAlphaCo      0.75;           // Limite de Courant especifico para la interfaz VOF
+
+maxDi           100;
+
+maxDeltaT       0.01;   // Fernandes et al. (2026) Sec. 3.5 max time step (0.01 s)
+
+// Diagnosticos en linea escritos en postProcessing/ durante la corrida
+functions
+{
+    // Campos auxiliares alpha*rho y alpha*rho*h para balances exactos de masa y energia
+    mkAlphaRhoL
+    {
+        type            multiply;
+        libs            ( fieldFunctionObjects );
+        region          cryogen;
+        fields          ( alpha.liquid thermo:rho.liquid );
+        result          alphaRhoL;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    none;
+        log             false;
+    }
+    mkAlphaRhoG
+    {
+        type            multiply;
+        libs            ( fieldFunctionObjects );
+        region          cryogen;
+        fields          ( alpha.gas thermo:rho.gas );
+        result          alphaRhoG;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    none;
+        log             false;
+    }
+    mkAlphaRhoHL
+    {
+        type            multiply;
+        libs            ( fieldFunctionObjects );
+        region          cryogen;
+        fields          ( alphaRhoL h.liquid );
+        result          alphaRhoHL;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    none;
+        log             false;
+    }
+    mkAlphaRhoHG
+    {
+        type            multiply;
+        libs            ( fieldFunctionObjects );
+        region          cryogen;
+        fields          ( alphaRhoG h.gas );
+        result          alphaRhoHG;
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    none;
+        log             false;
+    }
+    // Integrales volumetricas globales de masa, entalpia y evaporacion neta en el fluido (cada 0.5 s)
+    inventory
+    {
+        type            volFieldValue;
+        libs            ( fieldFunctionObjects );
+        region          cryogen;
+        writeControl    runTime;
+        writeInterval   0.5;
+        writeFields     false;
+        log             false;
+        operation       volIntegrate;
+        fields          ( alphaRhoL alphaRhoG alphaRhoHL alphaRhoHG alpha.liquid mDot );
+    }
+    // Integral volumetrica de temperatura en la pared de acero para calcular dH_solid
+    solidInventory
+    {
+        type            volFieldValue;
+        libs            ( fieldFunctionObjects );
+        region          solid;
+        writeControl    runTime;
+        writeInterval   0.5;
+        writeFields     false;
+        log             false;
+        operation       volIntegrate;
+        fields          ( T );
+    }
+    // Flujos de calor integrados en las 3 caras externas y en la interfaz pared-fluido
+    wallFluxes
+    {
+        type            wallHeatFlux;
+        libs            ( fieldFunctionObjects );
+        region          solid;
+        patches         ( wallNorth wallEquator wallSouth solid_to_cryogen );
+        executeControl  runTime;
+        executeInterval 0.5;
+        writeControl    writeTime;
+        log             true;
+    }
+    // Sondas puntuales en liquido (z = -0.557 m) y vapor (z = +0.543 m) cada 0.1 s
+    probes
+    {
+        type            // Sondas puntuales en liquido (z = -0.557 m) y vapor (z = +0.543 m) cada 0.1 s
+    probes;
+        libs            ( sampling );
+        name            // Sondas puntuales en liquido (z = -0.557 m) y vapor (z = +0.543 m) cada 0.1 s
+    probes;
+        region          cryogen;
+        writeControl    runTime;
+        writeInterval   0.1;
+        probeLocations  ( ( 0.55000 0 -0.55733 ) ( 0.55000 0 0.54267 ) );
+        fixedLocations  false;
+        fields          ( p T alpha.liquid );
+    }
+    // Perfiles 1-D muestreados cada 1.0 s en el eje central y cerca de la interfaz
+    profile
+    {
+        type            sets;
+        libs            ( sampling );
+        region          cryogen;
+        writeControl    runTime;
+        writeInterval   1.0;
+        setFormat       csv;
+        interpolationScheme cellPoint;
+        fields          ( T alpha.liquid p nut alphat );
+        sets
+        (
+            axial
+            {
+                type        uniform;
+                axis        z;
+                start       (0.02000 0 -1.09500);
+                end         (0.02000 0 1.09500);
+                nPoints     220;
+            }
+            interface
+            {
+                type        uniform;
+                axis        z;
+                start       (0.55000 0 -0.26467);
+                end         (0.55000 0 0.23533);
+                nPoints     501;
+            }
+            interfaceWall
+            {
+                type        uniform;
+                axis        z;
+                start       (1.05000 0 -0.26467);
+                end         (1.05000 0 0.23533);
+                nPoints     501;
+            }
+        );
+    }
+}
+
+// ************************************************************************* //

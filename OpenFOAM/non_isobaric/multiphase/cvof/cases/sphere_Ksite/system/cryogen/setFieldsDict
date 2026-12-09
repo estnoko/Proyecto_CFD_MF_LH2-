@@ -1,0 +1,5 @@
+FoamFile { version 2.0; format ascii; class dictionary; object setFieldsDict; }
+// 49% liquid fill of R = 1.1 m sphere (z in [-1.1, 1.1] m): z_int = -0.0146677 m
+// Set 1 um above z_int (-0.0146667 m) together with p_rgh (trap 35)
+defaultFieldValues ( volScalarFieldValue alpha.liquid 0 );
+regions ( boxToCell { box (-2 -2 -2) (2 2 -0.0146667); fieldValues ( volScalarFieldValue alpha.liquid 1 ); } );

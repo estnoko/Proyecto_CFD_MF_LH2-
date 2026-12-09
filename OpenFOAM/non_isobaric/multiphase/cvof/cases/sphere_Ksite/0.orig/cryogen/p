@@ -1,0 +1,30 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| VOF2D_v1                                                                   |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0/cryogen";
+    object      p;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Presion termodinamica absoluta [Pa]; setExprFields aplica el perfil hidrostatico p(z) desde P0 = 103.7 kPa en z_int
+dimensions      [1 -1 -2 0 0 0 0];
+
+internalField   uniform 103700;
+
+boundaryField
+{
+    front           { type empty; }
+    back            { type empty; }
+    cryogen_to_solid
+    {
+        // Calculada automaticamente desde p_rgh + rho*(g.x)
+        type            calculated;
+        value           uniform 103700;
+    }
+}
+// ************************************************************************* //

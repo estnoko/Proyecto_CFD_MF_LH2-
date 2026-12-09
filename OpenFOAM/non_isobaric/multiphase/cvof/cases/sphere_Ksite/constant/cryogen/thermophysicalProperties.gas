@@ -1,0 +1,60 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2506                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      thermophysicalProperties.gas;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            heRhoThermo;
+    mixture         pureMixture;
+    transport       const;
+    thermo          hConst;
+    equationOfState perfectGas;
+    specie          specie;
+    energy          sensibleEnthalpy;
+}
+
+dpdt yes;   // compression work in the vapour only (see cvof/README.md)
+
+mixture
+{
+    specie
+    {
+        nMoles          1;
+        molWeight       2.01588;
+    }
+    equationOfState
+    {
+        pRef            103700;
+        rho             1.030430;   // ideal gas: p0/(R_sp*T0) = 103700/(4124.4829*24.4)
+    }
+    thermodynamics
+    {
+        // Para-LH2 vapour at ~1 bar (cryogens.md / Korsukova et al., 2025):
+        // Cp = 12010 J/(kg*K), h_fg = 445600 J/kg
+        Cv              7885.517;
+        Cp              12010.0;
+        Tref            24.4;
+        Hf              0;
+        Href            445600.0;
+    }
+    transport
+    {
+        // Korsukova et al. (2025) Eqs. 14-15 at 24.4 K: mu_v = 1.408e-6 Pa*s, kappa_v = 0.02138 W/(m*K)
+        mu              1.408e-6;
+        Pr              0.7909;
+    }
+}
+
+// ************************************************************************* //

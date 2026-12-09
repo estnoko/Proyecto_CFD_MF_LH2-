@@ -1,0 +1,30 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| VOF2D_v1  chtMultiRegionCompressibleInterFoam                              |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      phaseChangeProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Conduction-limited ("Fourier") interfacial phase change:
+//   mDot''' = Cint * 2 * kappaEff * a_i^2 * (T - Tsat(p)) / h_fg
+// where a_i is the geometric interfacial area density from cutCellIso (alpha = 0.5).
+
+phaseChange      on;
+Cint             1.0;
+maxPhaseChangeCo 0.2;
+
+saturationModel
+{
+    type        Antoine;
+    // Anchored so Tsat(103700 Pa) = 24.4 K (thermal equilibrium at t = 0, LOPEZ_SPHERE.md)
+    A           18.6732445;
+    B           -228.86545;
+    C           7.726;
+}
+
+// ************************************************************************* //

@@ -1,0 +1,28 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| VOF2D_v1                                                                   |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    location    "0/cryogen";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Campo de velocidad [m/s]: el tanque parte en reposo absoluto
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    front           { type empty; }
+    back            { type empty; }
+    cryogen_to_solid
+    {
+        type            noSlip;     // Condicion de no deslizamiento (U = 0) en la pared interna
+    }
+}
+// ************************************************************************* //

@@ -1,0 +1,52 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2506                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      thermophysicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+thermoType
+{
+    type            heSolidThermo;
+    mixture         pureMixture;
+    transport       constIso;
+    thermo          hConst;
+    equationOfState rhoConst;
+    specie          specie;
+    energy          sensibleEnthalpy;
+}
+
+mixture
+{
+    specie
+    {
+        molWeight   55.1;
+    }
+    transport
+    {
+        // Steel thermal conductivity [W/m/K] (LOPEZ_SPHERE.md)
+        kappa       15.0;
+    }
+    thermodynamics
+    {
+        Hf          0;
+        // Steel specific heat capacity [J/kg/K] (LOPEZ_SPHERE.md)
+        Cp          500.0;
+    }
+    equationOfState
+    {
+        // Steel density [kg/m3] (LOPEZ_SPHERE.md)
+        rho         7930.0;
+    }
+}
+
+// ************************************************************************* //

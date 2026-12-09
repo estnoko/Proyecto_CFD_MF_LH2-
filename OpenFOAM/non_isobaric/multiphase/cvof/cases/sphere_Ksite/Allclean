@@ -1,0 +1,11 @@
+#!/bin/sh
+# Limpia archivos generados de malla, tiempos, descomposicion MPI y logs (preserva 0.orig/, constant/ y system/)
+set -eu
+
+case_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+cd "$case_dir"
+
+rm -rf 0 processor* postProcessing dynamicCode
+rm -rf constant/polyMesh constant/cellToRegion
+rm -rf constant/cryogen/polyMesh constant/solid/polyMesh
+rm -f log.* slurm-*.out

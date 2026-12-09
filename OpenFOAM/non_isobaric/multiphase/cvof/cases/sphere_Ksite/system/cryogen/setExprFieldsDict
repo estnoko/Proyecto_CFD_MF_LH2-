@@ -1,0 +1,9 @@
+FoamFile { version 2.0; format ascii; class dictionary; object setExprFieldsDict; }
+// Isothermal saturated start at p0 = 103700 Pa, T0 = 24.4 K, z_int = -0.0146677 m
+// rho_L(24.4 K) = 66.64332 kg/m3, rho_G(103.7 kPa, 24.4 K) = 1.030430 kg/m3
+expressions
+(
+    T { field T; dimensions [0 0 0 1 0 0 0]; expression #{ 24.4 #}; }
+    p_rgh { field p_rgh; dimensions [1 -1 -2 0 0 0 0]; expression #{ pos().z() > -0.0146667 ? 103699.85173 : 103690.41068 #}; }
+    p { field p; dimensions [1 -1 -2 0 0 0 0]; expression #{ pos().z() > -0.0146667 ? 103700.0 - 1.030430*9.81*(pos().z() - (-0.0146677)) : 103700.0 + 66.64332*9.81*(-0.0146677 - pos().z()) #}; }
+);

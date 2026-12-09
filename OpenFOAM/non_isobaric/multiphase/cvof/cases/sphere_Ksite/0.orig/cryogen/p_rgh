@@ -1,0 +1,31 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| VOF2D_v1                                                                   |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    location    "0/cryogen";
+    object      p_rgh;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Presion modificada p_rgh = p - rho*(g.x) [Pa]; setExprFields fija luego los dos escalones hidrostaticos
+dimensions      [1 -1 -2 0 0 0 0];
+
+internalField   uniform 103700;
+
+boundaryField
+{
+    front           { type empty; }
+    back            { type empty; }
+    cryogen_to_solid
+    {
+        // Ajusta el gradiente normal de p_rgh para garantizar flujo nulo a traves de la pared impermeable
+        type            fixedFluxPressure;
+        gradient        uniform 0;
+        value           uniform 103700;
+    }
+}
+// ************************************************************************* //

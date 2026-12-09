@@ -1,0 +1,10 @@
+FoamFile { version 2.0; format ascii; class volScalarField; location "0/cryogen"; object omega; }
+// Tasa especifica de disipacion turbulenta [1/s] para el modelo kOmegaSST
+dimensions      [0 0 -1 0 0 0 0];
+internalField   uniform 1.0;
+boundaryField
+{
+    front { type empty; }
+    back  { type empty; }
+    cryogen_to_solid { type omegaWallFunction; value uniform 1.0; }
+}

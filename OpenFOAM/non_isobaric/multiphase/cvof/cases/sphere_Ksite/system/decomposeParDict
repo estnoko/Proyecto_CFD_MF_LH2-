@@ -1,0 +1,5 @@
+FoamFile { version 2.0; format ascii; class dictionary; object decomposeParDict; }
+// Particion paralela en 6 subdominios MPI a lo largo del eje vertical z (848 fluido + 168 solido por nucleo)
+numberOfSubdomains 6;
+method simple;
+coeffs { n (1 1 6); }
