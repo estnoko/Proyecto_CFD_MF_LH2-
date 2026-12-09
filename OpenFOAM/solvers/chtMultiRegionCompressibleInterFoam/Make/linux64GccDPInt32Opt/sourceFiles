@@ -1,0 +1,6 @@
+SOURCE = \
+phaseChange/interfacialFourierPhaseChange.C \
+solid/solidRegionDiffNo.C \
+chtMultiRegionCompressibleInterFoam.C \
+
+# sources
